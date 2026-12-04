@@ -74,13 +74,20 @@ function fx(w,len){
 const SP=new Float32Array(1500);for(let i=0;i<500;i++){SP[i*3]=(Math.random()-.5)*160;SP[i*3+1]=(Math.random()-.5)*90;SP[i*3+2]=-170+Math.random()*190}
 const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(SP,3));sc.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:.5,fog:false})));
 
+/* liberar geometrías/materiales propios (los compartidos se excluyen) */
+const SH_G=new Set([BG,bGeo]),SH_M=new Set([mRed,mBg,mY,mO,mE]);
+function dsp(o){o.traverse(n=>{if(n.geometry&&!SH_G.has(n.geometry))n.geometry.dispose();const a=n.material?(Array.isArray(n.material)?n.material:[n.material]):[];for(const m of a)if(!SH_M.has(m))m.dispose()})}
+const P0={x:0,y:0,z:0};
+/* ¿el segmento a-b pasa a menos de r del punto c? (evita atravesar objetivos) */
+function seg(a,b,c,r){const dx=b.x-a.x,dy=b.y-a.y,dzz=b.z-a.z,L=dx*dx+dy*dy+dzz*dzz;let t=L?((c.x-a.x)*dx+(c.y-a.y)*dy+(c.z-a.z)*dzz)/L:0;t=t<0?0:t>1?1:t;const ex=a.x+dx*t-c.x,ey=a.y+dy*t-c.y,ez=a.z+dzz*t-c.z;return ex*ex+ey*ey+ez*ez<=r*r}
+
 /* estado */
 const T=[['tie',1.3,20],['snow',1.8,40],['ywing',2.4,60],['sd',3.4,100]];
 const BOSS=[['boss',5,400],['falcon',4.5,600],['mother',6,800],['station',7,1000]];
 const keys={};let ptr=null,s;
 const bw=e=>.9*(1+6*(.5-.5*Math.cos(e*Math.PI*2/1.5)));
 function reset(){
-  if(s)[s.foes,s.bul,s.eb,s.bm].forEach(a=>a.forEach(o=>sc.remove(o.m)));
+  if(s)[s.foes,s.bul,s.eb,s.bm].forEach(a=>a.forEach(o=>{dsp(o.m);sc.remove(o.m)}));
   s={x:0,y:0,vx:0,vy:0,hp:100,cool:0,foes:[],bul:[],eb:[],bm:[],score:0,kills:0,shots:1,beam:0,buff:0,laser:false,spawn:0,lv:1,level:0,wl:0,left:0,rest:.5,banner:0,gap:1,vz:15,pat:'stream',lane:0,wph:0,wy:0,t:0,over:false,won:false};
   ov.style.display='none'}
 reset();
@@ -131,8 +138,8 @@ function upd(dt){
   const a=Math.min(1,10*dt);s.vx+=(dx*17-s.vx)*a;s.vy+=(dy*17-s.vy)*a;
   s.x=cl(s.x+s.vx*dt,-XR,XR);s.y=cl(s.y+s.vy*dt,-YR,YR);
   const fire=keys.Space||ptr;s.cool-=dt;
-  if(fire&&!s.laser&&s.cool<=0){const n=s.shots,ex=s.buff>0;for(let i=0;i<n;i++){const m=new THREE.Mesh(bGeo,ex?mO:mY);m.position.set(s.x+(i-(n-1)/2)*.9,s.y,-1.8);if(ex)m.scale.setScalar(1.8);sc.add(m);s.bul.push({m,ex})}s.cool=.18}
-  s.bul.forEach(b=>b.m.position.z-=90*dt);
+  if(fire&&!s.laser&&s.cool<=0){const n=s.shots,ex=s.buff>0;for(let i=0;i<n;i++){const m=new THREE.Mesh(bGeo,ex?mO:mY);m.position.set(s.x+(i-(n-1)/2)*.9,s.y,-1.8);if(ex)m.scale.setScalar(1.8);sc.add(m);s.bul.push({m,ex,oz:-1.8})}s.cool=.18}
+  s.bul.forEach(b=>{b.oz=b.m.position.z;b.m.position.z-=90*dt});
   const nl=s.laser&&fire?s.shots:0;
   LZ.forEach((m,i)=>{m.visible=i<nl;if(i<nl){const lx=s.x+(i-(nl-1)/2)*.9;m.position.set(lx,s.y,-61.8);for(const f of s.foes)if(f.hp>0&&f.z<-1&&Math.abs(f.x-lx)<f.r&&Math.abs(f.y-s.y)<f.r){f.hp-=60*dt;f.pop=.05;if(f.hp<=0)kill()}}});
   if(s.beam>0){s.beam-=dt;const e=4.5-s.beam,h=bw(e)/2,g=Math.min(1,e/.2);
@@ -144,15 +151,16 @@ function upd(dt){
       f.x=Math.sin(s.t*.8)*XR*.55;f.y=Math.sin(s.t*.5)*3;if(f.t==='boss'||f.t==='station')f.mod.rotation.z+=dt*.3}
     else{f.z+=f.vz*dt;f.x=cl(f.x+Math.sin(s.t*2+f.ph)*3*dt,-XR+f.r*.5,XR-f.r*.5)}
     f.pop=Math.max(0,f.pop-dt);f.m.position.set(f.x,f.y,f.z);f.mod.scale.setScalar(1+f.pop*2);f.bf.scale.x=Math.max(0,f.hp/f.max)*f.r*2}
-  for(const b of s.bul)for(const f of s.foes)if(!b.dead&&f.hp>0&&b.m.position.distanceTo(f.m.position)<f.r+.3){b.dead=1;f.hp-=10;f.pop=.1;if(f.hp<=0)kill();if(b.ex)boom(b.m.position,f)}
-  s.bul=s.bul.filter(b=>{if(!b.dead&&b.m.position.z>-125)return true;sc.remove(b.m);return false});
+  for(const b of s.bul){P0.x=b.m.position.x;P0.y=b.m.position.y;P0.z=b.oz;
+    for(const f of s.foes)if(!b.dead&&f.hp>0&&seg(P0,b.m.position,f.m.position,f.r+.3)){b.dead=1;f.hp-=10;f.pop=.1;if(f.hp<=0)kill();if(b.ex)boom(b.m.position,f)}}
+  s.bul=s.bul.filter(b=>{if(!b.dead&&b.m.position.z>-125)return true;dsp(b.m);sc.remove(b.m);return false});
   const sp=new THREE.Vector3(s.x,s.y,0);
   for(const f of s.foes)if(f.hp>0&&f.m.position.distanceTo(sp)<f.r+1.1){s.laser=false;if(f.boss)s.hp-=40*dt;else{f.hp=0;s.hp-=20}}
-  for(const b of s.eb){b.m.position.addScaledVector(b.v,dt);if(b.m.position.distanceTo(sp)<1.5){b.dead=1;s.hp-=10;s.laser=false}}
-  s.eb=s.eb.filter(b=>{if(!b.dead&&b.m.position.z<20&&Math.abs(b.m.position.x)<45)return true;sc.remove(b.m);return false});
-  s.foes=s.foes.filter(f=>{if(f.hp>0&&f.z<16)return true;sc.remove(f.m);return false});
+  for(const b of s.eb){P0.x=b.m.position.x;P0.y=b.m.position.y;P0.z=b.m.position.z;b.m.position.addScaledVector(b.v,dt);if(seg(P0,b.m.position,sp,1.5)){b.dead=1;s.hp-=10;s.laser=false}}
+  s.eb=s.eb.filter(b=>{if(!b.dead&&b.m.position.z<20&&Math.abs(b.m.position.x)<45)return true;dsp(b.m);sc.remove(b.m);return false});
+  s.foes=s.foes.filter(f=>{if(f.hp>0&&f.z<16)return true;dsp(f.m);sc.remove(f.m);return false});
   s.bm.forEach(o=>{o.t-=dt;const k=Math.max(0,o.t/.3);o.m.scale.setScalar(4*(1-k*.3));o.m.material.opacity=k*.5});
-  s.bm=s.bm.filter(o=>{if(o.t>0)return true;sc.remove(o.m);return false});
+  s.bm=s.bm.filter(o=>{if(o.t>0)return true;dsp(o.m);sc.remove(o.m);return false});
   if(s.hp<=0){s.hp=0;end(false)}
 }
 let last=performance.now();
