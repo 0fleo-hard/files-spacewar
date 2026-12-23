@@ -3,11 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050814">
+<meta name="description" content="Guerra Espacial 3D: juego arcade espacial en el navegador, compatible con teclado y pantalla táctil.">
 <title>Guerra Espacial 3D</title>
 <style>
 :root{color-scheme:dark;box-sizing:border-box}
 html,body{height:100%;margin:0;background:#050814;color:#e8f0ff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
 canvas{display:block;width:100%;height:100%;touch-action:none}
+:where(button,[tabindex]):focus-visible{outline:3px solid #7dd3fc;outline-offset:3px}
 #hud{position:fixed;inset:0;pointer-events:none;font-weight:600;font-size:14px;text-shadow:0 1px 3px #000}
 #hud div{position:absolute}
 #sc{top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);font-size:16px}
@@ -15,17 +18,22 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #bf{top:calc(env(safe-area-inset-top,0px) + 10px);left:14px;line-height:1.5}
 #bn{top:22%;left:0;right:0;text-align:center;font-size:30px;font-weight:700;opacity:0}
 #hp{bottom:calc(env(safe-area-inset-bottom,0px) + 8px);left:0;right:0;text-align:center;font-size:12px;opacity:.6;font-weight:400}
-#ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;background:rgba(5,8,20,.78);font-size:18px;line-height:1.7}
-#ov b{font-size:38px}
+#ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;background:rgba(5,8,20,.86);font-size:18px;line-height:1.7;pointer-events:auto}
+#ov b{font-size:clamp(28px,7vw,38px);display:block;margin-bottom:8px}
+#ov button{margin-top:14px;min-height:44px;padding:10px 22px;border:1px solid #38bdf8;border-radius:10px;background:#0c4a6e;color:#f0f9ff;font:inherit;font-weight:700;cursor:pointer;touch-action:manipulation}
+#ov button:hover{background:#075985}
+@media (prefers-reduced-motion:reduce){canvas{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<div id="hud"><div id="sc"></div><div id="sh"></div><div id="bf"></div><div id="bn"></div><div id="hp">Mover: flechas o WASD · Disparar: espacio · En móvil: arrastra el dedo (dispara solo)</div></div>
-<div id="ov"></div>
+<div id="hud" role="region" aria-label="Información del juego"><div id="sc"></div><div id="sh"></div><div id="bf"></div><div id="bn"></div><div id="hp">Mover: flechas o WASD · Disparar: espacio · En móvil: arrastra el dedo (dispara solo)</div></div>
+<div id="ov" role="alert" aria-live="assertive" tabindex="-1"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const Q=Math.PI/2,cl=(v,a,b)=>Math.min(b,Math.max(a,v)),$=i=>document.getElementById(i),ov=$('ov');
-const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));document.body.prepend(R.domElement);
+const Q=Math.PI/2,cl=(v,a,b)=>Math.min(b,Math.max(a,v)),$=i=>document.getElementById(i);
+const ov=$('ov'),elSc=$('sc'),elSh=$('sh'),elBf=$('bf'),elBn=$('bn');
+const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));
+R.domElement.setAttribute('role','img');R.domElement.setAttribute('aria-label','Vista 3D del juego Guerra Espacial');document.body.prepend(R.domElement);
 const sc=new THREE.Scene();sc.background=new THREE.Color(0x050814);sc.fog=new THREE.Fog(0x050814,50,125);
 const cam=new THREE.PerspectiveCamera(60,1,.1,220);cam.position.set(0,2.5,18);
 sc.add(new THREE.AmbientLight(0x8899bb,.9));const dl=new THREE.DirectionalLight(0xffffff,1.1);dl.position.set(5,10,12);sc.add(dl);
@@ -84,7 +92,7 @@ addEventListener('resize',fitBg);
 /* liberar geometrías/materiales propios (los compartidos se excluyen) */
 const SH_G=new Set([BG,bGeo]),SH_M=new Set([mRed,mBg,mY,mO,mE]);
 function dsp(o){o.traverse(n=>{if(n.geometry&&!SH_G.has(n.geometry))n.geometry.dispose();const a=n.material?(Array.isArray(n.material)?n.material:[n.material]):[];for(const m of a)if(!SH_M.has(m))m.dispose()})}
-const P0={x:0,y:0,z:0};
+const P0={x:0,y:0,z:0},V1=new THREE.Vector3(),V2=new THREE.Vector3();
 /* ¿el segmento a-b pasa a menos de r del punto c? (evita atravesar objetivos) */
 function seg(a,b,c,r){const dx=b.x-a.x,dy=b.y-a.y,dzz=b.z-a.z,L=dx*dx+dy*dy+dzz*dzz;let t=L?((c.x-a.x)*dx+(c.y-a.y)*dy+(c.z-a.z)*dzz)/L:0;t=t<0?0:t>1?1:t;const ex=a.x+dx*t-c.x,ey=a.y+dy*t-c.y,ez=a.z+dzz*t-c.z;return ex*ex+ey*ey+ez*ez<=r*r}
 
@@ -96,13 +104,18 @@ const bw=e=>.9*(1+6*(.5-.5*Math.cos(e*Math.PI*2/1.5)));
 function reset(){
   if(s)[s.foes,s.bul,s.eb,s.bm].forEach(a=>a.forEach(o=>{dsp(o.m);sc.remove(o.m)}));
   s={x:0,y:0,vx:0,vy:0,hp:100,cool:0,foes:[],bul:[],eb:[],bm:[],score:0,kills:0,shots:1,beam:0,buff:0,laser:false,spawn:0,lv:1,level:0,wl:0,left:0,rest:.5,banner:0,gap:1,vz:15,pat:'stream',lane:0,wph:0,wy:0,t:0,over:false,won:false};
-  ov.style.display='none'}
+  ov.style.display='none';ov.innerHTML=''}
 reset();
-function end(w){s.over=true;s.won=w;ov.style.display='flex';ov.innerHTML='<div><b>'+(w?'¡Victoria!':'Nave destruida')+'</b><br>Puntos: '+s.score+'<br><small>Pulsa Enter o toca para reiniciar</small></div>'}
-addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault();if(s.over&&(e.code==='Enter'||e.code==='Space'))reset()});
+function end(w){s.over=true;s.won=w;ov.style.display='flex';ov.innerHTML='<div><b>'+(w?'¡Victoria!':'Nave destruida')+'</b>Puntos: '+s.score+'<br><small>Pulsa Enter, espacio o toca para reiniciar</small><br><button type="button" id="restartBtn">Volver a jugar</button></div>';$('restartBtn').focus()}
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault();if(s.over&&(e.code==='Enter'||e.code==='Space')&&e.target.tagName!=='BUTTON')reset()});
 addEventListener('keyup',e=>keys[e.code]=false);
 const pp=e=>ptr={x:e.clientX/innerWidth*2-1,y:-(e.clientY/innerHeight*2-1)};
-addEventListener('pointerdown',e=>{if(s.over)reset();pp(e)});addEventListener('pointermove',e=>{if(ptr)pp(e)});addEventListener('pointerup',()=>ptr=null);
+addEventListener('pointerdown',e=>{if(s.over&&e.target.tagName!=='BUTTON')reset();pp(e)});
+addEventListener('pointermove',e=>{if(ptr)pp(e)});
+addEventListener('pointerup',()=>ptr=null);
+addEventListener('pointercancel',()=>ptr=null);
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false;ptr=null});
+ov.addEventListener('click',e=>{if(e.target.id==='restartBtn')reset()});
 
 function kill(){s.score+=10;const k=++s.kills;if(k%5==0&&s.shots<7)s.shots++;if(k%30==0)s.beam=4.5;if(k%20==0)s.buff=10;if(k%50==0)s.laser=true}
 function spawn(t,r,hp,x,y,z,vz){const m=new THREE.Group(),mod=mkFoe(t),[bg,bf]=mkBar(r);m.add(mod,bg);m.position.set(x,y,z);sc.add(m);s.foes.push({m,mod,bf,x,y,z,y0:y,r,amp:1.6+r*.5,cd:2.2+Math.random()*2,bn:0,hp,max:hp,vz,ph:s.wph,pop:0,t,boss:BOSS.some(b=>b[0]===t)})}
@@ -154,7 +167,7 @@ function upd(dt){
   waves(dt);
   for(const f of s.foes){
     if(f.boss){if(f.z<-40)f.z+=f.vz*dt;else{f.cd=(f.cd??1.5)-dt;if(f.cd<=0){if(!(f.bn>0))f.bn=3;f.bn--;
-      const v=new THREE.Vector3(s.x-f.x,s.y-f.y,-f.z).normalize().multiplyScalar(38),m=new THREE.Mesh(bGeo,mE);m.position.set(f.x,f.y,f.z);sc.add(m);s.eb.push({m,v});f.cd=f.bn>0?.14:1.6-(s.lv-1)*.3}}
+      const v=V1.set(s.x-f.x,s.y-f.y,-f.z).normalize().multiplyScalar(38),m=new THREE.Mesh(bGeo,mE);m.position.set(f.x,f.y,f.z);sc.add(m);s.eb.push({m,vx:v.x,vy:v.y,vz:v.z});f.cd=f.bn>0?.14:1.6-(s.lv-1)*.3}}
       f.x=Math.sin(s.t*.8)*XR*.55;f.y=Math.sin(s.t*.5)*3;if(f.t==='boss'||f.t==='station')f.mod.rotation.z+=dt*.3}
     else{
       f.z+=f.vz*dt;
@@ -162,16 +175,16 @@ function upd(dt){
       f.y=f.y0+Math.sin(s.t*2.3+f.ph)*.9;
       if(f.z>-100&&f.z<-3){f.cd-=dt;
         if(f.cd<=0){if(!(f.bn>0))f.bn=3;f.bn--;
-          const v=new THREE.Vector3(s.x-f.x+(Math.random()-.5)*2.4,s.y-f.y+(Math.random()-.5)*1.8,-f.z).normalize().multiplyScalar(22),m=new THREE.Mesh(bGeo,mE);m.position.set(f.x,f.y,f.z);sc.add(m);s.eb.push({m,v});
+          const v=V1.set(s.x-f.x+(Math.random()-.5)*2.4,s.y-f.y+(Math.random()-.5)*1.8,-f.z).normalize().multiplyScalar(22),m=new THREE.Mesh(bGeo,mE);m.position.set(f.x,f.y,f.z);sc.add(m);s.eb.push({m,vx:v.x,vy:v.y,vz:v.z});
           f.cd=f.bn>0?.16:4+Math.random()*1.8}}
     }
     f.pop=Math.max(0,f.pop-dt);f.m.position.set(f.x,f.y,f.z);f.mod.scale.setScalar(1+f.pop*2);f.bf.scale.x=Math.max(0,f.hp/f.max)*f.r*2}
   for(const b of s.bul){P0.x=b.m.position.x;P0.y=b.m.position.y;P0.z=b.oz;
     for(const f of s.foes)if(!b.dead&&f.hp>0&&seg(P0,b.m.position,f.m.position,f.r+.3)){b.dead=1;f.hp-=10;f.pop=.1;if(f.hp<=0)kill();if(b.ex)boom(b.m.position,f)}}
   s.bul=s.bul.filter(b=>{if(!b.dead&&b.m.position.z>-125)return true;dsp(b.m);sc.remove(b.m);return false});
-  const sp=new THREE.Vector3(s.x,s.y,0);
+  const sp=V2.set(s.x,s.y,0);
   for(const f of s.foes)if(f.hp>0&&f.m.position.distanceTo(sp)<f.r+1.1){s.laser=false;if(f.boss)s.hp-=40*dt;else{f.hp=0;s.hp-=20}}
-  for(const b of s.eb){P0.x=b.m.position.x;P0.y=b.m.position.y;P0.z=b.m.position.z;b.m.position.addScaledVector(b.v,dt);if(seg(P0,b.m.position,sp,1.5)){b.dead=1;s.hp-=5;s.laser=false}}
+  for(const b of s.eb){P0.x=b.m.position.x;P0.y=b.m.position.y;P0.z=b.m.position.z;b.m.position.x+=b.vx*dt;b.m.position.y+=b.vy*dt;b.m.position.z+=b.vz*dt;if(seg(P0,b.m.position,sp,1.5)){b.dead=1;s.hp-=5;s.laser=false}}
   s.eb=s.eb.filter(b=>{if(!b.dead&&b.m.position.z<20&&Math.abs(b.m.position.x)<45)return true;dsp(b.m);sc.remove(b.m);return false});
   s.foes=s.foes.filter(f=>{if(f.hp>0&&f.z<16)return true;dsp(f.m);sc.remove(f.m);return false});
   s.bm.forEach(o=>{o.t-=dt;const k=Math.max(0,o.t/.3);o.m.scale.setScalar(4*(1-k*.3));o.m.material.opacity=k*.5});
@@ -180,14 +193,18 @@ function upd(dt){
 }
 let last=performance.now();
 (function lp(n){
-  const dt=Math.min(.05,(n-last)/1000);last=n;upd(dt);
-  ship.visible=!s.over||s.won;ship.position.set(s.x,s.y,0);ship.rotation.z=-s.vx*.035;ship.rotation.x=s.vy*.02;pf.scale.x=Math.max(0,s.hp/100)*2.4;
-  if(s.beam>0&&!s.over){const e=4.5-s.beam,w=bw(e),g=Math.min(1,e/.2);BM.visible=BC.visible=true;BM.scale.set(w,w,120*g);BM.position.set(s.x,s.y,-1.8-60*g);BC.scale.set(w*.3,w*.3,120*g);BC.position.copy(BM.position);fx(w,120*g)}else{BM.visible=BC.visible=BO.visible=PL.visible=false;ARC.forEach(l=>l.visible=false)}
-  cam.position.set(s.x*.25,2.5+s.y*.15,18);cam.lookAt(s.x*.25,.3+s.y*.1,-20);
-  $('sc').textContent='Puntos '+s.score;$('sh').textContent='Proyectiles '+s.shots+'/7';
-  $('bf').innerHTML=(s.buff>0?'Explosivo '+Math.ceil(s.buff)+'s<br>':'')+(s.laser?'Láser activo':'');
-  const bn=$('bn');bn.style.opacity=Math.min(1,Math.max(0,s.banner));bn.textContent=s.level===0?'¡Nivel '+(s.lv-1)+' superado!':'Nivel '+s.lv+' · '+(s.level===10?'Jefe final':'Oleada '+s.level+' · '+['Fácil','Media','Difícil'][s.level<3?0:s.level<6?1:2]);
-  R.render(sc,cam);requestAnimationFrame(lp)})(last);
+  const dt=Math.min(.05,(n-last)/1000);last=n;
+  if(!document.hidden){
+    upd(dt);
+    ship.visible=!s.over||s.won;ship.position.set(s.x,s.y,0);ship.rotation.z=-s.vx*.035;ship.rotation.x=s.vy*.02;pf.scale.x=Math.max(0,s.hp/100)*2.4;
+    if(s.beam>0&&!s.over){const e=4.5-s.beam,w=bw(e),g=Math.min(1,e/.2);BM.visible=BC.visible=true;BM.scale.set(w,w,120*g);BM.position.set(s.x,s.y,-1.8-60*g);BC.scale.set(w*.3,w*.3,120*g);BC.position.copy(BM.position);fx(w,120*g)}else{BM.visible=BC.visible=BO.visible=PL.visible=false;ARC.forEach(l=>l.visible=false)}
+    cam.position.set(s.x*.25,2.5+s.y*.15,18);cam.lookAt(s.x*.25,.3+s.y*.1,-20);
+    elSc.textContent='Puntos '+s.score;elSh.textContent='Proyectiles '+s.shots+'/7';
+    elBf.innerHTML=(s.buff>0?'Explosivo '+Math.ceil(s.buff)+'s<br>':'')+(s.laser?'Láser activo':'');
+    elBn.style.opacity=Math.min(1,Math.max(0,s.banner));elBn.textContent=s.level===0?'¡Nivel '+(s.lv-1)+' superado!':'Nivel '+s.lv+' · '+(s.level===10?'Jefe final':'Oleada '+s.level+' · '+['Fácil','Media','Difícil'][s.level<3?0:s.level<6?1:2]);
+    R.render(sc,cam);
+  }
+  requestAnimationFrame(lp)})(last);
 </script>
 </body>
 </html>
