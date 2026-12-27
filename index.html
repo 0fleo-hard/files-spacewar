@@ -63,6 +63,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;back
 </div>
 <div id="dmg" aria-hidden="true"></div>
 <div id="ov" role="alert" aria-live="assertive" tabindex="-1"></div>
+<script src="fondo.js"></script>
 <script src="three.min.js"></script>
 <script>window.THREE||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
 <script>
@@ -245,15 +246,36 @@ for(let i=0;i<120;i++){SB[i*3]=(Math.random()-.5)*170;SB[i*3+1]=(Math.random()-.
 const sg2=new THREE.BufferGeometry();sg2.setAttribute('position',new THREE.BufferAttribute(SB,3));
 sc.add(new THREE.Points(sg2,new THREE.PointsMaterial({color:0xbfe0ff,size:1.1,transparent:true,opacity:.9,fog:false,blending:THREE.AdditiveBlending,depthWrite:false})));
 /* fondo: imagen del espacio en un plano lejano (fog:false para que no lo coma la niebla) */
-let bgAsp=597/452;
-const bgP=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({fog:false,depthWrite:false,color:0x8e96b5}));
+let bgAsp=4/3;
+const bgP=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({fog:false,depthWrite:false,color:0xc4c4cc}));
 bgP.position.set(0,2,-190);bgP.renderOrder=-1;bgP.visible=false;sc.add(bgP);
 function fitBg(){const d=cam.position.z-bgP.position.z,h=2*d*Math.tan(cam.fov*Math.PI/360),w=h*cam.aspect,k=Math.max(w/bgAsp,h)*1.2;bgP.scale.set(bgAsp*k,k,1)}
 /* Carga directa con Image (sin XHR): funciona tanto por http como abriendo el archivo con file:// */
 (()=>{const img=new Image();
   img.onload=()=>{const tex=new THREE.Texture(img);tex.needsUpdate=true;bgP.material.map=tex;bgP.material.needsUpdate=true;bgAsp=img.width/img.height;fitBg();bgP.visible=true};
   img.onerror=()=>{bgP.visible=false};
-  img.src='fondo-espacio.webp'})();
+  img.src=window.FONDO_ESPACIO||'fondo-espacio.webp'})();
+/* acercamiento al sol al empezar cada partida */
+const SOL_X=.008,SOL_Y=.23,VIAJE=4.5,ZOOM=.28; /* posición del sol en la imagen, segundos y cuánto se acerca */
+let bgT=0,bgGame=null;
+const solGlow=new THREE.Sprite(glowMat(0xffd27a,0));solGlow.material.fog=false;solGlow.visible=false;sc.add(solGlow);
+function fondoSol(dt){
+  if(bgGame!==s){bgGame=s;bgT=0}
+  if(!bgP.visible)return;
+  bgT=Math.min(VIAJE,bgT+dt);
+  const p=bgT/VIAJE,e=p*p*(3-2*p); /* arranque y frenada suaves */
+  fitBg();
+  const w=bgP.scale.x,h=bgP.scale.y,z=1+ZOOM*e;
+  bgP.scale.set(w*z,h*z,1);
+  /* se amplía alrededor del sol, así el punto de llegada no se mueve */
+  bgP.position.x=cam.position.x-SOL_X*w*(z-1);
+  bgP.position.y=cam.position.y-SOL_Y*h*(z-1)-.04*h;
+  bgP.material.color.setScalar(.76-.2*e); /* al llegar se atenúa para que se distingan las naves */
+  solGlow.visible=true;
+  solGlow.position.set(cam.position.x+SOL_X*w,cam.position.y+(SOL_Y-.04)*h,bgP.position.z+1);
+  solGlow.scale.setScalar(h*(.14+.16*e));
+  solGlow.material.opacity=.08+.22*Math.sin(Math.PI*p)+.04*Math.sin(performance.now()/300);
+}
 function rs(){const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();XR=Math.min(15,10.4*cam.aspect-2);fitBg()}
 addEventListener('resize',rs);
 
@@ -396,7 +418,7 @@ function frame(n){
     glows.forEach((g,i)=>g.scale.setScalar(.85+.12*Math.sin(fl*36+i*2.4)+th*.35));
     if(s.beam>0&&!s.over){const e=4.5-s.beam,w=bw(e),g=Math.min(1,e/.2);BM.visible=BC.visible=true;BM.scale.set(w,w,120*g);BM.position.set(s.x,s.y,-1.8-60*g);BC.scale.set(w*.3,w*.3,120*g);BC.position.copy(BM.position);fx(w,120*g)}else{BM.visible=BC.visible=BO.visible=PL.visible=false;ARC.forEach(l=>l.visible=false);if(s.over)LZ.forEach(m=>m.visible=false)}
     cam.position.set(s.x*.25+Math.sin(s.t*97)*s.shake*.3,2.5+s.y*.15+Math.sin(s.t*83)*s.shake*.22,18);cam.lookAt(s.x*.25,.3+s.y*.1,-20);
-    bgP.position.x=cam.position.x;bgP.position.y=cam.position.y;
+    fondoSol(dt);
     hud();
     R.render(sc,cam);
   }
