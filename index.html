@@ -190,6 +190,20 @@ function mkShip(){
   add(g,BX(.08,.035,1.4),cyan,0,-.36,-.48);
   add(g,BX(.24,.08,.42),graphite,0,-.38,1.25);
   /* Holograma tenue basado en nav-jugador1.jpg: refuerza la silueta sin tapar el casco 3D. */
+  /* Líneas del casco inferior, quilla técnica y paneles de mantenimiento. */
+  add(g,BX(.52,.055,2.35),dark,0,-.405,.18);
+  add(g,BX(.08,.035,2.1),cyan,0,-.445,-.22);
+  for(const d of[-1,1]){
+    add(g,BX(.055,.035,2.5),hullLight,d*.25,-.425,-.12,0,d*.06);
+    add(g,BX(.2,.07,1.55),graphite,d*.42,-.405,.42,0,d*.08);
+    add(g,BX(.12,.035,.92),gold,d*.48,-.45,.58,0,d*.08);
+    for(let j=0;j<5;j++){
+      add(g,BX(.22,.025,.055),hullShade,d*(.72+j*.12),-.405,-.65+j*.24,0,-d*.08);
+      add(g,SPH(.035,6,5),cyan,d*(.38+j*.12),-.455,-1.05+j*.32);
+    }
+    add(g,CY(.055,.07,.58,8),graphite,d*.82,-.48,.92,Q);
+    add(g,BX(.28,.045,.42),hullShade,d*.95,-.46,1.28);
+  }
   const blueprint=new THREE.Sprite(new THREE.SpriteMaterial({
     map:ENEMY_ASSET.playerBlueprint,color:0x9bdcff,transparent:true,opacity:.13,
     blending:THREE.AdditiveBlending,depthWrite:false,depthTest:false
@@ -625,14 +639,27 @@ function part(g, geom, m, x, y) {
 /* naves vistas desde arriba, con la proa hacia +X */
 function model(ally) {
   const g = new THREE.Group();
+  const plate = new THREE.BoxGeometry(.48,.62,.1);
+  const seam = new THREE.BoxGeometry(.055,1.85,.12);
+  const accent = ally ? mat.allyTrim : mat.foeTrim;
   if (ally) {
     part(g, geo.body, mat.ally, .2);
     part(g, geo.wing, mat.ally, -.55);
-    for (const k of [-1, 1]) part(g, geo.stripe, mat.allyTrim, -.55, k * 1.05);
+    for (const k of [-1, 1]) {
+      part(g, geo.stripe, mat.allyTrim, -.55, k * 1.05);
+      part(g, plate, mat.ally, -.42, k*.66, .12);
+      part(g, seam, accent, -.72, k*.92, .16);
+      part(g, geo.bolt, mat.allyTrim, -.75, k*1.12, .18);
+    }
   } else {
     part(g, geo.core, mat.foe);
     part(g, geo.strut, mat.foe);
-    for (const k of [-1, 1]) part(g, geo.claw, mat.foeTrim, .35, k * 1.15);
+    for (const k of [-1, 1]) {
+      part(g, geo.claw, mat.foeTrim, .35, k * 1.15);
+      part(g, plate, mat.foe, -.18, k*.72, .14);
+      part(g, seam, accent, -.42, k*.94, .18);
+      part(g, geo.bolt, mat.foeTrim, .2, k*1.25, .2);
+    }
   }
   const engine = sprite(GLOW_T, ally ? 0x4db2ff : 0xff7a3c, true, g);
   engine.position.set(-1.25, 0, 0);
@@ -688,13 +715,18 @@ function place(f, dt) {
   f.t += dt;
   f.ships.forEach((p, i) => {
     if (p.dead) return;
-    p.along += p.dir * f.speed * dt;
-    /* el perseguido esquiva; en un choque van en línea recta */
-    p.side = f.clash ? 0 : Math.sin(f.t * 2.1 - i * .7) * (i ? 1.8 : 1.4);
-    p.x = f.cx + f.dx * p.along - f.dy * p.side;
-    p.y = f.cy + f.dy * p.along + f.dx * p.side;
-    p.g.position.set(p.x, p.y, f.z);
-    p.g.rotation.z = f.angle + (p.dir < 0 ? Math.PI : 0);
+    const phase=f.t*1.8+i*1.15;
+    p.along += p.dir * f.speed * (.88+.12*Math.sin(f.t*1.35+i)) * dt;
+    /* Maniobras curvas: zigzag suave, quiebres y cambios de altura. */
+    const weave=Math.sin(phase)*2.5+Math.sin(f.t*.72+i*2.1)*1.35;
+    const arc=Math.sin((p.along/f.reach)*Math.PI)*1.8;
+    p.side=f.clash?Math.sin(phase)*.75:weave+arc;
+    p.x=f.cx+f.dx*p.along-f.dy*p.side;
+    p.y=f.cy+f.dy*p.along+f.dx*p.side+Math.sin(f.t*2.6+i)*.7;
+    p.g.position.set(p.x,p.y,f.z+Math.sin(phase*.8)*.38);
+    p.g.rotation.z=f.angle+(p.dir<0?Math.PI:0)+Math.cos(phase)*.14;
+    p.g.rotation.x=Math.sin(phase*1.2)*.075;
+    p.g.rotation.y=Math.cos(phase*.9)*.08;
   });
 }
 
