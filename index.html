@@ -125,12 +125,14 @@ function add(g,geo,mat,x,y,z,rx,ry,rz){const m=new THREE.Mesh(geo,mat);m.positio
 
 /* modelos */
 const GL=0x3da5ff;
+const HULL_TEX=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#dce5ed';x.fillRect(0,0,256,256);x.strokeStyle='rgba(30,48,68,.22)';x.lineWidth=2;for(let y=12;y<256;y+=32){x.beginPath();x.moveTo(0,y);x.lineTo(256,y);x.stroke()}for(let y=16;y<256;y+=64)for(let xx=14;xx<256;xx+=64){x.strokeRect(xx,y,48,25);x.fillStyle='rgba(255,255,255,.32)';x.fillRect(xx+4,y+4,36,2);x.fillStyle='#7e91a4';for(let j=0;j<3;j++){x.beginPath();x.arc(xx+5+j*18,y+20,1.7,0,Math.PI*2);x.fill()}}for(let i=0;i<900;i++){const a=Math.random()*256,b=Math.random()*256;x.fillStyle=Math.random()>.5?'rgba(25,40,55,.12)':'rgba(255,255,255,.16)';x.fillRect(a,b,Math.random()*4+.5,.7)}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1.5,1.5);t.encoding=THREE.sRGBEncoding;return t})();
 function mkShip(){
   const g=new THREE.Group();
   const hull=M(0xe8eef3),hullLight=M(0xf7fbff),hullShade=M(0x9aa8b7),
     graphite=M(0x202b39),dark=M(0x101b2a),blue=M(0x16324a,0x0c3550),
     cyan=M(0x42cfff,0x1689d8),gold=M(0xd9a441,0x6e3d0b),
     red=M(0xd23b3b),glass=M(0x153e62,0x0b3d73);
+  hull.map=HULL_TEX;hull.metalness=.72;hull.roughness=.36;hull.needsUpdate=true;
   /* Fuselaje central: proa afilada, quilla inferior y blindaje escalonado */
   const nose=add(g,CONE(.72,4.25,8),hull,0,0,-.82,-Q);nose.scale.set(1,.78,1);
   add(g,BX(.82,.48,3.1),hull,0,-.02,.42);
@@ -269,6 +271,21 @@ function mkDock(){
   g.position.set(-7,-5,-22);g.visible=false;sc.add(g);return g;
 }
 const dock=mkDock();
+/* Gerstner waves: GPU-displaced water around the carrier landing bay. */
+const waterU={time:{value:0}},waterMat=new THREE.ShaderMaterial({uniforms:waterU,transparent:true,depthWrite:false,
+vertexShader:'uniform float time; varying float waveH; varying vec2 vUv; void main(){vUv=uv;vec3 p=position;vec2 d1=normalize(vec2(1.0,.35)),d2=normalize(vec2(-.42,1.0)),d3=normalize(vec2(.7,-.8));float q1=dot(d1,p.xy)*.19-time*1.25,q2=dot(d2,p.xy)*.31-time*1.7,q3=dot(d3,p.xy)*.43-time*2.1;float h=.24*sin(q1)+.12*sin(q2)+.055*sin(q3);p.z+=h;p.xy+=d1*(.12*cos(q1))+d2*(.07*cos(q2))+d3*(.035*cos(q3));waveH=h;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0);}',
+fragmentShader:'varying float waveH;varying vec2 vUv;void main(){float crest=smoothstep(.08,.34,waveH);vec3 deep=vec3(.008,.035,.09),blue=vec3(.015,.19,.29),foam=vec3(.25,.78,.9);vec3 col=mix(deep,blue,crest);col=mix(col,foam,crest*crest*.28);float lines=pow(max(0.0,sin(vUv.x*180.0+waveH*18.0)*sin(vUv.y*130.0-waveH*12.0)),18.0);col+=vec3(.08,.35,.48)*lines*.28;gl_FragColor=vec4(col,.78);}'
+});
+const water=new THREE.Mesh(new THREE.PlaneGeometry(150,150,100,100),waterMat);water.rotation.x=-Math.PI/2;water.position.set(-7,-8.2,-22);water.visible=false;sc.add(water);
+/* GPU volumetric scattering: animated nebula dust in a deep 3D volume. */
+const volCount=520,volPos=new Float32Array(volCount*3),volSize=new Float32Array(volCount),volSeed=new Float32Array(volCount);
+for(let i=0;i<volCount;i++){volPos[i*3]=(Math.random()-.5)*170;volPos[i*3+1]=(Math.random()-.5)*100;volPos[i*3+2]=-35-Math.random()*145;volSize[i]=.5+Math.random()*2.2;volSeed[i]=Math.random()*6.28}
+const volGeo=new THREE.BufferGeometry();volGeo.setAttribute('position',new THREE.BufferAttribute(volPos,3));volGeo.setAttribute('aSize',new THREE.BufferAttribute(volSize,1));volGeo.setAttribute('aSeed',new THREE.BufferAttribute(volSeed,1));
+const volMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{uTime:{value:0}},
+vertexShader:'attribute float aSize;attribute float aSeed;uniform float uTime;varying float vAlpha;void main(){vec3 p=position;p.x+=sin(uTime*.055+aSeed)*2.4;p.y+=cos(uTime*.045+aSeed*1.7)*1.5;vec4 mv=modelViewMatrix*vec4(p,1.0);gl_Position=projectionMatrix*mv;gl_PointSize=aSize*(210.0/max(1.0,-mv.z));vAlpha=.12+.12*sin(uTime*.2+aSeed);}',
+fragmentShader:'varying float vAlpha;void main(){vec2 q=gl_PointCoord-.5;float r=length(q);float a=1.0-smoothstep(.08,.5,r);gl_FragColor=vec4(.12,.38,.72,a*vAlpha);}'
+});
+const volumetric=new THREE.Points(volGeo,volMat);volumetric.frustumCulled=false;sc.add(volumetric);
 const pf=new THREE.Mesh(BG,mfGreen);pf.position.set(-1.2,-1.5,.8);ship.add(pf);
 
 /* halos y destellos aditivos: una sola textura radial (canvas) compartida por todos los sprites */
