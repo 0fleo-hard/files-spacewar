@@ -52,13 +52,14 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;back
 #ov button:hover{filter:brightness(1.12);transform:translateY(-1px);box-shadow:0 0 30px -2px rgba(56,189,248,.9),0 8px 18px rgba(0,0,0,.45)}
 #ov button:active{transform:translateY(0)}
 #ov p{margin:12px 0 0;font-size:12.5px;color:#94a3b8}
-#service{position:fixed;inset:0;z-index:6;display:none;align-items:center;justify-content:center;padding:18px;background:radial-gradient(ellipse at 50% 35%,rgba(8,32,64,.84),rgba(2,5,15,.96));pointer-events:auto;overflow:auto}
-#service .panel{width:min(100%,760px);padding:22px;border-radius:20px;background:linear-gradient(155deg,rgba(15,35,65,.98),rgba(4,11,27,.98));border:1px solid rgba(56,189,248,.5);box-shadow:0 0 60px rgba(14,165,233,.22),0 25px 70px rgba(0,0,0,.65)}
-#service .eyebrow{font-size:10px;letter-spacing:.28em;color:#7dd3fc;font-weight:800}#service h2{margin:5px 0 4px;font-size:clamp(25px,5vw,36px)}#service .sub{margin:0 0 18px;color:#a8bad4;font-size:13px}
-#service .meters{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 18px}#service .meter{padding:10px;border-radius:11px;background:rgba(148,163,184,.08);border:1px solid rgba(148,163,184,.15)}#service .meter span{display:block;color:#8ca6c7;font-size:10px;text-transform:uppercase}#service .meter strong{display:block;margin-top:4px;font-size:19px}
-#service .choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}#service .choice{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-height:142px;padding:14px;border:1px solid rgba(125,211,252,.25);border-radius:13px;background:rgba(8,20,42,.82);color:#eaf6ff;text-align:left}#service .choice span{font-size:12px;color:#9eb3ce}#service .choice strong{margin-top:auto;color:#7dd3fc;font-size:12px}#service .choice:disabled{opacity:.38;cursor:not-allowed}
-#service .launch{width:100%;min-height:52px;margin-top:16px;border:1px solid #7dd3fc;border-radius:12px;background:linear-gradient(180deg,#0ea5e9,#0369a1);color:white;font-weight:900;letter-spacing:.16em;cursor:pointer}
-@media(max-width:560px){#service .panel{padding:17px}#service .meters{grid-template-columns:repeat(2,1fr)}#service .choices{grid-template-columns:1fr}#service .choice{min-height:104px}}
+#service{position:fixed;inset:0;z-index:6;display:none;align-items:center;justify-content:flex-end;padding:clamp(12px,2.5vw,30px);padding-right:clamp(16px,4vw,56px);background:linear-gradient(90deg,rgba(2,6,18,.04) 0%,rgba(2,6,18,.16) 38%,rgba(2,6,18,.78) 100%);pointer-events:auto;overflow:auto}
+#service .panel{width:min(54vw,650px);max-height:calc(100dvh - 36px);overflow:auto;padding:18px;border-radius:18px;background:linear-gradient(155deg,rgba(10,27,52,.91),rgba(3,9,23,.94));backdrop-filter:blur(12px);border:1px solid rgba(56,189,248,.48);box-shadow:0 0 42px rgba(14,165,233,.16),0 18px 48px rgba(0,0,0,.42)}
+#service .eyebrow{font-size:9px;letter-spacing:.22em;color:#7dd3fc;font-weight:800}#service h2{margin:4px 0;font-size:clamp(22px,3vw,30px)}#service .sub{margin:0 0 12px;color:#a8bad4;font-size:11px;line-height:1.35}
+#service .meters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:10px 0 12px}#service .meter{padding:8px;border-radius:10px;background:rgba(148,163,184,.08);border:1px solid rgba(148,163,184,.15)}#service .meter span{display:block;color:#8ca6c7;font-size:9px;text-transform:uppercase}#service .meter strong{display:block;margin-top:3px;font-size:17px}
+#service .choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#service .choice{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:6px;min-height:96px;padding:11px;border:1px solid rgba(125,211,252,.25);border-radius:12px;background:rgba(8,20,42,.76);color:#eaf6ff;text-align:left;cursor:pointer;touch-action:manipulation}#service .choice span{font-size:10px;line-height:1.25;color:#9eb3ce}#service .choice strong{color:#7dd3fc;font-size:11px}#service .choice:disabled{opacity:.38;cursor:not-allowed}
+#service .launch{width:100%;min-height:46px;margin-top:12px;border:1px solid #7dd3fc;border-radius:11px;background:linear-gradient(180deg,#0ea5e9,#0369a1);color:white;font-weight:900;letter-spacing:.14em;cursor:pointer;touch-action:manipulation}
+@media(max-width:700px){#service{align-items:flex-end;justify-content:center;padding:0;background:linear-gradient(180deg,rgba(2,6,18,0) 0%,rgba(2,6,18,.08) 28%,rgba(2,6,18,.58) 48%,rgba(2,6,18,.88) 100%)}#service .panel{width:100%;max-height:62dvh;padding:12px 13px calc(12px + env(safe-area-inset-bottom,0px));border-radius:17px 17px 0 0;border-bottom:0;background:linear-gradient(155deg,rgba(10,27,52,.91),rgba(3,9,23,.96));backdrop-filter:blur(10px)}#service .eyebrow{font-size:8px}#service h2{font-size:21px}#service .sub{font-size:10px;margin-bottom:8px}#service .meters{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:8px 0}#service .meter{padding:6px 5px}#service .meter span{font-size:8px}#service .meter strong{font-size:15px}#service .choices{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#service .choice{min-height:70px;padding:8px;gap:4px}#service .choice b{font-size:10px;line-height:1.15}#service .choice span{display:none}#service .choice strong{font-size:10px}#service .launch{min-height:42px;margin-top:8px}}
+@media(max-width:370px){#service .panel{padding-left:9px;padding-right:9px}#service .choice{padding:7px 5px}#service .choice b{font-size:9px}#service .meter strong{font-size:13px}}
 
 @media (max-width:520px){#sc{min-width:0;padding:7px 10px 9px;border-radius:12px}#scv{font-size:21px}#sc small,#sh small{font-size:9px;letter-spacing:.14em}#sh{padding:8px 9px;gap:6px;border-radius:12px}#shp{font-size:11px;letter-spacing:1px}#hp{font-size:10.5px;line-height:1.45;padding:0 8px}}
 @media (max-width:340px){#sh small{display:none}}
@@ -95,7 +96,7 @@ const Q=Math.PI/2,cl=(v,a,b)=>Math.min(b,Math.max(a,v)),$=id=>document.getElemen
 const ov=$('ov'),elSc=$('scv'),elSh=$('sh'),elShP=$('shp'),elBf=$('bf'),elBn=$('bn'),elHull=$('hull'),elHullF=$('hullf'),elFuel=$('fuelbar'),elFuelF=$('fuelf'),elFuelLabel=$('fuelLabel'),elDmg=$('dmg'),service=$('service'),serviceMeters=$('serviceMeters'),serviceChoices=$('serviceChoices'),launchBtn=$('launchBtn');
 
 /* renderizador y escena */
-const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(1.75,devicePixelRatio||1));R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.18;R.outputEncoding=THREE.sRGBEncoding;
+const R=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});R.setPixelRatio(Math.min(matchMedia('(max-width:700px)').matches?1.25:1.6,devicePixelRatio||1));R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.18;R.outputEncoding=THREE.sRGBEncoding;
 R.domElement.setAttribute('role','img');
 R.domElement.setAttribute('aria-label','Vista 3D del juego Guerra Espacial');
 document.body.prepend(R.domElement);
@@ -404,13 +405,14 @@ function fondoSol(dt){
 /* la nave desciende hacia la izquierda y se posa; después aparece la pantalla de victoria */
 function aterrizar(dt){
   s.landing+=dt;s.hurt=s.shake=s.beam=s.buff=0;
-  const k=Math.min(1,dt*1.2);
-  s.vx=(-7-s.x)*.6;s.vy=(-5-s.y)*.4;s.x+=(-7-s.x)*k;s.y+=(-5-s.y)*k;
+  const k=1-Math.exp(-2.4*dt);
+  // Frenado continuo durante el descenso, evitando cambios bruscos de velocidad.
+  s.vx+=(0-s.vx)*k;s.vy+=(0-s.vy)*k;s.x+=(-7-s.x)*k;s.y+=(-5-s.y)*k;
   s.eb.concat(s.bul).forEach(o=>{dsp(o.m);sc.remove(o.m)});s.eb=[];s.bul=[];
   LZ.forEach(m=>m.visible=false);
   if(s.landing>=ATERRIZAJE){s.finalDock=s.level>=10&&s.lv>=4;openService()}
 }
-function rs(){const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(1.75,devicePixelRatio||1));R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();XR=Math.min(15,10.4*cam.aspect-2);fitBg()}
+function rs(){const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(w<=700?1.25:1.6,devicePixelRatio||1));R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();XR=Math.max(5,Math.min(15,10.4*cam.aspect-2));YR=Math.max(4.2,Math.min(8,XR*.5));fitBg()}
 addEventListener('resize',rs);
 
 /* liberar geometrías/materiales propios (los compartidos se excluyen) */
@@ -435,7 +437,7 @@ function end(w){s.over=true;s.servicing=false;service.style.display='none';s.won
 function clearInput(){for(const k in keys)keys[k]=false;ptr=null}
 function paintService(){
  serviceMeters.innerHTML='<div class="meter"><span>Casco</span><strong>'+Math.round(s.hp)+'%</strong></div><div class="meter"><span>Armas</span><strong>'+s.shots+'/7</strong></div><div class="meter"><span>Combustible</span><strong>'+Math.round(s.fuel)+'%</strong></div><div class="meter"><span>Créditos</span><strong>'+s.credits+'</strong></div>';
- const opts=[['repair','REPARAR CASCO','Recupera 40 puntos de integridad.','60 CR',s.hp>=100||s.credits<60],['weapons','AJUSTAR ARMAS','Añade un cañón al sistema de disparo.','100 CR',s.shots>=7||s.credits<100],['fuel','REPOSTAR','Rellena los depósitos de combustible.','40 CR',s.fuel>=100||s.credits<40]];
+ const opts=[['repair','CASCO','+40 integridad','60 CR',s.hp>=100||s.credits<60],['weapons','ARMAS','+1 cañón','100 CR',s.shots>=7||s.credits<100],['fuel','COMBUSTIBLE','Depósito al 100%','40 CR',s.fuel>=100||s.credits<40]];
  serviceChoices.innerHTML=opts.map(o=>'<button class="choice" type="button" data-service="'+o[0]+'" '+(o[4]?'disabled':'')+'><b>'+o[1]+'</b><span>'+o[2]+'</span><strong>'+o[3]+'</strong></button>').join('');
  launchBtn.textContent=s.finalDock?'DESPEGAR · FINALIZAR MISIÓN':'DESPEGAR';
 }
@@ -504,8 +506,15 @@ function upd(dt){
   let dx=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0),dy=(keys.ArrowUp||keys.KeyW?1:0)-(keys.ArrowDown||keys.KeyS?1:0);
   if(ptr){const tx=ptr.x*XR-s.x,ty=ptr.y*YR+2-s.y,d=Math.hypot(tx,ty);if(d>.15){const k=Math.min(1,d/2.5);dx=tx/d*k;dy=ty/d*k}}
   const mg=Math.hypot(dx,dy);if(mg>1){dx/=mg;dy/=mg}
-  const thrust=s.fuel>0?17:7.5,a=Math.min(1,10*dt);s.vx+=(dx*thrust-s.vx)*a;s.vy+=(dy*thrust-s.vy)*a;
-  s.x=cl(s.x+s.vx*dt,-XR,XR);s.y=cl(s.y+s.vy*dt,-YR,YR);
+  // Empuje + inercia: la nave conserva velocidad al soltar el mando.
+  // La gravedad planetaria tira hacia abajo; los propulsores pueden contrarrestarla.
+  const thrust=s.fuel>0?24:0,gravity=-1.15,drag=.10,maxSpeed=19;
+  s.vx+=(dx*thrust-s.vx*drag)*dt;
+  s.vy+=(dy*thrust+gravity-s.vy*drag)*dt;
+  const speed=Math.hypot(s.vx,s.vy);if(speed>maxSpeed){s.vx=s.vx/speed*maxSpeed;s.vy=s.vy/speed*maxSpeed}
+  s.x+=s.vx*dt;s.y+=s.vy*dt;
+  if(s.x<-XR||s.x>XR){s.x=cl(s.x,-XR,XR);s.vx=-s.vx*.32}
+  if(s.y<-YR||s.y>YR){s.y=cl(s.y,-YR,YR);s.vy=-s.vy*.28}
   const fire=keys.Space||ptr;s.cool-=dt;
   if(fire&&!s.laser&&s.cool<=0){const n=s.shots,ex=s.buff>0;for(let i=0;i<n;i++){const m=makePlayerBolt(ex);m.position.set(s.x+(i-(n-1)/2)*.9,s.y,-1.8);if(ex)m.scale.setScalar(1.12);sc.add(m);s.bul.push({m,ex,oz:-1.8})}s.cool=.09}
   s.bul.forEach(b=>{b.oz=b.m.position.z;b.m.position.z-=130*dt});
@@ -563,13 +572,17 @@ function frame(n){
   const dt=Math.min(.05,(n-last)/1000);last=n;
   if(!document.hidden){
     upd(dt);
-    ship.visible=!s.over||s.won;ship.position.set(s.x,s.y,0);ship.rotation.z=-s.vx*.035;ship.rotation.x=s.vy*.02;pf.scale.x=Math.max(0,s.hp/100)*2.4;
-    const ab=bajada(),lift=s.takeoff/1.6;ship.position.z=-16*(ab*ab+lift*lift);ship.scale.setScalar(1-.45*Math.max(ab,lift));shipBloom.position.set(s.x,s.y,1.1);shipBloom.material.opacity=s.servicing?.16:.2;motionBlur.position.set(s.x-s.vx*.09,s.y-s.vy*.09,1.3);motionBlur.rotation.z=Math.atan2(s.vy,s.vx);motionBlur.material.opacity=Math.min(.42,Math.hypot(s.vx,s.vy)/17*.34);motionBlur.visible=!s.servicing;water.visible=s.landing!=null||s.servicing||s.takeoff>0;if(!s.servicing){waterU.time.value=n/1000;volMat.uniforms.uTime.value=n/1000;dock.rotation.y=Math.sin(performance.now()/1700)*.018}pf.visible=s.landing==null;dock.visible=s.landing!=null||s.servicing||s.takeoff>0;
+    ship.visible=!s.over||s.won;
+    if(s.servicing){ship.position.set(0,innerWidth<=700?3.7:0,0);ship.scale.setScalar(innerWidth<=700?.52:.68);ship.rotation.z=0;ship.rotation.x=0}
+    else{ship.position.set(s.x,s.y,0);ship.rotation.z=-s.vx*.035;ship.rotation.x=s.vy*.02}
+    pf.scale.x=Math.max(0,s.hp/100)*2.4;
+    const ab=bajada(),lift=s.takeoff/1.6;if(!s.servicing){ship.position.z=-16*(ab*ab+lift*lift);ship.scale.setScalar(1-.45*Math.max(ab,lift))}shipBloom.position.set(s.x,s.y,1.1);shipBloom.material.opacity=s.servicing?.16:.2;motionBlur.position.set(s.x-s.vx*.09,s.y-s.vy*.09,1.3);motionBlur.rotation.z=Math.atan2(s.vy,s.vx);motionBlur.material.opacity=Math.min(.42,Math.hypot(s.vx,s.vy)/17*.34);motionBlur.visible=!s.servicing;water.visible=s.landing!=null||s.servicing||s.takeoff>0;if(!s.servicing){waterU.time.value=n/1000;volMat.uniforms.uTime.value=n/1000;dock.rotation.y=Math.sin(performance.now()/1700)*.018}pf.visible=s.landing==null;dock.visible=s.landing!=null||s.servicing||s.takeoff>0;
     const th=Math.min(1,Math.hypot(s.vx,s.vy)/17),fl=performance.now()/1000;
     if(!s.servicing)flames.forEach((f,i)=>{const inner=i%2===1,w=inner?.6:1,len=(.45+th*.6)*(1+.2*Math.sin(fl*42+i*2.3))*1.2*(inner?.6:1);f.scale.set(w*(1+.1*Math.sin(fl*33+i)),len,w)});
     if(!s.servicing)glows.forEach((g,i)=>g.scale.setScalar(.85+.12*Math.sin(fl*36+i*2.4)+th*.35));
     if(s.beam>0&&!s.over){const e=4.5-s.beam,w=bw(e),g=Math.min(1,e/.2);BM.visible=BC.visible=true;BM.scale.set(w,w,120*g);BM.position.set(s.x,s.y,-1.8-60*g);BC.scale.set(w*.3,w*.3,120*g);BC.position.copy(BM.position);fx(w,120*g)}else{BM.visible=BC.visible=BO.visible=PL.visible=false;ARC.forEach(l=>l.visible=false);if(s.over)LZ.forEach(m=>m.visible=false)}
-    cam.position.set(s.x*.25+Math.sin(s.t*97)*s.shake*.3,2.5+s.y*.15+Math.sin(s.t*83)*s.shake*.22,18);cam.lookAt(s.x*.25,.3+s.y*.1,-20);
+    if(s.servicing){const cy=innerWidth<=700?3.7:0;cam.position.set(0,cy+2.5,18);cam.lookAt(0,cy,0)}
+    else{cam.position.set(s.x*.25+Math.sin(s.t*97)*s.shake*.3,2.5+s.y*.15+Math.sin(s.t*83)*s.shake*.22,18);cam.lookAt(s.x*.25,.3+s.y*.1,-20)}
     fondoSol(dt);
     hud();
     R.render(sc,cam);
