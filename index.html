@@ -406,7 +406,7 @@ function aterrizar(dt){
   LZ.forEach(m=>m.visible=false);
   if(s.landing>=ATERRIZAJE){s.finalDock=s.level>=10&&s.lv>=4;openService()}
 }
-function rs(){const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();XR=Math.min(15,10.4*cam.aspect-2);fitBg()}
+function rs(){const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(1.75,devicePixelRatio||1));R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();XR=Math.min(15,10.4*cam.aspect-2);fitBg()}
 addEventListener('resize',rs);
 
 /* liberar geometrías/materiales propios (los compartidos se excluyen) */
@@ -424,7 +424,7 @@ const bw=e=>.9*(1+6*(.5-.5*Math.cos(e*Math.PI*2/1.5)));
 function reset(){
   if(s)[s.foes,s.bul,s.eb,s.bm].forEach(a=>a.forEach(o=>{dsp(o.m);sc.remove(o.m)}));
   ptr=null;service.style.display='none';
-  s={x:0,y:0,vx:0,vy:0,hp:100,cool:0,foes:[],bul:[],eb:[],bm:[],score:0,kills:0,shots:1,beam:0,buff:0,laser:false,spawn:0,lv:1,level:0,wl:0,left:0,rest:.5,banner:0,gap:1,vz:15,pat:'stream',lane:0,wph:0,wy:0,t:0,hurt:0,shake:0,over:false,won:false,landing:null,waveStarted:false,docked:false,notice:'',servicing:false,finalDock:false,fuel:100,credits:180};
+  s={x:0,y:0,vx:0,vy:0,hp:100,cool:0,foes:[],bul:[],eb:[],bm:[],score:0,kills:0,shots:1,beam:0,buff:0,laser:false,spawn:0,lv:1,level:0,wl:0,left:0,rest:.5,banner:0,gap:1,vz:15,pat:'stream',lane:0,wph:0,wy:0,t:0,hurt:0,shake:0,over:false,won:false,landing:null,takeoff:0,waveStarted:false,docked:false,notice:'',servicing:false,finalDock:false,fuel:100,credits:180};
   ov.style.display='none';ov.innerHTML=''}
 reset();
 function end(w){s.over=true;s.servicing=false;service.style.display='none';s.won=w;s.hurt=0;s.shake=0;ov.className=w?'won':'lost';ov.style.display='flex';ov.innerHTML='<div class="card"><small>'+(w?'Misión cumplida':'Fin de la partida')+'</small><b>'+(w?'¡Aterrizaje exitoso!':'Nave destruida')+'</b><div class="stats"><div><span>Puntos</span><strong>'+s.score+'</strong></div><div><span>Bajas</span><strong>'+s.kills+'</strong></div><div><span>Nivel</span><strong>'+s.lv+'</strong></div></div><button type="button" id="restartBtn">Volver a jugar</button><p>Pulsa Enter, espacio o toca para reiniciar</p></div>';$('restartBtn').focus()}
@@ -442,7 +442,7 @@ serviceChoices.addEventListener('click',e=>{const b=e.target.closest('[data-serv
  if(b.dataset.service==='fuel'){s.credits-=40;s.fuel=100}
  paintService();
 });
-launchBtn.addEventListener('click',()=>{if(!s.servicing)return;service.style.display='none';s.servicing=false;clearInput();if(s.finalDock){end(true);return}s.landing=null;s.waveStarted=false;s.docked=false;s.rest=.45;s.banner=0;s.notice=''});
+launchBtn.addEventListener('click',()=>{if(!s.servicing)return;service.style.display='none';s.servicing=false;clearInput();if(s.finalDock){end(true);return}s.landing=null;s.takeoff=1.6;s.waveStarted=false;s.docked=false;s.rest=.45;s.banner=0;s.notice=''});
 const isBtn=e=>e.target instanceof Element&&e.target.tagName==='BUTTON';
 addEventListener('keydown',e=>{keys[e.code]=true;const btn=isBtn(e);
   if(e.code.startsWith('Arrow')||(e.code==='Space'&&!btn))e.preventDefault();
@@ -489,12 +489,12 @@ function boom(pos,skip){
   for(const g of s.foes)if(g!==skip&&g.hp>0&&pos.distanceTo(g.m.position)<4+g.r){g.hp-=10;g.pop=.1;if(g.hp<=0)kill()}}
 
 function upd(dt){
+  if(s.over||s.servicing)return;
   for(let i=0;i<SP.length;i+=3){SP[i+2]+=45*dt;if(SP[i+2]>20){SP[i+2]=-170;SP[i]=(Math.random()-.5)*160;SP[i+1]=(Math.random()-.5)*90}}
   sg.attributes.position.needsUpdate=true;
   for(let i=0;i<SB.length;i+=3){SB[i+2]+=30*dt;if(SB[i+2]>20){SB[i+2]=-160;SB[i]=(Math.random()-.5)*170;SB[i+1]=(Math.random()-.5)*95}}
   sg2.attributes.position.needsUpdate=true;
-  if(s.over||s.servicing)return;
-  s.t+=dt;s.buff-=dt;s.fuel=Math.max(0,s.fuel-dt*.32);
+  s.t+=dt;s.buff-=dt;s.fuel=Math.max(0,s.fuel-dt*.32);s.takeoff=Math.max(0,s.takeoff-dt);
   if(s.landing!=null){aterrizar(dt);return}
   s.hurt=Math.max(0,s.hurt-dt*2.2);s.shake=Math.max(0,s.shake-dt*3);
   let dx=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0),dy=(keys.ArrowUp||keys.KeyW?1:0)-(keys.ArrowDown||keys.KeyS?1:0);
@@ -559,7 +559,7 @@ function frame(n){
   if(!document.hidden){
     upd(dt);
     ship.visible=!s.over||s.won;ship.position.set(s.x,s.y,0);ship.rotation.z=-s.vx*.035;ship.rotation.x=s.vy*.02;pf.scale.x=Math.max(0,s.hp/100)*2.4;
-    const ab=bajada();ship.position.z=-16*ab*ab;ship.scale.setScalar(1-.45*ab);shipBloom.position.set(s.x,s.y,1.1);shipBloom.material.opacity=s.servicing?.16:.2;motionBlur.position.set(s.x-s.vx*.09,s.y-s.vy*.09,1.3);motionBlur.rotation.z=Math.atan2(s.vy,s.vx);motionBlur.material.opacity=Math.min(.42,Math.hypot(s.vx,s.vy)/17*.34);motionBlur.visible=!s.servicing;water.visible=s.landing!=null||s.servicing;waterU.time.value=n/1000;volMat.uniforms.uTime.value=n/1000;pf.visible=s.landing==null;dock.visible=s.landing!=null||s.servicing;dock.rotation.y=Math.sin(performance.now()/1700)*.018;
+    const ab=bajada(),lift=s.takeoff/1.6;ship.position.z=-16*(ab*ab+lift*lift);ship.scale.setScalar(1-.45*Math.max(ab,lift));shipBloom.position.set(s.x,s.y,1.1);shipBloom.material.opacity=s.servicing?.16:.2;motionBlur.position.set(s.x-s.vx*.09,s.y-s.vy*.09,1.3);motionBlur.rotation.z=Math.atan2(s.vy,s.vx);motionBlur.material.opacity=Math.min(.42,Math.hypot(s.vx,s.vy)/17*.34);motionBlur.visible=!s.servicing;water.visible=s.landing!=null||s.servicing||s.takeoff>0;waterU.time.value=n/1000;volMat.uniforms.uTime.value=n/1000;pf.visible=s.landing==null;dock.visible=s.landing!=null||s.servicing||s.takeoff>0;dock.rotation.y=Math.sin(performance.now()/1700)*.018;
     const th=Math.min(1,Math.hypot(s.vx,s.vy)/17),fl=performance.now()/1000;
     flames.forEach((f,i)=>{const inner=i%2===1,w=inner?.6:1,len=(.45+th*.6)*(1+.2*Math.sin(fl*42+i*2.3))*1.2*(inner?.6:1);f.scale.set(w*(1+.1*Math.sin(fl*33+i)),len,w)});
     glows.forEach((g,i)=>g.scale.setScalar(.85+.12*Math.sin(fl*36+i*2.4)+th*.35));
