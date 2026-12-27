@@ -621,7 +621,9 @@ const geo = {
   core: new THREE.SphereGeometry(.55, 8, 6),
   strut: new THREE.BoxGeometry(.3, 2.2, .18),
   claw: new THREE.BoxGeometry(1.7, .28, .3),
-  bolt: new THREE.BoxGeometry(1.7, .14, .14)
+  bolt: new THREE.BoxGeometry(1.7, .14, .14),
+  plate: new THREE.BoxGeometry(.48,.62,.1),
+  seam: new THREE.BoxGeometry(.055,1.85,.12)
 };
 const phong = (color, emissive) => new THREE.MeshPhongMaterial({ color, emissive, flatShading: true });
 const mat = {
@@ -639,8 +641,8 @@ function part(g, geom, m, x, y) {
 /* naves vistas desde arriba, con la proa hacia +X */
 function model(ally) {
   const g = new THREE.Group();
-  const plate = new THREE.BoxGeometry(.48,.62,.1);
-  const seam = new THREE.BoxGeometry(.055,1.85,.12);
+  const plate = geo.plate;
+  const seam = geo.seam;
   const accent = ally ? mat.allyTrim : mat.foeTrim;
   if (ally) {
     part(g, geo.body, mat.ally, .2);
