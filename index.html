@@ -766,7 +766,7 @@ function spawnFight(progress) {
     ally, dir, hp, max: hp, along, side: 0, dead: false,
     heading: angle + (dir < 0 ? Math.PI : 0),
     turnRate: rnd(2.2, 3.4), speed: speed * rnd(.82, 1.08),
-    g: model(ally), x: 0, y: 0
+    g: model(ally), x: cx + dx * along, y: cy + dy * along
   });
   const off = (progress || 0) * reach;
   const ships = clash
