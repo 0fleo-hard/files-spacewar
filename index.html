@@ -388,11 +388,11 @@ sc.add(new THREE.Points(sg2,new THREE.PointsMaterial({color:0xbfe0ff,size:1.1,tr
 const horizon=new THREE.Group();sc.add(horizon);
 const planetMat=new THREE.MeshPhongMaterial({color:0x315b87,emissive:0x071a35,shininess:18});
 const planet=new THREE.Mesh(SPH(1,48,32),planetMat);
-planet.scale.set(25,25,25);planet.position.set(0,-7.5,-96);horizon.add(planet);
+planet.scale.set(25,25,25);planet.position.set(0,-28,-96);horizon.add(planet);
 const atmosphere=new THREE.Mesh(SPH(1.018,48,32),new THREE.MeshBasicMaterial({color:0x55baff,transparent:true,opacity:.2,side:THREE.BackSide,blending:THREE.AdditiveBlending,depthWrite:false}));
 atmosphere.scale.copy(planet.scale);atmosphere.position.copy(planet.position);horizon.add(atmosphere);
 const sunCore=new THREE.Mesh(SPH(5.2,32,24),new THREE.MeshBasicMaterial({color:0xffd18a}));
-sunCore.position.set(-29,-2.2,-91);horizon.add(sunCore);
+sunCore.position.set(-29,-4.8,-91);horizon.add(sunCore);
 const sunAura=new THREE.Sprite(glowMat(0xffa94d,.72));sunAura.position.copy(sunCore.position);sunAura.scale.set(31,31,1);horizon.add(sunAura);
 const sunLight=new THREE.PointLight(0xffb96b,1.5,150);sunLight.position.copy(sunCore.position);horizon.add(sunLight);
 /* restos persistentes: placas, fragmentos y piezas de motores con deriva y rotación */
