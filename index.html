@@ -764,6 +764,8 @@ function spawnFight(progress) {
 
   const make = (ally, along, dir, hp) => ({
     ally, dir, hp, max: hp, along, side: 0, dead: false,
+    heading: angle + (dir < 0 ? Math.PI : 0),
+    turnRate: rnd(2.2, 3.4), speed: speed * rnd(.82, 1.08),
     g: model(ally), x: 0, y: 0
   });
   const off = (progress || 0) * reach;
@@ -779,13 +781,27 @@ function place(f, dt) {
   f.t += dt;
   f.ships.forEach((p, i) => {
     if (p.dead) return;
-    p.along += p.dir * f.speed * dt;
-    /* el perseguido esquiva; en un choque van en línea recta */
-    p.side = f.clash ? 0 : Math.sin(f.t * 2.1 - i * .7) * (i ? 1.8 : 1.4);
-    p.x = f.cx + f.dx * p.along - f.dy * p.side;
-    p.y = f.cy + f.dy * p.along + f.dx * p.side;
+    const target = f.ships[1 - i];
+    if (target && !target.dead) {
+      const dx = target.x - p.x, dy = target.y - p.y;
+      const desired = Math.atan2(dy, dx);
+      /* Giro limitado por segundo: la nave orienta su proa hacia el objetivo
+         antes de acelerar, evitando cambios instantáneos de dirección. */
+      let delta = (desired - p.heading + Math.PI * 3) % (Math.PI * 2) - Math.PI;
+      const turn = p.turnRate * dt;
+      delta = Math.max(-turn, Math.min(turn, delta));
+      p.heading += delta;
+      const pursuitSpeed = p.speed * (Math.abs(delta) > .9 ? .72 : 1);
+      p.x += Math.cos(p.heading) * pursuitSpeed * dt;
+      p.y += Math.sin(p.heading) * pursuitSpeed * dt;
+      p.along = (p.x - f.cx) * f.dx + (p.y - f.cy) * f.dy;
+    } else {
+      p.x += Math.cos(p.heading) * p.speed * dt;
+      p.y += Math.sin(p.heading) * p.speed * dt;
+    }
     p.g.position.set(p.x, p.y, f.z);
-    p.g.rotation.z = f.angle + (p.dir < 0 ? Math.PI : 0);
+    p.g.rotation.z = p.heading;
+    p.g.userData.engineGlow.material.opacity = .72 + Math.sin(f.t * 18 + i) * .2;
   });
 }
 
@@ -831,11 +847,10 @@ function battles(dt) {
     for (const p of f.ships) if (!p.dead) damageTrail(f, p, dt);
     if (a.dead || b.dead) continue;
     if (f.clash) {
-      /* se hostigan mientras se acercan y terminan estrellándose */
-      if (b.along - a.along < 1.6) { explode(f, a); explode(f, b); continue; }
+      /* Ambos bandos giran, persiguen y se disparan hasta ser destruidos. */
       f.cd -= dt;
       if (f.cd <= 0) { f.cd = rnd(.25, .5); shoot(f, a, b); shoot(f, b, a); }
-    } else if (Math.abs(a.along) < f.reach) {
+    } else if (Math.hypot(a.x - b.x, a.y - b.y) < f.reach * 1.8) {
       f.cd -= dt;
       if (f.cd <= 0) {
         f.cd = rnd(.18, .42);
@@ -853,7 +868,7 @@ function battles(dt) {
     if (!o.to.dead && Math.hypot(q.x - o.to.x, q.y - o.to.y) < 1.4) {
       hit = true;
       flash.emit(q.x, q.y, q.z + .5, 0, 0, 0, .18, 1.2, 3, 0xffc46a, 1);
-      if (!o.f.clash && --o.to.hp <= 0) explode(o.f, o.to);
+      if (--o.to.hp <= 0) explode(o.f, o.to);
     }
     if (!hit && o.t > 0) return true;
     sc.remove(o.m);
