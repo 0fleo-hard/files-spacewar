@@ -570,13 +570,13 @@ function frame(n){
   const dt=Math.min(.05,(n-last)/1000);last=n;
   if(!document.hidden){
     upd(dt);
-    ship.visible=!s.over||s.won;ship.position.set(s.x,s.y,0);ship.rotation.z=-s.vx*.035;ship.rotation.x=s.vy*.02;pf.scale.x=Math.max(0,s.hp/100)*2.4;
+    ship.visible=!s.over||s.won;const turbulence=s.shake;ship.position.set(s.x+Math.sin(s.t*71)*turbulence*.22,s.y+Math.cos(s.t*59)*turbulence*.16,0);ship.rotation.z=-s.vx*.035+Math.sin(s.t*83)*turbulence*.09;ship.rotation.x=s.vy*.02+Math.cos(s.t*67)*turbulence*.07;pf.scale.x=Math.max(0,s.hp/100)*2.4;
     const ab=bajada();ship.position.z=-16*ab*ab;ship.scale.setScalar(1-.45*ab);pf.visible=s.landing==null;
     const th=Math.min(1,Math.hypot(s.vx,s.vy)/17),fl=performance.now()/1000;
     flames.forEach((f,i)=>{const inner=i%2===1,w=inner?.6:1,len=(.45+th*.6)*(1+.2*Math.sin(fl*42+i*2.3))*1.2*(inner?.6:1);f.scale.set(w*(1+.1*Math.sin(fl*33+i)),len,w)});
     glows.forEach((g,i)=>g.scale.setScalar(.85+.12*Math.sin(fl*36+i*2.4)+th*.35));
     if(s.beam>0&&!s.over){const e=4.5-s.beam,w=bw(e),g=Math.min(1,e/.2);BM.visible=BC.visible=true;BM.scale.set(w,w,120*g);BM.position.set(s.x,s.y,-1.8-60*g);BC.scale.set(w*.3,w*.3,120*g);BC.position.copy(BM.position);fx(w,120*g)}else{BM.visible=BC.visible=BO.visible=PL.visible=false;ARC.forEach(l=>l.visible=false);if(s.over)LZ.forEach(m=>m.visible=false)}
-    cam.position.set(s.x*.25+Math.sin(s.t*97)*s.shake*.3,2.5+s.y*.15+Math.sin(s.t*83)*s.shake*.22,18);cam.lookAt(s.x*.25,.3+s.y*.1,-20);
+    cam.position.set(s.x*.25,2.5+s.y*.15,18);cam.lookAt(s.x*.25,.3+s.y*.1,-20);
     fondoSol(dt);
     DMG_upd(dt);
     TRAIL_upd(dt);
