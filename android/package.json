@@ -1,0 +1,23 @@
+{
+  "name": "guerra-espacial-3d-android",
+  "displayName": "Guerra Espacial 3D",
+  "version": "1.0.0",
+  "description": "Juego arcade espacial 3D para Android",
+  "main": "index.js",
+  "scripts": {
+    "init": "npx cap init",
+    "add-android": "npx cap add android",
+    "sync": "npx cap copy",
+    "open": "npx cap open android",
+    "build": "cd android && ./gradlew assembleDebug"
+  },
+  "author": "0fleo-hard",
+  "license": "MIT",
+  "devDependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/core": "^6.0.0",
+    "@capacitor/splash-screen": "^6.0.0",
+    "@capacitor/status-bar": "^6.0.0",
+    "@capacitor/keyboard": "^6.0.0"
+  }
+}

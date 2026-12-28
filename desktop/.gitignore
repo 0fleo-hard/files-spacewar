@@ -1,0 +1,10 @@
+node_modules/
+dist/
+build/
+*.exe
+*.msi
+*.dmg
+.env
+.DS_Store
+Thumbs.db
+resources/icon.ico

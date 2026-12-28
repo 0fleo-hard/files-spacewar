@@ -62,3 +62,56 @@ abre <http://127.0.0.1:8765/>.
   - Los enemigos comunes varían ligeramente de tamaño y orientación para no
     parecer clones.
 - Las animaciones CSS respetan `prefers-reduced-motion`.
+
+## Empaquetado para Steam y Android
+
+### Escritorio (Steam / Windows)
+
+La carpeta `desktop/` contiene un wrapper de Electron que empaqueta el juego como aplicación de escritorio para distribuirlo en Steam.
+
+```
+desktop/
+├── package.json    # Configuración de Electron + electron-builder (NSIS)
+├── main.js         # Proceso principal de Electron
+├── preload.js      # Puente seguro entre el juego y Electron
+├── .gitignore      # Excluye node_modules/, dist/, build/, .exe
+└── README.md       # Instrucciones de generación del instalador .exe
+```
+
+Para generar el instalador:
+
+```bash
+cd desktop
+npm install
+npm run dist   # genera el .exe en desktop/dist/
+```
+
+Requisitos para Steam: añade `desktop/resources/icon.ico`, integra el SDK de Steamworks y configura tu `appId` en `desktop/package.json`.
+
+### Android (.apk)
+
+La carpeta `android/` contiene la configuración de Capacitor para empaquetar el juego como aplicación Android y generar un archivo `.apk`.
+
+```
+android/
+├── package.json          # Dependencias de Capacitor
+├── capacitor.config.json # Configuración de la app (ID, nombre, webDir)
+├── .gitignore            # Excluye node_modules/, android/, .apk, .aab
+└── README.md             # Instrucciones de generación del .apk
+```
+
+Para generar el .apk:
+
+```bash
+cd android
+npm install
+npx cap init
+npx cap add android
+npx cap copy
+npx cap open android   # abre en Android Studio para compilar el APK
+```
+
+En Android Studio: **Build → Build Bundle(s) / APK(s) → Build APK(s)**.
+
+Ambos empaquetados cargan `index.html`, `three.min.js` y `fondo-espacio.webp` desde el repositorio, por lo que funcionan sin conexión y sin CDN.
+
