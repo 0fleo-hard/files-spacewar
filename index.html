@@ -567,7 +567,7 @@ s.cool-=dt;
   if(s.over||s.landing!=null)return;
   for(const f of s.foes){
     if(f.boss){if(f.z<-40)f.z+=f.vz*dt;else{f.cd=(f.cd??1.5)-dt;if(f.cd<=0){if(!(f.bn>0))f.bn=3;f.bn--;
-      const v=V1.set(s.x-f.x,s.y-f.y,-f.z).normalize().multiplyScalar(38),m=makeBolt(0xff4fd8,0xffd7ff);m.position.set(f.x,f.y,f.z);m.scale.set(.8,.8,1.05);sc.add(m);s.eb.push({m,vx:v.x,vy:v.y,vz:v.z});f.cd=f.bn>0?.14:1.6-(s.lv-1)*.3}}
+      const v=V1.set(s.x-f.x,s.y-f.y,-f.z).normalize().multiplyScalar(38),m=makeBolt(0xff4fd8,0xffd7ff);m.position.set(f.x,f.y,f.z);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),v.clone().normalize());m.scale.set(.8,.8,1.05);sc.add(m);s.eb.push({m,vx:v.x,vy:v.y,vz:v.z});f.cd=f.bn>0?.14:1.6-(s.lv-1)*.3}}
       f.x=Math.sin(s.t*.8)*XR*.55;f.y=Math.sin(s.t*.5)*3;if(f.t==='boss'||f.t==='station')f.mod.rotation.z+=dt*.3}
     else{
       f.z+=f.vz*dt;
@@ -575,7 +575,7 @@ s.cool-=dt;
       f.y=f.y0+Math.sin(s.t*2.3+f.ph)*.9;
       if(f.z>-100&&f.z<-3){f.cd-=dt;
         if(f.cd<=0){if(!(f.bn>0))f.bn=3;f.bn--;
-          const v=V1.set(s.x-f.x+(Math.random()-.5)*2.4,s.y-f.y+(Math.random()-.5)*1.8,-f.z).normalize().multiplyScalar(22),m=makeBolt(0xff4fd8,0xffd7ff);m.position.set(f.x,f.y,f.z);m.scale.set(.72,.72,.95);sc.add(m);s.eb.push({m,vx:v.x,vy:v.y,vz:v.z});
+          const v=V1.set(s.x-f.x+(Math.random()-.5)*2.4,s.y-f.y+(Math.random()-.5)*1.8,-f.z).normalize().multiplyScalar(22),m=makeBolt(0xff4fd8,0xffd7ff);m.position.set(f.x,f.y,f.z);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),v.clone().normalize());m.scale.set(.72,.72,.95);sc.add(m);s.eb.push({m,vx:v.x,vy:v.y,vz:v.z});
           f.cd=f.bn>0?.16:4+Math.random()*1.8}}
     }
     f.pop=Math.max(0,f.pop-dt);f.m.position.set(f.x,f.y,f.z);f.mod.scale.setScalar(f.s0*(1+f.pop*2));f.bf.scale.x=Math.max(0,f.hp/f.max)*f.r*2}
