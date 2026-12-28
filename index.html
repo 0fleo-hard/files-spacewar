@@ -692,42 +692,38 @@ function part(g, geom, m, x, y) {
 }
 /* naves vistas desde arriba, con la proa hacia +X */
 function model(ally) {
-  /*
-   * Las naves de las batallas de fondo usan ahora el mismo diseño 3D
-   * detallado del jugador: fuselaje, alas, cabina, blindaje, cañones,
-   * luces de navegación y motores dobles. Se gira 90° para que la proa
-   * apunte en la dirección de desplazamiento sobre el plano de la batalla.
-   */
+  /* Modelo 3D real del jugador, sin el holograma 2D que antes quedaba
+     flotando por encima de la nave en las batallas de fondo. */
   const g = mkShip();
-  g.rotation.x = Math.PI / 2;
-  g.scale.setScalar(.52);
+  const billboards = [];
+  g.traverse(o => { if (o.isSprite) billboards.push(o); });
+  billboards.forEach(o => o.parent && o.parent.remove(o));
 
-  /* Identidad visual por facción sin perder los detalles del casco. */
-  const accent = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: GLOW_T,
-    color: ally ? 0x4db2ff : 0xff6048,
-    transparent: true,
-    opacity: ally ? .42 : .5,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false
-  }));
-  accent.position.set(0, -1.25, 0);
-  accent.scale.set(2.4, 1.35, 1);
+  /* Luces de identificación integradas en la geometría, no imágenes planas. */
+  const factionMat = new THREE.MeshBasicMaterial({
+    color: ally ? 0x39aaff : 0xff4938,
+    transparent: true, opacity: .9,
+    blending: THREE.AdditiveBlending, depthWrite: false
+  });
+  const accent = new THREE.Mesh(new THREE.SphereGeometry(.42, 10, 8), factionMat);
+  accent.position.set(0, -.42, -.2);
+  accent.scale.set(2.2, .45, 1.15);
   g.add(accent);
 
-  /* Resplandor de propulsión trasero, coordinado con el color de cada bando. */
-  const engineGlow = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: GLOW_T,
-    color: ally ? 0x4db2ff : 0xff7a3c,
-    transparent: true,
-    opacity: .9,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false
-  }));
-  engineGlow.position.set(0, -1.42, .08);
-  engineGlow.scale.set(1.45, 1.9, 1);
+  const engineGlow = new THREE.Mesh(
+    new THREE.SphereGeometry(.28, 10, 8),
+    new THREE.MeshBasicMaterial({
+      color: ally ? 0x42baff : 0xff713b,
+      transparent: true, opacity: .95,
+      blending: THREE.AdditiveBlending, depthWrite: false
+    })
+  );
+  engineGlow.position.set(0, 0, 2.15);
+  engineGlow.scale.set(1.7, 1.7, 2.8);
   g.add(engineGlow);
 
+  g.scale.setScalar(.52);
+  g.rotation.x = Math.PI / 2;
   g.userData.faction = ally ? 'ally' : 'foe';
   g.userData.engineGlow = engineGlow;
   sc.add(g);
@@ -800,7 +796,7 @@ function place(f, dt) {
       p.y += Math.sin(p.heading) * p.speed * dt;
     }
     p.g.position.set(p.x, p.y, f.z);
-    p.g.rotation.z = p.heading;
+    p.g.rotation.z = p.heading - Math.PI / 2;
     p.g.userData.engineGlow.material.opacity = .72 + Math.sin(f.t * 18 + i) * .2;
   });
 }
