@@ -1,12 +1,14 @@
 # Guerra Espacial 3D (files-spacewar)
 
 Juego arcade espacial 3D de una sola página, construido con Three.js
-(cargado desde CDN) y assets locales.
+(`three.min.js` local, con CDN como reserva) y assets locales.
 
 ## Cómo jugar
 
-Abre `index.html` en el navegador (o sírvelo con cualquier servidor estático,
-por ejemplo `python -m http.server`).
+Abre `index.html` en el navegador (funciona directamente con `file://` y sin
+conexión, porque `three.min.js` y `fondo-espacio.webp` son locales), o sírvelo
+con cualquier servidor estático, por ejemplo `python -m http.server 8765` y
+abre <http://127.0.0.1:8765/>.
 
 - **Mover**: flechas o WASD.
 - **Disparar**: barra espaciadora.
@@ -25,3 +27,38 @@ por ejemplo `python -m http.server`).
 - Referencias al DOM en caché y reutilización de vectores temporales en el
   bucle de juego para reducir asignaciones y trabajo por fotograma.
 - Evita reinicios duplicados cuando se activa el botón con Enter o Espacio.
+- Geometrías y materiales compartidos en caché; el fondo se carga con `Image`
+  para funcionar también abriendo `index.html` con `file://`.
+
+## Mejoras visuales
+
+- HUD con paneles translúcidos: tarjeta de puntos con barra de casco (parpadea
+  en rojo con salud baja), disparos como puntos, chips para Explosivo / Láser /
+  Rayo y banner de oleada animado.
+- Pantalla final con estadísticas (puntos, bajas, nivel) y estilo dorado al
+  ganar; botón con foco visible.
+- Nave con llamas y halo aditivo en los motores que reaccionan al empuje.
+- Explosiones con halo luminoso y onda expansiva (sin postproceso, aptas para
+  equipos modestos).
+- Fondo espacial con margen y ligeramente oscurecido para mejorar el contraste;
+  segunda capa de estrellas, viñeta, destello rojo al recibir daño y sacudida
+  leve de cámara.
+- Iluminación con luz hemisférica y luz de contra azul; balas alargadas.
+- Naves con más detalle, siempre con geometrías y materiales en caché:
+  - **Jugador (X-wing)**: cañones en las puntas de las alas, luces de navegación,
+    cabina acristalada y domo R2.
+  - **TIE**: paneles hexagonales con radios, cubo, cabina y cañón inferior.
+  - **Snowspeeder**: cabina, franjas naranjas, bocas de cañón, motores y arpón.
+  - **Y-wing**: bandas amarillas, conos de proa, torreta doble y cabina.
+  - **Star Destroyer**: torre escalonada con domos, ventanas de puente,
+    trincheras, luces de hangar y placas.
+  - **Halcón**: mandíbulas frontales, cabina, torreta superior, anillo interior
+    y paneles.
+  - **Nave nodriza**: casco inferior, hangar luminoso, refuerzos, aletas,
+    bandas en las alas, domo y antena con baliza.
+  - **Estación**: radios en aspa, paneles solares divididos, balizas rojas,
+    antena, aro de energía y ventanas.
+  - **Jefe final**: anillos de energía, núcleo expuesto, pods satélite y placas.
+  - Los enemigos comunes varían ligeramente de tamaño y orientación para no
+    parecer clones.
+- Las animaciones CSS respetan `prefers-reduced-motion`.
