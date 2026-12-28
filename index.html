@@ -59,7 +59,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;back
   <div id="bn" aria-live="polite"></div>
   <div id="sh" role="img" aria-label="Proyectiles 1 de 7"><small>Disparos</small><span id="shp" aria-hidden="true">●○○○○○○</span></div>
   <div id="bf"></div>
-  <div id="hp">Mover: flechas o WASD · Disparar: espacio · En móvil: arrastra el dedo (dispara solo)</div>
+  <div id="hp">Mover: flechas o WASD · Disparo láser automático (5/s) · En móvil: arrastra el dedo</div>
 </div>
 <div id="dmg" aria-hidden="true"></div>
 <div id="ov" role="alert" aria-live="assertive" tabindex="-1"></div>
@@ -348,19 +348,16 @@ function TRAIL_upd(dt){
 }
 
 /* proyectiles, rayos y estrellas */
-const bGeo=SPH(.28,10,8),unit=BX(1,1,1);
+const unit=BX(1,1,1);
 const mY=basic(0xffd84d),mO=basic(0xff9a3c),mE=basic(0xff4fd8),mBeam=basic(0xff3b5c);
-const boltGeo=G('bolt-core',()=>new THREE.CylinderGeometry(.075,.12,1.65,8).rotateX(Q));
-const boltTipGeo=G('bolt-tip',()=>new THREE.SphereGeometry(.13,10,8));
+/* Láseres cortos: geometría tubular, sin puntas esféricas ni partículas redondas. */
+const boltGeo=G('bolt-core',()=>new THREE.CylinderGeometry(.055,.055,1.35,8).rotateX(Q));
 function makeBolt(color,hot){
   const g=new THREE.Group();
-  const shell=new THREE.Mesh(boltGeo,basic(color,{transparent:true,opacity:.48,blending:THREE.AdditiveBlending,depthWrite:false}));
-  shell.scale.set(1.65,1,1.65);g.add(shell);
+  const shell=new THREE.Mesh(boltGeo,basic(color,{transparent:true,opacity:.62,blending:THREE.AdditiveBlending,depthWrite:false}));
+  shell.scale.set(1.75,1,1.75);g.add(shell);
   const core=new THREE.Mesh(boltGeo,basic(hot,{emissive:hot}));
-  core.scale.set(.62,1.05,.62);g.add(core);
-  const tip=new THREE.Mesh(boltTipGeo,basic(0xffffff,{emissive:0xffffff}));
-  tip.position.z=-.82;tip.scale.set(.8,.8,1.2);g.add(tip);
-  const halo=new THREE.Sprite(glowMat(color,.9));halo.scale.set(1.25,2.8,1);g.add(halo);
+  core.scale.set(.48,1.08,.48);g.add(core);
   return g;
 }
 const LZ=[...Array(7)].map(()=>{const m=new THREE.Mesh(unit,mBeam);m.scale.set(.14,.14,120);m.visible=false;sc.add(m);return m});
@@ -558,8 +555,9 @@ function upd(dt){
   const a=Math.min(1,10*dt);s.vx+=(dx*17-s.vx)*a;s.vy+=(dy*17-s.vy)*a;
   s.x=cl(s.x+s.vx*dt,-XR,XR);s.y=cl(s.y+s.vy*dt,-YR,YR);
   if(Math.abs(s.vx)+Math.abs(s.vy)>.05)TRAIL_emit(s.x,s.y,0);
-  const fire=keys.Space||ptr;s.cool-=dt;
-  if(fire&&!s.laser&&s.cool<=0){const n=s.shots,ex=s.buff>0;for(let i=0;i<n;i++){const m=makeBolt(ex?0xff9a3c:0xffd84d,ex?0xffe0a3:0xffffff);m.position.set(s.x+(i-(n-1)/2)*.9,s.y,-1.8);if(ex)m.scale.set(1.35,1.35,1.55);else m.scale.set(.78,.78,1.1);sc.add(m);s.bul.push({m,ex,oz:-1.8});DMG_emit(s.x+(i-(n-1)/2)*.9,s.y,-1.8,.3)}s.cool=.18}
+  const fire=true; /* Disparo automático, independiente del teclado o del tacto. */
+s.cool-=dt;
+  if(fire&&!s.laser&&s.cool<=0){const n=s.shots,ex=s.buff>0;for(let i=0;i<n;i++){const m=makeBolt(ex?0xff9a3c:0xffd84d,ex?0xffe0a3:0xffffff);m.position.set(s.x+(i-(n-1)/2)*.9,s.y,-1.8);if(ex)m.scale.set(1.35,1.35,1.55);else m.scale.set(.78,.78,1.1);sc.add(m);s.bul.push({m,ex,oz:-1.8});DMG_emit(s.x+(i-(n-1)/2)*.9,s.y,-1.8,.3)}s.cool=.2}
   s.bul.forEach(b=>{b.oz=b.m.position.z;b.m.position.z-=90*dt});
   const nl=s.laser&&fire?s.shots:0;
   LZ.forEach((m,i)=>{m.visible=i<nl;if(i<nl){const lx=s.x+(i-(nl-1)/2)*.9;m.position.set(lx,s.y,-61.8);for(const f of s.foes)if(f.hp>0&&f.z<-1&&Math.abs(f.x-lx)<f.r&&Math.abs(f.y-s.y)<f.r){f.hp-=60*dt;f.pop=.05;DMG_emit(f.x,f.y,f.z,1-f.hp/f.max);if(f.hp<=0)kill()}}});
@@ -720,7 +718,7 @@ const geo = {
   core: new THREE.SphereGeometry(.55, 8, 6),
   strut: new THREE.BoxGeometry(.3, 2.2, .18),
   claw: new THREE.BoxGeometry(1.7, .28, .3),
-  bolt: new THREE.BoxGeometry(1.7, .14, .14)
+  bolt: new THREE.CylinderGeometry(.055, .055, 1.55, 7).rotateZ(-Math.PI / 2)
 };
 const phong = (color, emissive) => new THREE.MeshPhongMaterial({ color, emissive, flatShading: true });
 const mat = {
@@ -890,11 +888,11 @@ function battles(dt) {
     if (f.clash) {
       /* Ambos bandos giran, persiguen y se disparan hasta ser destruidos. */
       f.cd -= dt;
-      if (f.cd <= 0) { f.cd = rnd(.25, .5); shoot(f, a, b); shoot(f, b, a); }
+      if (f.cd <= 0) { f.cd = .2; shoot(f, a, b); shoot(f, b, a); }
     } else if (Math.hypot(a.x - b.x, a.y - b.y) < f.reach * 1.8) {
       f.cd -= dt;
       if (f.cd <= 0) {
-        f.cd = rnd(.18, .42);
+        f.cd = .2;
         shoot(f, a, b);                      // el perseguidor dispara
         if (Math.random() < .2) shoot(f, b, a); // y a veces le responden
       }
