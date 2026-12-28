@@ -382,7 +382,7 @@ function fitBg(){const d=cam.position.z-bgP.position.z,h=2*d*Math.tan(cam.fov*Ma
   img.onerror=()=>{bgP.visible=false};
   img.src=window.FONDO_ESPACIO||'fondo-espacio.webp'})();
 /* descenso durante toda la partida, hacia la izquierda del sol; termina en aterrizaje */
-const SOL_U=.508,SOL_V=.27,OLEADAS=40,ATERRIZAJE=6; /* sol en la imagen, oleadas de la campaña, segundos */
+const SOL_U=.55,SOL_V=.82,OLEADAS=40,ATERRIZAJE=6; /* sol en la imagen, cerca del horizonte; oleadas de la campaña, segundos */
 let viaje=0,intro=0,tOla=0,olaAct=0,bgGame=null;
 const solGlow=new THREE.Sprite(glowMat(0xffd27a,0));solGlow.material.fog=false;solGlow.visible=false;sc.add(solGlow);
 /* avance continuo: el terreno fluye desde el horizonte hacia la nave sin parar.
@@ -414,14 +414,14 @@ function fondoSol(dt){
   const hh=(cam.position.z-bgP.position.z)*Math.tan(cam.fov*Math.PI/360),hw=hh*cam.aspect,cy=cam.position.y-12;
   /* punto de la imagen en el centro: empieza con el sol a la derecha y baja hacia tierra, a su izquierda */
   const u0=SOL_U-(cam.aspect<1?1.15:.65)*hw/W,q=Math.min(1,p+eb);
-  const u=cl(u0+(.22-u0)*q,hw/W,1-hw/W),v=cl(.40+.32*q,hh/H,1-hh/H);
+  const u=cl(u0+(.22-u0)*q,hw/W,1-hw/W),v=cl(.55+.32*q,hh/H,1-hh/H);
   bgP.position.x=cam.position.x-(u-.5)*W;
   bgP.position.y=cy+(v-.5)*H;
   bgP.material.color.setScalar(.66+.12*eb);
   solGlow.visible=true;
   solGlow.position.set(bgP.position.x+(SOL_U-.5)*W,bgP.position.y+(.5-SOL_V)*H,bgP.position.z+1);
-  solGlow.scale.setScalar(hh*.5);
-  solGlow.material.opacity=.1+.03*Math.sin(performance.now()/300);
+  solGlow.scale.setScalar(hh*.35);
+  solGlow.material.opacity=.05+.02*Math.sin(performance.now()/300);
 }
 /* la nave desciende hacia la izquierda y se posa; después aparece la pantalla de victoria */
 function aterrizar(dt){
