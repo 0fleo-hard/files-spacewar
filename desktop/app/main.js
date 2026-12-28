@@ -1,6 +1,5 @@
 const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
-const fs = require('fs');
 
 let mainWindow;
 
@@ -13,7 +12,6 @@ function createWindow() {
     resizable: true,
     fullscreen: false,
     title: 'Guerra Espacial 3D',
-    icon: path.join(__dirname, 'resources', 'icon.ico'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -22,8 +20,8 @@ function createWindow() {
     }
   });
 
-  // Cargar index.html desde la carpeta del juego (nivel superior de desktop)
-  const indexPath = path.join(__dirname, '..', 'index.html');
+  // Cargar index.html desde la carpeta app (autocontenido para el instalador)
+  const indexPath = path.join(__dirname, 'index.html');
   mainWindow.loadFile(indexPath);
 
   mainWindow.on('closed', () => { mainWindow = null; });

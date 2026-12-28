@@ -1,9 +1,11 @@
 node_modules/
 dist/
 build/
+release/
 *.exe
 *.msi
 *.dmg
+package-lock.json
 .env
 .DS_Store
 Thumbs.db

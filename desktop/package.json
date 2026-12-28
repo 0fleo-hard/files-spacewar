@@ -3,7 +3,7 @@
   "productName": "Guerra Espacial 3D",
   "version": "1.0.0",
   "description": "Juego arcade espacial 3D con Three.js",
-  "main": "main.js",
+  "main": "app/main.js",
   "scripts": {
     "start": "electron .",
     "pack": "electron-builder --dir",
@@ -21,8 +21,8 @@
     "copyright": "© 2026 0fleo-hard",
     "directories": {
       "app": "app",
-      "build": "build",
-      "resources": "resources"
+      "buildResources": "resources",
+      "output": "release"
     },
     "files": [
       "app/**/*",
@@ -35,8 +35,7 @@
           "target": "nsis",
           "arch": ["x64", "ia32"]
         }
-      ],
-      "icon": "resources/icon.ico"
+      ]
     },
     "nsis": {
       "oneClick": false,
