@@ -692,21 +692,44 @@ function part(g, geom, m, x, y) {
 }
 /* naves vistas desde arriba, con la proa hacia +X */
 function model(ally) {
-  const g = new THREE.Group();
-  if (ally) {
-    part(g, geo.body, mat.ally, .2);
-    part(g, geo.wing, mat.ally, -.55);
-    for (const k of [-1, 1]) part(g, geo.stripe, mat.allyTrim, -.55, k * 1.05);
-  } else {
-    part(g, geo.core, mat.foe);
-    part(g, geo.strut, mat.foe);
-    for (const k of [-1, 1]) part(g, geo.claw, mat.foeTrim, .35, k * 1.15);
-  }
-  const engine = sprite(GLOW_T, ally ? 0x4db2ff : 0xff7a3c, true, g);
-  engine.position.set(-1.25, 0, 0);
-  engine.scale.setScalar(1.5);
-  engine.visible = true;
-  g.scale.setScalar(1.15);
+  /*
+   * Las naves de las batallas de fondo usan ahora el mismo diseño 3D
+   * detallado del jugador: fuselaje, alas, cabina, blindaje, cañones,
+   * luces de navegación y motores dobles. Se gira 90° para que la proa
+   * apunte en la dirección de desplazamiento sobre el plano de la batalla.
+   */
+  const g = mkShip();
+  g.rotation.x = Math.PI / 2;
+  g.scale.setScalar(.52);
+
+  /* Identidad visual por facción sin perder los detalles del casco. */
+  const accent = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: GLOW_T,
+    color: ally ? 0x4db2ff : 0xff6048,
+    transparent: true,
+    opacity: ally ? .42 : .5,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  }));
+  accent.position.set(0, -1.25, 0);
+  accent.scale.set(2.4, 1.35, 1);
+  g.add(accent);
+
+  /* Resplandor de propulsión trasero, coordinado con el color de cada bando. */
+  const engineGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: GLOW_T,
+    color: ally ? 0x4db2ff : 0xff7a3c,
+    transparent: true,
+    opacity: .9,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  }));
+  engineGlow.position.set(0, -1.42, .08);
+  engineGlow.scale.set(1.45, 1.9, 1);
+  g.add(engineGlow);
+
+  g.userData.faction = ally ? 'ally' : 'foe';
+  g.userData.engineGlow = engineGlow;
   sc.add(g);
   return g;
 }
