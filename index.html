@@ -31,6 +31,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;back
 .chip.buff{color:#fdba74}
 .chip.laser{color:#fb7185}
 .chip.beam{color:#c4b5fd}
+.chip.shield{color:#5ee08a}
 #bn{top:max(30%,160px);left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;text-align:center;font-size:clamp(20px,4.6vw,34px);font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#e0f2fe;opacity:0;text-shadow:0 0 22px rgba(56,189,248,.85),0 2px 8px #000}
 #hp{bottom:calc(env(safe-area-inset-bottom,0px) + 10px);left:50%;transform:translateX(-50%);width:max-content;max-width:94vw;text-align:center;font-size:11.5px;font-weight:500;letter-spacing:.02em;opacity:.55}
 #ov{position:fixed;inset:0;z-index:5;display:none;align-items:center;justify-content:center;padding:20px;text-align:center;background:radial-gradient(ellipse at 50% 45%,rgba(12,24,52,.82),rgba(2,4,12,.94));font-size:16px;line-height:1.6;pointer-events:auto}
@@ -604,7 +605,7 @@ const ui={sc:'',sh:'',bf:'',bn:'',bnOp:-1,hp:-1,dmg:-1};
 function hud(){
   if(ui.sc!==s.score){ui.sc=s.score;elSc.textContent=s.score}
   if(ui.sh!==s.shots){ui.sh=s.shots;elShP.textContent='●'.repeat(s.shots)+'○'.repeat(7-s.shots);elSh.setAttribute('aria-label','Proyectiles '+s.shots+' de 7')}
-  let bf='';if(s.buff>0)bf+='<span class="chip buff">Explosivo '+Math.ceil(s.buff)+'s</span>';if(s.laser)bf+='<span class="chip laser">Láser activo</span>';if(s.beam>0)bf+='<span class="chip beam">Rayo</span>';bf+='<span class="chip">Descenso '+Math.round(viaje*100)+'%</span>';
+  let bf='';if(s.buff>0)bf+='<span class="chip buff">Explosivo '+Math.ceil(s.buff)+'s</span>';if(s.shield)bf+='<span class="chip shield">Escudo</span>';if(s.laser)bf+='<span class="chip laser">Láser'+(s.laserT>0?' '+Math.ceil(s.laserT)+'s':' activo')+'</span>';if(s.beam>0)bf+='<span class="chip beam">Rayo</span>';bf+='<span class="chip">Descenso '+Math.round(viaje*100)+'%</span>';
   if(ui.bf!==bf){ui.bf=bf;elBf.innerHTML=bf}
   const bn=s.landing!=null?'Aterrizando…':s.level===0?(s.lv>1&&!s.over?'¡Nivel '+(s.lv-1)+' superado!':''):'Nivel '+s.lv+' · '+(s.level===10?'Jefe final':'Oleada '+s.level+' · '+['Fácil','Media','Difícil'][s.level<3?0:s.level<6?1:2]);
   if(ui.bn!==bn){ui.bn=bn;elBn.textContent=bn}
