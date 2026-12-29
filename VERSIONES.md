@@ -1,0 +1,79 @@
+# Versiones de Guerra Espacial 3D
+
+Qué cambió en cada versión y qué ideas quedan para las siguientes.
+
+## Ideas para próximas versiones
+
+Apunta aquí cualquier idea, aunque sea una línea. Cuando una se haga, se borra
+de esta lista y se anota en su versión.
+
+### Por hacer
+
+- [ ] **Android**: generar la aplicación y adaptar los controles táctiles.
+- [ ] **Fluidez**: aligerar el juego en equipos y móviles modestos.
+- [ ] **Steam**: logros y App ID propio.
+
+### Por decidir
+
+- [ ] Sonido y música: el juego todavía no tiene.
+- [ ] Botón de pausa.
+- [ ] Guardar la mejor puntuación.
+- [ ] Recuperar el hangar de mantenimiento con combustible entre oleadas. Existió
+      en la 0.2 y se quitó; el código sigue en el commit `4e72f50`.
+
+## Historial
+
+### 1.2.0 — 29 de diciembre de 2026
+
+- Naves 3D de diseño propio, con luz de cine y cascos metálicos.
+- La nave gira con peso al moverse.
+- Impactos y explosiones con chispas, fuego y fragmentos.
+- Nivel, oleada y dificultad pasan arriba, junto a puntos y disparos.
+- Se quitan el sol oscuro, el planeta y el humo que tapaban la nave.
+- Soltar espacio al perder ya no reinicia la partida.
+- Windows: el programa incluye el juego y tiene icono propio.
+
+### 1.1.0 — 29 de diciembre de 2026
+
+- Mejoras que caen al destruir enemigos: disparo extra, láser, escudo y vida.
+- Indicadores de escudo y láser en pantalla.
+- Batallas de fondo con naves que se persiguen.
+- Disparos láser cortos y automáticos.
+- Primera oleada más fácil.
+
+### 1.0.0 — 28 de diciembre de 2026
+
+- Naves más detalladas, partículas de daño, estela y destellos de disparo.
+- El juego funciona sin conexión.
+- Primera estructura para Windows (Steam) y Android.
+
+### 0.2.0 — 27 de diciembre de 2026
+
+- Batallas de fondo y aterrizaje en la nave nodriza.
+- Hangar de mantenimiento y combustible entre oleadas (retirado en la 1.0.0).
+
+### 0.1.0 — 3 de diciembre de 2026
+
+- Primera versión jugable. En los días siguientes, enemigos que zigzaguean y
+  disparan a ráfagas, y ajuste de dificultad.
+
+## Cómo se numeran
+
+Con tres números, por ejemplo `1.2.0`:
+
+- El **primero** cambia cuando el juego se transforma por completo.
+- El **segundo**, cuando hay algo nuevo que ver o hacer.
+- El **tercero**, cuando solo se corrigen fallos.
+
+## Al cerrar una versión
+
+1. Anotar los cambios arriba del todo en **Historial**.
+2. Poner el mismo número en `desktop/package.json`, `desktop/app/package.json`
+   y `android/package.json`.
+3. Pasar las pruebas: `node --test tests/*.test.js`. Una de ellas avisa si algún
+   número no coincide.
+4. Guardar y marcar la versión: `git tag -a v1.3.0 -m "Versión 1.3.0"`.
+
+Cada versión marcada se puede volver a ver con `git switch --detach v1.1.0`, y
+se regresa a la actual con `git switch SPACEWAR-GAME`. La 1.0.0 está marcada como
+`v1.0.0-produccion`; las anteriores no tienen marca.
