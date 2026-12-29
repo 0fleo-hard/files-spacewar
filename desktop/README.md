@@ -11,8 +11,9 @@ desktop/
 ├── package.json      # Configuración de Electron + electron-builder
 ├── main.js           # Proceso principal de Electron
 ├── preload.js        # Puente seguro entre el juego y Electron
-└── resources/          # Íconos y assets del instalador (pendiente)
-    └── icon.ico      # Ícono de la aplicación (debes añadirlo)
+└── resources/          # Imágenes del programa
+    ├── icon.ico        # Icono del programa (16 a 256 px)
+    └── icono-1024.png  # El mismo dibujo en grande
 ```
 
 ## Cómo generar el instalador
@@ -34,7 +35,7 @@ Esto produce un instalador `.exe` en `desktop/release/`.
 
 ## Requisitos para Steam
 
-1. **Icono**: añade `desktop/resources/icon.ico` (256×256, formato ICO).
+1. **Icono**: listo en `desktop/resources/icon.ico`; el original grande es `icono-1024.png`.
 2. **Steamworks**: integra el SDK de Steam (steam_api64.dll) para logros, nube de partidas y overlay de Steam.
 3. **App ID**: reemplaza `appId` en `desktop/package.json` por el ID que te asigne Steam.
 4. **Build**: sube el instalador `.exe` generado a Steamworks como build del depósito.

@@ -20,3 +20,20 @@ test('el programa de Windows incluye el juego', () => {
     assert.ok(fs.existsSync(path.join(__dirname, '..', 'desktop', build.directories.app, n)), 'no existe ' + n);
   }
 });
+
+test('el programa lleva su icono, en todos los tamaños de Windows', () => {
+  const desk = path.join(__dirname, '..', 'desktop');
+  const { build } = JSON.parse(fs.readFileSync(path.join(desk, 'package.json'), 'utf8'));
+  assert.equal(build.win.icon, 'resources/icon.ico');
+  const b = fs.readFileSync(path.join(desk, build.win.icon));
+  assert.equal(b.readUInt32LE(0), 0x00010000, 'no es un .ico');
+  const lados = [];
+  for (let i = 0; i < b.readUInt16LE(4); i++) {
+    const e = 6 + i * 16, lado = b[e] || 256, pos = b.readUInt32LE(e + 12);
+    /* cada entrada es un PNG cuyo ancho coincide con el anunciado */
+    assert.equal(b.toString('latin1', pos + 1, pos + 4), 'PNG');
+    assert.equal(b.readUInt32BE(pos + 16), lado);
+    lados.push(lado);
+  }
+  assert.deepEqual(lados, [256, 128, 64, 48, 32, 24, 16]);
+});
