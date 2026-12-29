@@ -23,7 +23,7 @@ de esta lista y se anota en su versión.
 
 ## Historial
 
-### En preparación
+### 1.3.0 — 29 de diciembre de 2026
 
 - Móvil: un segundo dedo ya no quita el control de la nave.
 - Móvil: un toque justo después de perder ya no reinicia la partida.
@@ -79,7 +79,7 @@ Con tres números, por ejemplo `1.2.0`:
    y `android/package.json`.
 3. Pasar las pruebas: `node --test tests/*.test.js`. Una de ellas avisa si algún
    número no coincide.
-4. Guardar y marcar la versión: `git tag -a v1.3.0 -m "Versión 1.3.0"`.
+4. Guardar y marcar la versión: `git tag -a v1.4.0 -m "Versión 1.4.0"`.
 
 Cada versión marcada se puede volver a ver con `git switch --detach v1.1.0`, y
 se regresa a la actual con `git switch SPACEWAR-GAME`. La 1.0.0 está marcada como
