@@ -323,10 +323,10 @@ const DMG_FLASH_T=GLOW; /* reusa la textura radial blanca para destellos */
 let DMG_smoke=[],DMG_flash=[];
 function DMG_mkSprite(map,color,add){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map,color,transparent:true,depthWrite:false,blending:add?THREE.AdditiveBlending:THREE.NormalBlending}));sp.visible=false;sc.add(sp);return sp}
 function DMG_init(){for(let i=0;i<200;i++){DMG_smoke.push({sp:DMG_mkSprite(DMG_SMOKE_T,0xffffff,false),t:0});DMG_flash.push({sp:DMG_mkSprite(DMG_FLASH_T,0xff7a2a,true),t:0})}}DMG_init();
-function DMG_emit(x,y,z,hurt){
+function DMG_emit(x,y,z,hurt,sinHumo){
   const k=Math.max(0,Math.min(1,hurt));
   const nSmoke=Math.max(1,Math.floor(4+k*8)),nFlash=Math.max(1,Math.floor(2+k*4));
-  for(let i=0;i<nSmoke;i++){const p=DMG_smoke.find(p=>p.t<=0)||DMG_smoke[0];if(p.t>0)continue;p.sp.position.set(x+(Math.random()-0.5)*2,y+(Math.random()-0.5)*2,z-.3);p.sp.scale.setScalar(.4+k*1.2);p.sp.material.opacity=.4+k*.4;p.t=.6+k*.6;}
+  for(let i=0;i<(sinHumo?0:nSmoke);i++){const p=DMG_smoke.find(p=>p.t<=0)||DMG_smoke[0];if(p.t>0)continue;p.sp.position.set(x+(Math.random()-0.5)*2,y+(Math.random()-0.5)*2,z-.3);p.sp.scale.setScalar(.4+k*1.2);p.sp.material.opacity=.4+k*.4;p.t=.6+k*.6;}
   for(let i=0;i<nFlash;i++){const p=DMG_flash.find(p=>p.t<=0)||DMG_flash[0];if(p.t>0)continue;p.sp.position.set(x+(Math.random()-0.5)*1,y+(Math.random()-0.5)*1,z+.2);p.sp.scale.setScalar(.3+k*.8);p.sp.material.opacity=.6+k*.4;p.t=.2+k*.2;}
 }
 function DMG_upd(dt){
@@ -495,10 +495,8 @@ const planet=new THREE.Mesh(SPH(1,48,32),planetMat);
 planet.scale.set(25,25,25);planet.position.set(0,-28,-96);horizon.add(planet);
 const atmosphere=new THREE.Mesh(SPH(1.018,48,32),new THREE.MeshBasicMaterial({color:0x55baff,transparent:true,opacity:.2,side:THREE.BackSide,blending:THREE.AdditiveBlending,depthWrite:false}));
 atmosphere.scale.copy(planet.scale);atmosphere.position.copy(planet.position);horizon.add(atmosphere);
-const sunCore=new THREE.Mesh(SPH(5.2,32,24),new THREE.MeshBasicMaterial({color:0xffd18a}));
-sunCore.position.set(-29,-4.8,-91);horizon.add(sunCore);
-const sunAura=new THREE.Sprite(glowMat(0xffa94d,.72));sunAura.position.copy(sunCore.position);sunAura.scale.set(31,31,1);horizon.add(sunAura);
-const sunLight=new THREE.PointLight(0xffb96b,1.5,150);sunLight.position.copy(sunCore.position);horizon.add(sunLight);
+/* el sol visible es el del fondo; aquí solo queda su luz */
+const sunLight=new THREE.PointLight(0xffb96b,1.5,150);sunLight.position.set(-29,-4.8,-91);horizon.add(sunLight);
 /* restos persistentes: placas, fragmentos y piezas de motores con deriva y rotación */
 const debris=[],debrisMats=[0x657789,0x9aa8b7,0x3b5268,0x8b6b4c].map(c=>M(c));
 for(let i=0;i<76;i++){
@@ -671,7 +669,7 @@ function upd(dt){
   if(Math.abs(s.vx)+Math.abs(s.vy)>.05)TRAIL_emit(s.x,s.y,0);
   const fire=true; /* Disparo automático, independiente del teclado o del tacto. */
 s.cool-=dt;
-  if(fire&&!s.laser&&s.cool<=0){const n=s.shots,ex=s.buff>0;for(let i=0;i<n;i++){const m=makeBolt(ex?0xff9a3c:0xffd84d,ex?0xffe0a3:0xffffff);m.position.set(s.x+(i-(n-1)/2)*.9,s.y,-1.8);if(ex)m.scale.set(1.35,1.35,1.55);else m.scale.set(.78,.78,1.1);sc.add(m);s.bul.push({m,ex,oz:-1.8});DMG_emit(s.x+(i-(n-1)/2)*.9,s.y,-1.8,.3)}s.cool=.2}
+  if(fire&&!s.laser&&s.cool<=0){const n=s.shots,ex=s.buff>0;for(let i=0;i<n;i++){const m=makeBolt(ex?0xff9a3c:0xffd84d,ex?0xffe0a3:0xffffff);m.position.set(s.x+(i-(n-1)/2)*.9,s.y,-1.8);if(ex)m.scale.set(1.35,1.35,1.55);else m.scale.set(.78,.78,1.1);sc.add(m);s.bul.push({m,ex,oz:-1.8});DMG_emit(s.x+(i-(n-1)/2)*.9,s.y,-1.8,.3,true)}s.cool=.2}
   s.bul.forEach(b=>{b.oz=b.m.position.z;b.m.position.z-=90*dt});
   const nl=s.laser&&fire?s.shots:0;
   LZ.forEach((m,i)=>{m.visible=i<nl;if(i<nl){const lx=s.x+(i-(nl-1)/2)*.9;m.position.set(lx,s.y,-61.8);for(const f of s.foes)if(f.hp>0&&f.z<-1&&Math.abs(f.x-lx)<f.r&&Math.abs(f.y-s.y)<f.r){f.hp-=60*dt;f.pop=.05;if(Math.random()<12*dt)golpe(f,lx,s.y);DMG_emit(f.x,f.y,f.z,1-f.hp/f.max);if(f.hp<=0)kill()}}});
