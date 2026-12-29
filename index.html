@@ -488,13 +488,13 @@ const SB=new Float32Array(120*3);
 for(let i=0;i<120;i++){SB[i*3]=(Math.random()-.5)*170;SB[i*3+1]=(Math.random()-.5)*95;SB[i*3+2]=-160+Math.random()*170}
 const sg2=new THREE.BufferGeometry();sg2.setAttribute('position',new THREE.BufferAttribute(SB,3));
 sc.add(new THREE.Points(sg2,new THREE.PointsMaterial({color:0xbfe0ff,size:1.1,transparent:true,opacity:.9,fog:false,blending:THREE.AdditiveBlending,depthWrite:false})));
-/* horizonte espacial: planeta y sol anclados al eje visual de la nave */
+/* horizonte espacial: luz del sol anclada al eje visual de la nave (el planeta lo pone la foto del fondo) */
 const horizon=new THREE.Group();sc.add(horizon);
-const planetMat=new THREE.MeshPhongMaterial({color:0x315b87,emissive:0x071a35,shininess:18});
-const planet=new THREE.Mesh(SPH(1,48,32),planetMat);
-planet.scale.set(25,25,25);planet.position.set(0,-28,-96);horizon.add(planet);
-const atmosphere=new THREE.Mesh(SPH(1.018,48,32),new THREE.MeshBasicMaterial({color:0x55baff,transparent:true,opacity:.2,side:THREE.BackSide,blending:THREE.AdditiveBlending,depthWrite:false}));
-atmosphere.scale.copy(planet.scale);atmosphere.position.copy(planet.position);horizon.add(atmosphere);
+
+
+
+
+
 /* el sol visible es el del fondo; aquí solo queda su luz */
 const sunLight=new THREE.PointLight(0xffb96b,1.5,150);sunLight.position.set(-29,-4.8,-91);horizon.add(sunLight);
 /* restos persistentes: placas, fragmentos y piezas de motores con deriva y rotación */
