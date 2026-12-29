@@ -23,7 +23,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;back
 #hullf{position:absolute;inset:0;border-radius:99px;background:linear-gradient(90deg,#22d3ee,#34d399 60%,#a3e635);transform-origin:left center;transition:transform .15s ease-out;box-shadow:0 0 10px rgba(52,211,153,.6)}
 #hull.low #hullf{background:linear-gradient(90deg,#f97316,#ef4444);box-shadow:0 0 10px rgba(239,68,68,.7);animation:hullPulse .5s ease-in-out infinite alternate}
 @keyframes hullPulse{from{opacity:1}to{opacity:.55}}
-#sh{top:calc(env(safe-area-inset-top,0px) + 12px);right:14px;display:flex;align-items:center;gap:9px;padding:9px 13px;border-radius:14px;background:linear-gradient(200deg,rgba(16,32,64,.8),rgba(6,11,26,.62));border:1px solid rgba(56,189,248,.3);box-shadow:0 6px 20px rgba(0,0,0,.4)}
+#sh{top:calc(env(safe-area-inset-top,0px) + 12px);right:14px;box-sizing:border-box;min-height:38px;display:flex;align-items:center;gap:9px;padding:9px 13px;border-radius:14px;background:linear-gradient(200deg,rgba(16,32,64,.8),rgba(6,11,26,.62));border:1px solid rgba(56,189,248,.3);box-shadow:0 6px 20px rgba(0,0,0,.4)}
 #shp{font-size:13px;letter-spacing:2px;color:#fde047;text-shadow:0 0 9px rgba(253,224,71,.7)}
 #bf{top:calc(env(safe-area-inset-top,0px) + 62px);right:14px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 #bf:empty{display:none}
@@ -32,7 +32,8 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;back
 .chip.laser{color:#fb7185}
 .chip.beam{color:#c4b5fd}
 .chip.shield{color:#5ee08a}
-#bn{top:max(30%,160px);left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;text-align:center;font-size:clamp(20px,4.6vw,34px);font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#e0f2fe;opacity:0;text-shadow:0 0 22px rgba(56,189,248,.85),0 2px 8px #000}
+#bn{top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:38px;width:max-content;padding:9px 13px;max-width:calc(100vw - 400px);line-height:1.45;text-wrap:balance;border-radius:14px;text-align:center;font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#7dd3fc;background:linear-gradient(180deg,rgba(16,32,64,.8),rgba(6,11,26,.62));border:1px solid rgba(56,189,248,.3);box-shadow:0 6px 20px rgba(0,0,0,.4)}
+#bn:empty{display:none}
 #hp{bottom:calc(env(safe-area-inset-bottom,0px) + 10px);left:50%;transform:translateX(-50%);width:max-content;max-width:94vw;text-align:center;font-size:11.5px;font-weight:500;letter-spacing:.02em;opacity:.55}
 #ov{position:fixed;inset:0;z-index:5;display:none;align-items:center;justify-content:center;padding:20px;text-align:center;background:radial-gradient(ellipse at 50% 45%,rgba(12,24,52,.82),rgba(2,4,12,.94));font-size:16px;line-height:1.6;pointer-events:auto}
 #ov .card{width:min(100%,420px);padding:26px 26px 22px;border-radius:20px;background:linear-gradient(165deg,rgba(18,36,72,.94),rgba(6,10,24,.96));border:1px solid rgba(56,189,248,.42);box-shadow:0 0 70px -12px rgba(56,189,248,.55),0 24px 60px rgba(0,0,0,.65)}
@@ -49,7 +50,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;back
 #ov button:hover{filter:brightness(1.12);transform:translateY(-1px);box-shadow:0 0 30px -2px rgba(56,189,248,.9),0 8px 18px rgba(0,0,0,.45)}
 #ov button:active{transform:translateY(0)}
 #ov p{margin:12px 0 0;font-size:12.5px;color:#94a3b8}
-@media (max-width:520px){#sc{min-width:0;padding:7px 10px 9px;border-radius:12px}#scv{font-size:21px}#sc small,#sh small{font-size:9px;letter-spacing:.14em}#sh{padding:8px 9px;gap:6px;border-radius:12px}#shp{font-size:11px;letter-spacing:1px}#hp{font-size:10.5px;line-height:1.45;padding:0 8px}}
+@media (max-width:520px){#sc{min-width:0;padding:7px 10px 9px;border-radius:12px}#scv{font-size:21px}#sc small,#sh small{font-size:9px;letter-spacing:.14em}#sh{padding:8px 9px;gap:3px;border-radius:12px;flex-direction:column}#bn{font-size:9px;letter-spacing:.08em;padding:8px 9px;border-radius:12px;max-width:calc(100vw - 236px);line-height:1.45;text-wrap:balance}#shp{font-size:11px;letter-spacing:1px}#hp{font-size:10.5px;line-height:1.45;padding:0 8px}}
 @media (max-width:340px){#sh small{display:none}}
 @media (prefers-reduced-motion:reduce){#hull.low #hullf{animation:none}#ov button{transition:none}}
 </style>
@@ -560,7 +561,7 @@ function upd(dt){
   let dx=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0),dy=(keys.ArrowUp||keys.KeyW?1:0)-(keys.ArrowDown||keys.KeyS?1:0);
   if(ptr){const tx=ptr.x*XR-s.x,ty=ptr.y*YR+2-s.y,d=Math.hypot(tx,ty);if(d>.15){const k=Math.min(1,d/2.5);dx=tx/d*k;dy=ty/d*k}}
   const mg=Math.hypot(dx,dy);if(mg>1){dx/=mg;dy/=mg}
-  const a=Math.min(1,10*dt);s.vx+=(dx*17-s.vx)*a;s.vy+=(dy*17-s.vy)*a;
+  const a=Math.min(1,10*dt);s.vx+=(dx*17-s.vx)*a;s.vy+=(dy*17-s.vy)*a;s.gx=dx*17;s.gy=dy*17; /* gx, gy: rumbo pedido, solo para el giro visual */
   s.x=cl(s.x+s.vx*dt,-XR,XR);s.y=cl(s.y+s.vy*dt,-YR,YR);
   if(Math.abs(s.vx)+Math.abs(s.vy)>.05)TRAIL_emit(s.x,s.y,0);
   const fire=true; /* Disparo automático, independiente del teclado o del tacto. */
@@ -601,7 +602,7 @@ s.cool-=dt;
 }
 
 /* HUD: solo se toca el DOM cuando un valor cambia */
-const ui={sc:'',sh:'',bf:'',bn:'',bnOp:-1,hp:-1,dmg:-1};
+const ui={sc:'',sh:'',bf:'',bn:'',hp:-1,dmg:-1};
 function hud(){
   if(ui.sc!==s.score){ui.sc=s.score;elSc.textContent=s.score}
   if(ui.sh!==s.shots){ui.sh=s.shots;elShP.textContent='●'.repeat(s.shots)+'○'.repeat(7-s.shots);elSh.setAttribute('aria-label','Proyectiles '+s.shots+' de 7')}
@@ -609,25 +610,46 @@ function hud(){
   if(ui.bf!==bf){ui.bf=bf;elBf.innerHTML=bf}
   const bn=s.landing!=null?'Aterrizando…':s.level===0?(s.lv>1&&!s.over?'¡Nivel '+(s.lv-1)+' superado!':''):'Nivel '+s.lv+' · '+(s.level===10?'Jefe final':'Oleada '+s.level+' · '+['Fácil','Media','Difícil'][s.level<3?0:s.level<6?1:2]);
   if(ui.bn!==bn){ui.bn=bn;elBn.textContent=bn}
-  const op=cl(s.banner,0,1),bnKey=op.toFixed(3);if(ui.bnOp!==bnKey){ui.bnOp=bnKey;elBn.style.opacity=op;elBn.style.transform='translateX(-50%) scale('+(.88+.12*op).toFixed(3)+')'}
+  
   const hp=Math.round(s.hp);if(ui.hp!==hp){ui.hp=hp;elHullF.style.transform='scaleX('+(hp/100)+')';elHull.setAttribute('aria-valuenow',hp);elHull.classList.toggle('low',hp<=35)}
   const dmg=Math.round(s.hurt*100)/100;if(ui.dmg!==dmg){ui.dmg=dmg;elDmg.style.opacity=dmg}
 }
 
 let last=performance.now();
 rs();
+/* GIRO:inicio */
+/* muelle amortiguado con solución exacta: da el mismo resultado a cualquier velocidad de imagen */
+function muelle(e,objetivo,dt,w,z){
+  const d=z*w,wd=w*Math.sqrt(1-z*z),a=e.p-objetivo,b=(e.v+d*a)/wd,k=Math.exp(-d*dt),c=Math.cos(wd*dt),q=Math.sin(wd*dt);
+  e.p=objetivo+k*(a*c+b*q);e.v=k*((b*wd-d*a)*c-(a*wd+d*b)*q);
+  return e}
+/* ángulos objetivo en radianes: z ladeo, y morro, x cabeceo */
+function giroJugador(vx,vy,enBorde){
+  const lim=v=>Math.max(-1,Math.min(1,v/17)),h=enBorde?0:lim(vx);
+  return{z:-.79*h,y:-.3*h,x:.28*lim(vy)}}
+function giroEnemigo(vx,jefe){
+  const lim=jefe?.2:.6,a=Math.max(-lim,Math.min(lim,vx*(jefe?.03:.09)));
+  return{z:-a,y:a*.5}}
+/* GIRO:fin */
+const giro={z:{p:0,v:0},y:{p:0,v:0},x:{p:0,v:0}},menosMov=matchMedia('(prefers-reduced-motion: reduce)');
+let giroDe=null;
+ship.rotation.order='YXZ';
+function girarNave(dt){
+  if(giroDe!==s){giroDe=s;for(const k in giro)giro[k].p=giro[k].v=0}
+  const at=s.landing!=null,vx=at?s.vx:s.gx||0,vy=at?s.vy:s.gy||0,g=giroJugador(vx,vy,Math.abs(s.x)>=XR-.01&&s.x*vx>0);
+  for(const k in giro)muelle(giro[k],g[k],dt,14,.6)}
 function frame(n){
   const dt=Math.min(.05,(n-last)/1000);last=n;
   if(!document.hidden){
     upd(dt);
-    ship.visible=!s.over||s.won;const turbulence=s.shake;ship.position.set(s.x+Math.sin(s.t*71)*turbulence*.22,s.y+Math.cos(s.t*59)*turbulence*.16,0);ship.rotation.z=-s.vx*.035+Math.sin(s.t*83)*turbulence*.09;ship.rotation.x=s.vy*.02+Math.cos(s.t*67)*turbulence*.07;pf.scale.x=Math.max(0,s.hp/100)*2.4;
+    ship.visible=!s.over||s.won;const turbulence=s.shake;ship.position.set(s.x+Math.sin(s.t*71)*turbulence*.22,s.y+Math.cos(s.t*59)*turbulence*.16,0);girarNave(dt);ship.rotation.set(giro.x.p+Math.cos(s.t*67)*turbulence*.07,giro.y.p,giro.z.p+Math.sin(s.t*83)*turbulence*.09);pf.scale.x=Math.max(0,s.hp/100)*2.4;
     const ab=bajada();ship.position.z=-16*ab*ab;ship.scale.setScalar(1-.45*ab);pf.visible=s.landing==null;
     updateDebris(dt);
     const th=Math.min(1,Math.hypot(s.vx,s.vy)/17),fl=performance.now()/1000;
     flames.forEach((f,i)=>{const inner=i%2===1,w=inner?.6:1,len=(.45+th*.6)*(1+.2*Math.sin(fl*42+i*2.3))*1.2*(inner?.6:1);f.scale.set(w*(1+.1*Math.sin(fl*33+i)),len,w)});
     glows.forEach((g,i)=>g.scale.setScalar(.85+.12*Math.sin(fl*36+i*2.4)+th*.35));
     if(s.beam>0&&!s.over){const e=4.5-s.beam,w=bw(e),g=Math.min(1,e/.2);BM.visible=BC.visible=true;BM.scale.set(w,w,120*g);BM.position.set(s.x,s.y,-1.8-60*g);BC.scale.set(w*.3,w*.3,120*g);BC.position.copy(BM.position);fx(w,120*g)}else{BM.visible=BC.visible=BO.visible=PL.visible=false;ARC.forEach(l=>l.visible=false);if(s.over)LZ.forEach(m=>m.visible=false)}
-    cam.position.set(s.x*.25,2.5+s.y*.15,18);cam.lookAt(s.x*.25,.3+s.y*.1,-20);
+    cam.position.set(s.x*.25,2.5+s.y*.15,18);cam.lookAt(s.x*.25,.3+s.y*.1,-20);if(!menosMov.matches)cam.rotateZ(giro.z.p*.04);
     fondoSol(dt);
     DMG_upd(dt);
     TRAIL_upd(dt);
