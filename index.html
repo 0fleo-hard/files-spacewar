@@ -486,12 +486,19 @@ function seg(a,b,c,r){const dx=b.x-a.x,dy=b.y-a.y,dzz=b.z-a.z,L=dx*dx+dy*dy+dzz*
 const T=[['tie',1.3,20],['snow',1.8,40],['ywing',2.4,60],['sd',3.4,100]];
 const BOSS=[['boss',5,400],['falcon',4.5,600],['mother',6,800],['station',7,1000]];
 const BOSS_NAMES=new Set(BOSS.map(b=>b[0]));
+/* ---------- power-ups que caen al destruir enemigos ---------- */
+const pupGeo=SPH(.35,8,8);
+const pupMats={shots:basic(0xffd84d),laser:basic(0x4db2ff),shield:basic(0x5ee08a),heal:basic(0xff4fd8)};
+let pups=[];
+function pupSpawn(x,y,z){const r=Math.random();let tipo='shots';if(r<.25)tipo='laser';else if(r<.5)tipo='shield';else if(r<.65)tipo='heal';const m=new THREE.Mesh(pupGeo,pupMats[tipo]);m.position.set(x,y,z);sc.add(m);pups.push({m,tipo,x,y,z,vx:(Math.random()-0.5)*2,vy:-2,vz:0,t:8});}
+function pupUpdate(dt){for(let i=pups.length-1;i>=0;i--){const p=pups[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.m.position.set(p.x,p.y,p.z);p.t-=dt;if(Math.hypot(p.x-s.x,p.y-s.y)<1.2){p.t=0;dsp(p.m);sc.remove(p.m);if(p.tipo==='shots'){if(s.shots<7)s.shots++;}else if(p.tipo==='laser'){s.laser=true;s.laserT=8;}else if(p.tipo==='shield'){s.shield=true;}else if(p.tipo==='heal'){s.hp=Math.min(100,s.hp+25);}DMG_emit(p.x,p.y,p.z,.5);continue;}if(p.t<=0){dsp(p.m);sc.remove(p.m);pups.splice(i,1);}}}
 const keys={};let ptr=null,s;
 const bw=e=>.9*(1+6*(.5-.5*Math.cos(e*Math.PI*2/1.5)));
 function reset(){
   if(s)[s.foes,s.bul,s.eb,s.bm].forEach(a=>a.forEach(o=>{dsp(o.m);sc.remove(o.m)}));
+  pups.forEach(p=>{dsp(p.m);sc.remove(p.m)});pups=[];
   ptr=null;
-  s={x:0,y:0,vx:0,vy:0,hp:100,cool:0,foes:[],bul:[],eb:[],bm:[],score:0,kills:0,shots:1,beam:0,buff:0,laser:false,spawn:0,lv:1,level:0,wl:0,left:0,rest:.5,banner:0,gap:1,vz:15,pat:'stream',lane:0,wph:0,wy:0,t:0,hurt:0,shake:0,over:false,won:false,landing:null};
+  s={x:0,y:0,vx:0,vy:0,hp:100,cool:0,foes:[],bul:[],eb:[],bm:[],score:0,kills:0,shots:1,beam:0,buff:0,laser:false,laserT:0,shield:false,spawn:0,lv:1,level:0,wl:0,left:0,rest:.5,banner:0,gap:1,vz:15,pat:'stream',lane:0,wph:0,wy:0,t:0,hurt:0,shake:0,over:false,won:false,landing:null};
   ov.style.display='none';ov.innerHTML=''}
 reset();
 function end(w){s.over=true;s.won=w;s.hurt=0;s.shake=0;ov.className=w?'won':'lost';ov.style.display='flex';ov.innerHTML='<div class="card"><small>'+(w?'Misión cumplida':'Fin de la partida')+'</small><b>'+(w?'¡Aterrizaje exitoso!':'Nave destruida')+'</b><div class="stats"><div><span>Puntos</span><strong>'+s.score+'</strong></div><div><span>Bajas</span><strong>'+s.kills+'</strong></div><div><span>Nivel</span><strong>'+s.lv+'</strong></div></div><button type="button" id="restartBtn">Volver a jugar</button><p>Pulsa Enter, espacio o toca para reiniciar</p></div>';$('restartBtn').focus()}
@@ -546,7 +553,7 @@ function upd(dt){
   for(let i=0;i<SB.length;i+=3){SB[i+2]+=30*dt;if(SB[i+2]>20){SB[i+2]=-160;SB[i]=(Math.random()-.5)*170;SB[i+1]=(Math.random()-.5)*95}}
   sg2.attributes.position.needsUpdate=true;
   if(s.over)return;
-  s.t+=dt;s.buff-=dt;
+  s.t+=dt;s.buff-=dt;s.laserT=Math.max(0,s.laserT-dt);if(s.laserT<=0)s.laser=false;pupUpdate(dt);
   if(s.landing!=null){aterrizar(dt);return}
   s.hurt=Math.max(0,s.hurt-dt*2.2);s.shake=Math.max(0,s.shake-dt*3);
   let dx=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0),dy=(keys.ArrowUp||keys.KeyW?1:0)-(keys.ArrowDown||keys.KeyS?1:0);
@@ -583,10 +590,10 @@ s.cool-=dt;
     for(const f of s.foes)if(!b.dead&&f.hp>0&&seg(P0,b.m.position,f.m.position,f.r+.3)){b.dead=1;f.hp-=10;f.pop=.1;DMG_emit(f.x,f.y,f.z,1-f.hp/f.max);if(f.hp<=0)kill();if(b.ex)boom(b.m.position,f)}}
   s.bul=s.bul.filter(b=>{if(!b.dead&&b.m.position.z>-125)return true;dsp(b.m);sc.remove(b.m);return false});
   const sp=V2.set(s.x,s.y,0);
-  for(const f of s.foes)if(f.hp>0&&f.m.position.distanceTo(sp)<f.r+1.1){s.laser=false;if(f.boss){s.hp-=40*dt;s.hurt=Math.min(1,Math.max(s.hurt,.5));s.shake=Math.max(s.shake,.6)}else{f.hp=0;s.hp-=20;s.hurt=Math.min(1,s.hurt+.55);s.shake=Math.max(s.shake,.9)}}
-  for(const b of s.eb){P0.x=b.m.position.x;P0.y=b.m.position.y;P0.z=b.m.position.z;b.m.position.x+=b.vx*dt;b.m.position.y+=b.vy*dt;b.m.position.z+=b.vz*dt;if(seg(P0,b.m.position,sp,1.5)){b.dead=1;s.hp-=5;s.laser=false;s.hurt=Math.min(1,s.hurt+.3);s.shake=Math.max(s.shake,.45)}}
+  for(const f of s.foes)if(f.hp>0&&f.m.position.distanceTo(sp)<f.r+1.1){if(s.shield){s.shield=false;s.hurt=Math.min(1,s.hurt+.2);s.shake=Math.max(s.shake,.3);continue;}s.laser=false;if(f.boss){s.hp-=40*dt;s.hurt=Math.min(1,Math.max(s.hurt,.5));s.shake=Math.max(s.shake,.6)}else{f.hp=0;s.hp-=20;s.hurt=Math.min(1,s.hurt+.55);s.shake=Math.max(s.shake,.9)}}
+  for(const b of s.eb){P0.x=b.m.position.x;P0.y=b.m.position.y;P0.z=b.m.position.z;b.m.position.x+=b.vx*dt;b.m.position.y+=b.vy*dt;b.m.position.z+=b.vz*dt;if(seg(P0,b.m.position,sp,1.5)){b.dead=1;if(s.shield){s.shield=false;s.hurt=Math.min(1,s.hurt+.2);s.shake=Math.max(s.shake,.3)}else{s.hp-=5;s.laser=false;s.hurt=Math.min(1,s.hurt+.3);s.shake=Math.max(s.shake,.45)}}}
   s.eb=s.eb.filter(b=>{if(!b.dead&&b.m.position.z<20&&Math.abs(b.m.position.x)<45)return true;dsp(b.m);sc.remove(b.m);return false});
-  s.foes=s.foes.filter(f=>{if(f.hp>0&&f.z<16)return true;if(f.hp<=0&&f.z<16)burst(f.x,f.y,f.z,f.boss?2.4:1);dsp(f.m);sc.remove(f.m);return false});
+  s.foes=s.foes.filter(f=>{if(f.hp>0&&f.z<16)return true;if(f.hp<=0&&f.z<16){burst(f.x,f.y,f.z,f.boss?2.4:1);if(Math.random()<.2)pupSpawn(f.x,f.y,f.z);}dsp(f.m);sc.remove(f.m);return false});
   s.bm.forEach(o=>{o.t-=dt;const k=Math.max(0,o.t/.34),e=1-k;o.halo.scale.setScalar((2.2+e*5.2)*o.k);o.halo.material.opacity=k*.95;o.ring.scale.setScalar((.7+e*4)*o.k);o.ring.material.opacity=k*.85});
   s.bm=s.bm.filter(o=>{if(o.t>0)return true;dsp(o.m);sc.remove(o.m);return false});
   if(s.hp<=0){s.hp=0;end(false)}
