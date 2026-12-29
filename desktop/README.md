@@ -30,7 +30,7 @@ npm run pack
 npm run dist
 ```
 
-Esto produce un instalador `.exe` en `desktop/dist/`.
+Esto produce un instalador `.exe` en `desktop/release/`.
 
 ## Requisitos para Steam
 
@@ -41,5 +41,5 @@ Esto produce un instalador `.exe` en `desktop/dist/`.
 
 ## Notas
 
-- El juego carga `index.html` desde la carpeta padre (`files-spacewar/`), así que funciona con `file://` y sin conexión.
+- El juego carga `index.html` desde `desktop/app/`, así que funciona con `file://` y sin conexión.
 - `three.min.js` y `fondo-espacio.webp` están incluidos en el repositorio, por lo que no depende de CDN.

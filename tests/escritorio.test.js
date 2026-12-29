@@ -11,3 +11,12 @@ test('escritorio es la versión web con disparo manual, y nada más', () => {
   assert.match(dif[0], /Disparar: espacio/);
   assert.match(dif[1], /^const fire=keys\.Space\|\|ptr;/);
 });
+
+test('el programa de Windows incluye el juego', () => {
+  const { build } = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'desktop', 'package.json'), 'utf8'));
+  /* las rutas son relativas a build.directories.app */
+  for (const n of ['index.html', 'main.js', 'preload.js']) {
+    assert.ok(build.files.includes(n), 'falta ' + n);
+    assert.ok(fs.existsSync(path.join(__dirname, '..', 'desktop', build.directories.app, n)), 'no existe ' + n);
+  }
+});
