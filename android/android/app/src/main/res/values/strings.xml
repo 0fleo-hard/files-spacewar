@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Guerra Espacial 3D</string>
+    <string name="title_activity_main">Guerra Espacial 3D</string>
+    <string name="package_name">com.fleohard.guerraespacial3d</string>
+    <string name="custom_url_scheme">com.fleohard.guerraespacial3d</string>
+</resources>

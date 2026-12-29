@@ -23,6 +23,10 @@ de esta lista y se anota en su versión.
 
 ## Historial
 
+### En preparación
+
+- Android: proyecto listo para generar la aplicación, con icono propio.
+
 ### 1.3.0 — 29 de diciembre de 2026
 
 - Móvil: un segundo dedo ya no quita el control de la nave.

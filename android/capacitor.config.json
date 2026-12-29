@@ -1,25 +1,12 @@
 {
-  "appId": "com.0fleohard.guerraespacial3d",
+  "appId": "com.fleohard.guerraespacial3d",
   "appName": "Guerra Espacial 3D",
-  "webDir": "../",
-  "bundledWebRuntime": false,
-  "server": {
-    "androidScheme": "https"
-  },
+  "webDir": "www",
+  "backgroundColor": "#050814",
   "plugins": {
-    "SplashScreen": {
-      "launchShowDuration": 2000,
-      "launchAutoHide": true,
-      "backgroundColor": "#050814",
-      "androidScaleType": "CENTER_CROP"
-    },
-    "StatusBar": {
-      "style": "BLACK_TRANSLUCENT",
-      "backgroundColor": "#050814"
-    },
-    "Keyboard": {
-      "resize": "body"
+    "SystemBars": {
+      "hidden": true,
+      "initialViewportFitValueHint": "cover"
     }
-  },
-  "cordova": {}
+  }
 }

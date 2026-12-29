@@ -47,30 +47,10 @@ Requisitos para Steam: añade `desktop/resources/icon.ico`, integra el SDK de St
 
 ### Android (.apk)
 
-La carpeta `android/` contiene la configuración de Capacitor para empaquetar el juego como aplicación Android y generar un archivo `.apk`.
+La carpeta `android/` contiene el proyecto de Capacitor para generar la aplicación.
+Los pasos están en [android/README.md](android/README.md).
 
-```
-android/
-├── package.json          # Dependencias de Capacitor
-├── capacitor.config.json # Configuración de la app (ID, nombre, webDir)
-├── .gitignore            # Excluye node_modules/, android/, .apk, .aab
-└── README.md             # Instrucciones de generación del .apk
-```
-
-Para generar el .apk:
-
-```bash
-cd android
-npm install
-npx cap init
-npx cap add android
-npx cap copy
-npx cap open android   # abre en Android Studio para compilar el APK
-```
-
-En Android Studio: **Build → Build Bundle(s) / APK(s) → Build APK(s)**.
-
-Ambos empaquetados cargan `index.html`, `three.min.js` y `fondo-espacio.webp` desde el repositorio, por lo que funcionan sin conexión y sin CDN.
+Ambos empaquetados funcionan sin conexión.
 
 ## Descarga del instalador (Windows .exe)
 

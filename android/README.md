@@ -1,56 +1,35 @@
-# Guerra Espacial 3D — Versión Android (.apk)
+# Guerra Espacial 3D — Android
 
-## Contenido
-
-Esta carpeta contiene la configuración de Capacitor para empaquetar el juego web como aplicación Android y generar un archivo `.apk` instalable.
-
-## Estructura
+Convierte el juego en una aplicación Android con Capacitor 9. Funciona sin
+conexión, en Android 8 o posterior.
 
 ```
 android/
-├── package.json          # Dependencias de Capacitor
-├── capacitor.config.json # Configuración de la app (ID, nombre, webDir)
-└── README.md             # Este archivo
+├── capacitor.config.json  # Identificador, nombre y opciones
+├── package.json           # Versión de la aplicación y dependencias
+├── preparar.js            # Copia solo el juego a www/
+└── android/               # Proyecto de Android Studio, con el icono
 ```
 
-## Cómo generar el .apk
+## Generar el .apk
 
-### Requisitos previos
-
-1. **Java JDK 17 o superior** instalado.
-2. **Android Studio** con Android SDK instalado (incluye herramientas de compilación y emulador).
-3. Variable de entorno `ANDROID_HOME` o `ANDROID_SDK_ROOT` configurada.
-
-### Pasos
-
-Desde la carpeta `android/`:
+Hace falta Node.js 24 o posterior y Android Studio con el SDK de Android 17
+(API 37). Desde esta carpeta:
 
 ```bash
-# 1. Instalar dependencias de Capacitor (una sola vez)
-npm install
-
-# 2. Inicializar Capacitor (una sola vez)
-npx cap init
-
-# 3. Añadir la plataforma Android (una sola vez)
-npx cap add android
-
-# 4. Sincronizar el código web con el proyecto Android
-npx cap copy
-
-# 5. Abrir en Android Studio para compilar el .apk
-npx cap open android
+npm install        # solo la primera vez
+npm run preparar   # siempre que cambie el juego
+npm run abrir      # abre el proyecto en Android Studio
 ```
 
-En Android Studio:
-- Selecciona **Build → Build Bundle(s) / APK(s) → Build APK(s)**
-- El `.apk` resultante estará en `android/android/app/build/outputs/apk/debug/app-debug.apk`
+En Android Studio, **Build → Build Bundle(s) / APK(s) → Build APK(s)**. Queda en
+`android/app/build/outputs/apk/debug/app-debug.apk`.
 
-## Configuración del juego
+## Antes de publicar
 
-El `capacitor.config.json` apunta `webDir` a la carpeta padre (`../`), así que carga `index.html`, `three.min.js` y `fondo-espacio.webp` directamente desde el repositorio. No depende de conexión a internet.
-
-## Notas
-
-- El juego está diseñado para pantalla táctil: arrastra el dedo para mover la nave, el disparo es automático.
-- Para publicar en Google Play Store, necesitas firmar el APK con un keystore y subirlo a Play Console.
+- **Identificador**: `com.fleohard.guerraespacial3d`. Una vez publicado en Google
+  Play no se puede cambiar.
+- **Versión**: se escribe solo en `package.json`; de ahí sale también el código
+  que pide Google Play (1.3.0 → 10300).
+- **Firma**: Google Play exige un paquete `.aab` firmado con una clave propia.
+  Esa clave no debe subirse nunca al repositorio.
