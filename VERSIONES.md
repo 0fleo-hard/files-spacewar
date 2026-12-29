@@ -9,7 +9,7 @@ de esta lista y se anota en su versión.
 
 ### Por hacer
 
-- [ ] **Android**: generar la aplicación y adaptar los controles táctiles.
+- [ ] **Android**: generar la aplicación.
 - [ ] **Fluidez**: aligerar el juego en equipos y móviles modestos.
 - [ ] **Steam**: logros y App ID propio.
 
@@ -22,6 +22,13 @@ de esta lista y se anota en su versión.
       en la 0.2 y se quitó; el código sigue en el commit `4e72f50`.
 
 ## Historial
+
+### En preparación
+
+- Móvil: un segundo dedo ya no quita el control de la nave.
+- Móvil: un toque justo después de perder ya no reinicia la partida.
+- Móvil: en vertical la vista se abre y la nave tiene más sitio.
+- Móvil: la ayuda de abajo solo habla de controles táctiles.
 
 ### 1.2.0 — 29 de diciembre de 2026
 
