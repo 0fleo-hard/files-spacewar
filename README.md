@@ -115,3 +115,19 @@ En Android Studio: **Build → Build Bundle(s) / APK(s) → Build APK(s)**.
 
 Ambos empaquetados cargan `index.html`, `three.min.js` y `fondo-espacio.webp` desde el repositorio, por lo que funcionan sin conexión y sin CDN.
 
+## Descarga del instalador (Windows .exe)
+
+El instalador para Windows ya está generado:
+
+```
+desktop/release/win-unpacked/Guerra Espacial 3D.exe   (176 MB)
+```
+
+**Nota:** el archivo `.exe` no se incluye en el repositorio git (regla de archivos auxiliares). Para descargarlo o regenerarlo:
+
+1. **Descarga directa**: el ejecutable está en `desktop/release/win-unpacked/Guerra Espacial 3D.exe` en tu copia local del repositorio.
+2. **Regenerar**: `cd desktop && npm install && npm run dist`
+
+El instalador empaqueta el juego con Electron para ejecutarse como aplicación de escritorio sin necesidad de navegador ni conexión a internet.
+
+
