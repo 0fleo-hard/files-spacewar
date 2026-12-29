@@ -48,12 +48,12 @@ test('en vertical la vista se abre; en horizontal no cambia', () => {
   const fov = new Function(trozo('const fovDe=', '\n') + '\nreturn fovDe')();
   for (const a of [1, 4 / 3, 16 / 9, 20 / 9]) assert.equal(fov(a), 60);
   const libre = a => 10.4 * a * Math.tan(fov(a) * Math.PI / 360) / Math.tan(Math.PI / 6) - 2;
-  assert.ok(libre(360 / 800) > 5, 'la nave apenas se mueve: ' + libre(360 / 800));
-  assert.ok(fov(.3) <= 90);
+  assert.ok(libre(360 / 800) > 6.9, 'la nave apenas se mueve: ' + libre(360 / 800));
+  assert.ok(fov(.3) <= 98);
 });
 test('la cámara alcanza el borde del fondo con la vista más abierta', () => {
   const lejos = +html.match(/new THREE\.PerspectiveCamera\(60,1,\.1,(\d+)\)/)[1];
-  /* fondo a 208 de la cámara, que mira hasta 0,075 rad hacia abajo; media vista de 44 grados */
-  const incl = .075, y = 208 * Math.tan(44 * Math.PI / 180 + incl);
+  /* fondo a 208 de la cámara, que mira hasta 0,075 rad hacia abajo; media vista de 49 grados */
+  const incl = .075, y = 208 * Math.tan(49 * Math.PI / 180 + incl);
   assert.ok(lejos > 208 * Math.cos(incl) + y * Math.sin(incl), 'se corta a ' + lejos);
 });

@@ -562,7 +562,7 @@ function fondoSol(dt){
   const hh=(cam.position.z-bgP.position.z)*Math.tan(cam.fov*Math.PI/360),hw=hh*cam.aspect,cy=cam.position.y-12;
   /* punto de la imagen en el centro: empieza con el sol a la derecha y baja hacia tierra, a su izquierda */
   const u0=SOL_U-(cam.aspect<1?1.15:.65)*hw/W,q=Math.min(1,p+eb);
-  const mb=20,u=cl(u0+(.22-u0)*q,(hw+mb)/W,1-(hw+mb)/W),v=cl(.55+.32*q,(hh+mb)/H,1-(hh+mb)/H); /* mb: margen para que el giro de cámara no enseñe el borde */
+  const mb=15*(1+Math.tan(cam.fov*Math.PI/360)**2),u=cl(u0+(.22-u0)*q,(hw+mb)/W,1-(hw+mb)/W),v=cl(.55+.32*q,(hh+mb)/H,1-(hh+mb)/H); /* mb: margen para que el giro de cámara no enseñe el borde; crece con la vista abierta */
   bgP.position.x=cam.position.x-(u-.5)*W;
   bgP.position.y=cy+(v-.5)*H;
   bgP.material.color.setScalar(.66+.12*eb);
@@ -581,7 +581,7 @@ function aterrizar(dt){
   if(s.landing>=ATERRIZAJE)end(true);
 }
 /* en vertical la vista se abre para que la nave tenga sitio a los lados */
-const fovDe=a=>Math.max(60,Math.min(88,60+(1-a)*48));
+const fovDe=a=>Math.max(60,Math.min(98,60+(1-a)*65.5));
 function rs(){const w=innerWidth,h=innerHeight;R.setPixelRatio(calidad==='baja'?1:Math.min(2,devicePixelRatio||1));R.setSize(w,h);cam.aspect=w/h;cam.fov=fovDe(cam.aspect);cam.updateProjectionMatrix();XR=Math.min(15,10.4*cam.aspect*Math.tan(cam.fov*Math.PI/360)/Math.tan(Math.PI/6)-2);fitBg()}
 addEventListener('resize',rs);
 
