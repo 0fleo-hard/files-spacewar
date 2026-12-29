@@ -51,3 +51,9 @@ test('en vertical la vista se abre; en horizontal no cambia', () => {
   assert.ok(libre(360 / 800) > 5, 'la nave apenas se mueve: ' + libre(360 / 800));
   assert.ok(fov(.3) <= 90);
 });
+test('la cámara alcanza el borde del fondo con la vista más abierta', () => {
+  const lejos = +html.match(/new THREE\.PerspectiveCamera\(60,1,\.1,(\d+)\)/)[1];
+  /* fondo a 208 de la cámara, que mira hasta 0,075 rad hacia abajo; media vista de 44 grados */
+  const incl = .075, y = 208 * Math.tan(44 * Math.PI / 180 + incl);
+  assert.ok(lejos > 208 * Math.cos(incl) + y * Math.sin(incl), 'se corta a ' + lejos);
+});
