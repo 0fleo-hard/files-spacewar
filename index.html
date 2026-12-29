@@ -515,8 +515,8 @@ function spawn(t,r,hp,x,y,z,vz){const m=new THREE.Group(),mod=mkFoe(t),[bg,bf]=m
 function mk(x,y,z,v){const q=Math.random(),L=s.level+(s.lv-1)*3,i=L>=6&&q<Math.min(.3,.05*(L-4))?3:q<Math.min(.45,.04*L)?2:q<Math.min(.75,.12+.05*L)?1:0,[t,r,hp]=T[i];spawn(t,r,hp,cl(x,-XR+r*.5,XR-r*.5),y,z,v)}
 function startWave(){const L=s.level,d=L<3?0:L<6?1:2;
   s.pat=['stream','line','v','column'][Math.random()*4|0];
-  const mu=1+(s.lv-1)*.25;s.left=Math.round(mu*[7,12,18][d]*(1+(L-[1,3,6][d])*.08)*(.85+Math.random()*.3));
-  s.gap=[1,.7,.42][d]*(.75+Math.random()*.5)/mu;s.vz=([14,20,28][d]+L*.6+Math.random()*3)*(1+(s.lv-1)*.12);
+  const mu=1+(s.lv-1)*.25;s.left=Math.round(mu*[5,12,18][d]*(1+(L-[1,3,6][d])*.08)*(.85+Math.random()*.3));
+  s.gap=[1,.7,.42][d]*(.75+Math.random()*.5)/mu;s.vz=([12,20,28][d]+L*.6+Math.random()*3)*(1+(s.lv-1)*.12);
   s.spawn=0;s.lane=0;s.wph=Math.random()*6;s.wy=Math.random()*6-3;s.wl--;
   if(L===10){const B=BOSS[s.lv-1];spawn(B[0],B[1],B[2],0,0,-110,22);s.left=0;s.banner=3}}
 function waves(dt){
