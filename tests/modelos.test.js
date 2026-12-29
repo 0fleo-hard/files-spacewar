@@ -1,7 +1,8 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');
-const raiz = path.join(__dirname, '..');
+/* JUEGO=desktop/app prueba la versión de escritorio */
+const raiz = path.join(__dirname, '..', process.env.JUEGO || '');
 const THREE = require('../three.min.js');
 const lee = f => fs.readFileSync(path.join(raiz, f), 'utf8');
 const html = lee('index.html');

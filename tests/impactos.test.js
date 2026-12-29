@@ -2,7 +2,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');
 const THREE = require('../three.min.js');
-const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', process.env.JUEGO || '', 'index.html'), 'utf8');
 const trozo = n => html.split(`/* ${n}:inicio */`)[1]?.split(`/* ${n}:fin */`)[0];
 assert.ok(trozo('IMPACTOS'), 'index.html no tiene el bloque IMPACTOS');
 

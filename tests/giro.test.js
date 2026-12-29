@@ -2,7 +2,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');
 
-const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', process.env.JUEGO || '', 'index.html'), 'utf8');
 const bloque = html.split('/* GIRO:inicio */')[1]?.split('/* GIRO:fin */')[0];
 assert.ok(bloque, 'index.html no tiene el bloque GIRO');
 const { muelle, giroJugador, giroEnemigo } = new Function(bloque + ';return {muelle,giroJugador,giroEnemigo}')();

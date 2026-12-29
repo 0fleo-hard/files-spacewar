@@ -44,23 +44,12 @@ abre <http://127.0.0.1:8765/>.
   segunda capa de estrellas, viñeta, destello rojo al recibir daño y sacudida
   leve de cámara.
 - Iluminación con luz hemisférica y luz de contra azul; balas alargadas.
-- Naves con más detalle, siempre con geometrías y materiales en caché:
-  - **Jugador (X-wing)**: cañones en las puntas de las alas, luces de navegación,
-    cabina acristalada y domo R2.
-  - **TIE**: paneles hexagonales con radios, cubo, cabina y cañón inferior.
-  - **Snowspeeder**: cabina, franjas naranjas, bocas de cañón, motores y arpón.
-  - **Y-wing**: bandas amarillas, conos de proa, torreta doble y cabina.
-  - **Star Destroyer**: torre escalonada con domos, ventanas de puente,
-    trincheras, luces de hangar y placas.
-  - **Halcón**: mandíbulas frontales, cabina, torreta superior, anillo interior
-    y paneles.
-  - **Nave nodriza**: casco inferior, hangar luminoso, refuerzos, aletas,
-    bandas en las alas, domo y antena con baliza.
-  - **Estación**: radios en aspa, paneles solares divididos, balizas rojas,
-    antena, aro de energía y ventanas.
-  - **Jefe final**: anillos de energía, núcleo expuesto, pods satélite y placas.
-  - Los enemigos comunes varían ligeramente de tamaño y orientación para no
-    parecer clones.
+- Naves 3D de diseño propio, con una sola malla por material y ladeo al moverse:
+  - **Vencejo** (jugador): alas en flecha invertida, motores integrados y doble cola.
+  - **Avispa**, **Raya**, **Tenaza** y **Martillo**: enemigas de menor a mayor.
+  - **Vórtice**, **Cangrejo**, **Catedral** y **Corona**: jefes de cada nivel.
+- Luz cálida del sol, sombras azules y cascos con reflejos creados por código.
+  Si el equipo va lento, los reflejos y la resolución se reducen solos.
 - Las animaciones CSS respetan `prefers-reduced-motion`.
 
 ## Empaquetado para Steam y Android

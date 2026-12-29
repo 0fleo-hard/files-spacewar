@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
-const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', process.env.JUEGO || '', 'index.html'), 'utf8');
 
 test('no queda una esfera de sol que la niebla vuelva negra', () => {
   assert.doesNotMatch(html, /\bsunCore\b|\bsunAura\b/);
