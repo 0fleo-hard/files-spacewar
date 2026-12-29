@@ -16,41 +16,9 @@ abre <http://127.0.0.1:8765/>.
 - **Reiniciar**: al terminar la partida, pulsa Enter, espacio o el botón
   **Volver a jugar**.
 
-## Mejoras de accesibilidad y rendimiento
 
-- Lienzo con `role="img"` y `aria-label`, HUD agrupado en una región con nombre,
-  pantalla final como `role="alert"` con botón de reinicio enfocable por teclado.
-- Foco visible de alto contraste y Cronómetro/animación pausados cuando la
-  pestaña no está activa.
-- Liberación correcta del puntero en `pointercancel` y de las teclas al perder
-  el foco de la ventana (evita movimiento o disparo «pegado»).
-- Referencias al DOM en caché y reutilización de vectores temporales en el
-  bucle de juego para reducir asignaciones y trabajo por fotograma.
-- Evita reinicios duplicados cuando se activa el botón con Enter o Espacio.
-- Geometrías y materiales compartidos en caché; el fondo se carga con `Image`
-  para funcionar también abriendo `index.html` con `file://`.
 
-## Mejoras visuales
 
-- HUD con paneles translúcidos: tarjeta de puntos con barra de casco (parpadea
-  en rojo con salud baja), disparos como puntos, chips para Explosivo / Láser /
-  Rayo y banner de oleada animado.
-- Pantalla final con estadísticas (puntos, bajas, nivel) y estilo dorado al
-  ganar; botón con foco visible.
-- Nave con llamas y halo aditivo en los motores que reaccionan al empuje.
-- Explosiones con halo luminoso y onda expansiva (sin postproceso, aptas para
-  equipos modestos).
-- Fondo espacial con margen y ligeramente oscurecido para mejorar el contraste;
-  segunda capa de estrellas, viñeta, destello rojo al recibir daño y sacudida
-  leve de cámara.
-- Iluminación con luz hemisférica y luz de contra azul; balas alargadas.
-- Naves 3D de diseño propio, con una sola malla por material y ladeo al moverse:
-  - **Vencejo** (jugador): alas en flecha invertida, motores integrados y doble cola.
-  - **Avispa**, **Raya**, **Tenaza** y **Martillo**: enemigas de menor a mayor.
-  - **Vórtice**, **Cangrejo**, **Catedral** y **Corona**: jefes de cada nivel.
-- Luz cálida del sol, sombras azules y cascos con reflejos creados por código.
-  Si el equipo va lento, los reflejos y la resolución se reducen solos.
-- Las animaciones CSS respetan `prefers-reduced-motion`.
 
 ## Empaquetado para Steam y Android
 
