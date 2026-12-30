@@ -1,72 +1,33 @@
-# Guerra Espacial 3D (files-spacewar)
+# Guerra Espacial 3D
 
-Juego arcade espacial 3D de una sola página, construido con Three.js
-(`three.min.js` local, con CDN como reserva) y assets locales.
+Esta vez los invasores somos nosotros. Año 3126: la humanidad ya no explora,
+conquista. Cuatro razas defienden este planeta. Acaba con todas y aterriza.
 
-## Cómo jugar
+## Descargar y jugar
 
-Abre `index.html` en el navegador (funciona directamente con `file://` y sin
-conexión, porque `three.min.js` y `fondo-espacio.webp` son locales), o sírvelo
-con cualquier servidor estático, por ejemplo `python -m http.server 8765` y
-abre <http://127.0.0.1:8765/>.
+| Windows | Android |
+|:---:|:---:|
+| [**⬇ Descargar .exe**](https://github.com/0fleo-hard/files-spacewar/releases/latest/download/Guerra-Espacial-3D-Windows.exe) | [**⬇ Descargar .apk**](https://github.com/0fleo-hard/files-spacewar/releases/latest/download/Guerra-Espacial-3D-Android.apk) |
+| Windows 10 o posterior | Android 8 o posterior |
 
-- **Mover**: flechas o WASD.
-- **Disparar**: barra espaciadora.
-- **Móvil / táctil**: arrastra el dedo por la pantalla; el disparo es automático.
-- **Pausa**: P, Escape o el botón de arriba a la izquierda. Ahí se quitan también
-  los efectos y la música.
-- **Reiniciar**: al terminar la partida, pulsa Enter, espacio o el botón
-  **Volver a jugar**.
+Descarga, instala y juega. Funciona sin conexión.
 
+- **Windows**: abre el archivo descargado y sigue los pasos. Si Windows avisa de
+  que no conoce el programa, pulsa **Más información** y **Ejecutar de todas formas**.
+- **Android**: abre el archivo descargado. Si el móvil lo pide, permite instalar
+  aplicaciones desde el navegador.
 
+## Controles
 
+| | Windows | Android |
+|---|---|---|
+| **Mover** | Flechas o WASD | Arrastra el dedo |
+| **Disparar** | Barra espaciadora | Automático |
+| **Pausa** | P o Escape | Botón de arriba a la izquierda |
+| **Volver a jugar** | Enter o espacio | Toca la pantalla |
 
+En la pausa puedes quitar los efectos o la música.
 
-## Empaquetado para Steam y Android
+## Novedades
 
-### Escritorio (Steam / Windows)
-
-La carpeta `desktop/` contiene un wrapper de Electron que empaqueta el juego como aplicación de escritorio para distribuirlo en Steam.
-
-```
-desktop/
-├── package.json    # Configuración de Electron + electron-builder (NSIS)
-├── main.js         # Proceso principal de Electron
-├── preload.js      # Puente seguro entre el juego y Electron
-├── .gitignore      # Excluye node_modules/, dist/, build/, .exe
-└── README.md       # Instrucciones de generación del instalador .exe
-```
-
-Para generar el instalador:
-
-```bash
-cd desktop
-npm install
-npm run dist   # genera el .exe en desktop/dist/
-```
-
-Requisitos para Steam: añade `desktop/resources/icon.ico`, integra el SDK de Steamworks y configura tu `appId` en `desktop/package.json`.
-
-### Android (.apk)
-
-La carpeta `android/` contiene el proyecto de Capacitor para generar la aplicación.
-Los pasos están en [android/README.md](android/README.md).
-
-Ambos empaquetados funcionan sin conexión.
-
-## Descarga del instalador (Windows .exe)
-
-El instalador para Windows ya está generado:
-
-```
-desktop/release/win-unpacked/Guerra Espacial 3D.exe   (176 MB)
-```
-
-**Nota:** el archivo `.exe` no se incluye en el repositorio git (regla de archivos auxiliares). Para descargarlo o regenerarlo:
-
-1. **Descarga directa**: el ejecutable está en `desktop/release/win-unpacked/Guerra Espacial 3D.exe` en tu copia local del repositorio.
-2. **Regenerar**: `cd desktop && npm install && npm run dist`
-
-El instalador empaqueta el juego con Electron para ejecutarse como aplicación de escritorio sin necesidad de navegador ni conexión a internet.
-
-
+Los cambios de cada versión están en [VERSIONES.md](VERSIONES.md).
