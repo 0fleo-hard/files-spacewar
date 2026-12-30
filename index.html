@@ -19,6 +19,9 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;back
 #sc{top:calc(env(safe-area-inset-top,0px) + 12px);left:14px;display:flex;flex-direction:column;gap:3px;min-width:128px;padding:9px 14px 11px;border-radius:14px;background:linear-gradient(160deg,rgba(16,32,64,.8),rgba(6,11,26,.62));border:1px solid rgba(56,189,248,.34);box-shadow:0 6px 20px rgba(0,0,0,.4),inset 0 0 22px rgba(56,189,248,.07)}
 #sc small,#sh small{font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#7dd3fc}
 #scv{font-size:27px;line-height:1.05;letter-spacing:.02em;color:#f8fbff;font-variant-numeric:tabular-nums;text-shadow:0 0 16px rgba(56,189,248,.6)}
+#rec{font-style:normal;font-size:11px;font-weight:600;color:#a9bbd6;white-space:nowrap}
+#rec:empty{display:none}
+#rec.nuevo{color:#fde047;text-shadow:0 0 9px rgba(253,224,71,.7)}
 #hull{position:relative;height:6px;margin-top:4px;border-radius:99px;background:rgba(148,163,184,.22);overflow:hidden}
 #hullf{position:absolute;inset:0;border-radius:99px;background:linear-gradient(90deg,#22d3ee,#34d399 60%,#a3e635);transform-origin:left center;transition:transform .15s ease-out;box-shadow:0 0 10px rgba(52,211,153,.6)}
 #hull.low #hullf{background:linear-gradient(90deg,#f97316,#ef4444);box-shadow:0 0 10px rgba(239,68,68,.7);animation:hullPulse .5s ease-in-out infinite alternate}
@@ -42,6 +45,8 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;back
 #ov.won .card small{color:#fcd34d}
 #ov b{display:block;font-size:clamp(30px,7vw,42px);font-weight:800;letter-spacing:.02em;line-height:1.15;margin-bottom:4px;background:linear-gradient(90deg,#7dd3fc,#f0f9ff 45%,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(56,189,248,.45))}
 #ov.won b{background:linear-gradient(90deg,#fde68a,#fff7ed 45%,#fbbf24);-webkit-background-clip:text;background-clip:text}
+#ov .rec{margin:8px 0 0;font-size:16px;font-weight:800;color:#fde047;text-shadow:0 0 14px rgba(253,224,71,.55)}
+#ov .ant{margin:8px 0 0;font-size:13.5px;color:#c9d6ea}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 6px}
 .stats div{display:flex;flex-direction:column;gap:3px;padding:9px 6px;border-radius:12px;background:rgba(148,163,184,.09);border:1px solid rgba(148,163,184,.16)}
 .stats span{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#94a3b8}
@@ -63,6 +68,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;back
 #paM [aria-pressed=false]{color:#94a3b8}
 #paN{font-size:96px;font-weight:800;color:#f0f9ff;text-shadow:0 0 34px rgba(56,189,248,.9),0 3px 10px rgba(0,0,0,.8)}
 @media (max-width:520px){#sc{min-width:0;padding:7px 10px 9px;border-radius:12px}#scv{font-size:21px}#sc small,#sh small{font-size:9px;letter-spacing:.14em}#sh{padding:8px 9px;gap:3px;border-radius:12px;flex-direction:column}#bn{font-size:9px;letter-spacing:.08em;padding:8px 9px;border-radius:12px;max-width:calc(100vw - 236px);line-height:1.45;text-wrap:balance}#shp{font-size:11px;letter-spacing:1px}#hp{font-size:10.5px;line-height:1.45;padding:0 8px}}
+@media (max-height:430px){#ov{padding:8px;line-height:1.35}#ov .card{padding:12px 22px 10px}#ov .card small{margin-bottom:2px}#ov b{font-size:26px;margin-bottom:0}.stats{margin:8px 0 2px}.stats div{padding:5px 6px}#ov .rec,#ov .ant{margin-top:4px}#ov button{margin-top:8px;min-height:44px;padding:8px 30px}#ov p{margin-top:6px}}
 @media (max-width:340px){#sh small{display:none}}
 @media (pointer:coarse){#hp{font-size:0}#hp::after{content:"Arrastra el dedo para mover · Disparo automático";font-size:11px}}
 @media (pointer:coarse) and (orientation:portrait){#hp::after{content:"Arrastra el dedo para mover · Mejor en horizontal"}}
@@ -71,7 +77,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;back
 </head>
 <body>
 <div id="hud" role="region" aria-label="Información del juego">
-  <div id="sc"><small>Puntos</small><b id="scv">0</b><div id="hull" role="progressbar" aria-label="Integridad del casco" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i id="hullf"></i></div><button type="button" id="pausaBtn" aria-label="Pausa"><svg width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M2 1h4v14H2zM10 1h4v14h-4z"/></svg></button></div>
+  <div id="sc"><small>Puntos</small><b id="scv">0</b><i id="rec"></i><div id="hull" role="progressbar" aria-label="Integridad del casco" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i id="hullf"></i></div><button type="button" id="pausaBtn" aria-label="Pausa"><svg width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M2 1h4v14H2zM10 1h4v14h-4z"/></svg></button></div>
   <div id="bn" aria-live="polite"></div>
   <div id="sh" role="img" aria-label="Proyectiles 1 de 7"><small>Disparos</small><span id="shp" aria-hidden="true">●○○○○○○</span></div>
   <div id="bf"></div>
@@ -95,7 +101,7 @@ window.FONDO_ESPACIO='data:image/webp;base64,UklGRjJ0BQBXRUJQVlA4ICZ0BQBQAhKdASo
 <script>
 'use strict';
 const Q=Math.PI/2,cl=(v,a,b)=>Math.min(b,Math.max(a,v)),$=id=>document.getElementById(id);
-const ov=$('ov'),elSc=$('scv'),elSh=$('sh'),elShP=$('shp'),elBf=$('bf'),elBn=$('bn'),elHull=$('hull'),elHullF=$('hullf'),elDmg=$('dmg');
+const ov=$('ov'),elSc=$('scv'),elSh=$('sh'),elShP=$('shp'),elBf=$('bf'),elBn=$('bn'),elHull=$('hull'),elHullF=$('hullf'),elDmg=$('dmg'),elRec=$('rec');
 
 /* lo que no se ve tampoco se calcula */
 const calcular=THREE.Object3D.prototype.updateMatrixWorld;
@@ -724,16 +730,29 @@ function sonidoTic(){
   while(musica.t<t+1.2)musica.t=Math.max(musica.t,t)+compas(Math.max(musica.t,t),compasN++,musica.g)}
 /* SONIDO:fin */
 for(const t of['pointerdown','pointerup','keydown'])addEventListener(t,abreSonido);abreSonido();
+/* RECORD:inicio */
+/* mejor: lo guardado en este dispositivo; anterior: el récord al empezar la partida, que es el que hay que superar */
+let mejor=0,anterior=0;
+try{const n=Math.floor(Number(localStorage.getItem('record')));if(n>0&&Number.isSafeInteger(n))mejor=n}catch(_){}
+const VALE={avispa:10,raya:20,tenaza:30,martillo:50,vortice:500,cangrejo:1000,catedral:1500,corona:2000};
+const miles=n=>String(n).replace(/\B(?=(\d{3})+$)/g,'.');
+function guardaRecord(){if(!s||s.score<=mejor)return;mejor=s.score;try{localStorage.setItem('record',mejor)}catch(_){}}
+function empiezaRecord(){anterior=mejor}
+const superado=()=>anterior>0&&s.score>anterior;
+const rotuloRecord=()=>!anterior?'':superado()?'¡Nuevo récord!':'Récord '+miles(anterior);
+addEventListener('pagehide',guardaRecord);
+/* RECORD:fin */
 const keys={};let ptr=null,s;
 const bw=e=>.9*(1+6*(.5-.5*Math.cos(e*Math.PI*2/1.5)));
 function reset(){
+  guardaRecord();
   if(s)[s.foes,s.bul,s.eb,s.bm].forEach(a=>a.forEach(o=>{dsp(o.m);sc.remove(o.m)}));
   pups.forEach(p=>{dsp(p.m);sc.remove(p.m)});pups=[];
   ptr=null;
-  s={x:0,y:0,vx:0,vy:0,hp:100,cool:0,foes:[],bul:[],eb:[],bm:[],score:0,kills:0,shots:1,beam:0,buff:0,laser:false,laserT:0,shield:false,spawn:0,lv:1,level:0,wl:0,left:0,rest:.5,banner:0,gap:1,vz:15,pat:'stream',lane:0,wph:0,wy:0,t:0,hurt:0,shake:0,over:false,won:false,landing:null};
+  s={x:0,y:0,vx:0,vy:0,hp:100,cool:0,foes:[],bul:[],eb:[],bm:[],score:0,kills:0,shots:1,beam:0,buff:0,laser:false,laserT:0,shield:false,spawn:0,lv:1,level:0,wl:0,left:0,rest:.5,banner:0,gap:1,vz:15,pat:'stream',lane:0,wph:0,wy:0,t:0,hurt:0,shake:0,over:false,won:false,landing:null};empiezaRecord();
   ov.style.display='none';ov.innerHTML=''}
 reset();
-function end(w){suena(w?'victoria':'derrota');s.over=true;s.fin=performance.now();s.won=w;s.hurt=0;s.shake=0;ov.className=w?'won':'lost';ov.style.display='flex';ov.innerHTML='<div class="card"><small>'+(w?'Misión cumplida':'Fin de la partida')+'</small><b>'+(w?'¡Aterrizaje exitoso!':'Nave destruida')+'</b><div class="stats"><div><span>Puntos</span><strong>'+s.score+'</strong></div><div><span>Bajas</span><strong>'+s.kills+'</strong></div><div><span>Nivel</span><strong>'+s.lv+'</strong></div></div><button type="button" id="restartBtn">Volver a jugar</button><p>Pulsa Enter, espacio o toca para reiniciar</p></div>';$('restartBtn').focus()}
+function end(w){suena(w?'victoria':'derrota');s.over=true;s.fin=performance.now();s.won=w;s.hurt=0;s.shake=0;const extra=w?Math.round(Math.max(0,s.hp)*10):0;s.score+=extra;const nuevo=superado();guardaRecord();ov.className=w?'won':'lost';ov.style.display='flex';ov.innerHTML='<div class="card"><small>'+(w?'Misión cumplida':'Fin de la partida')+'</small><b>'+(w?'¡Aterrizaje exitoso!':'Nave destruida')+'</b>'+(nuevo?'<p class="rec">★ ¡Nuevo récord! ★</p>':'')+'<div class="stats"><div><span>Puntos</span><strong>'+miles(s.score)+'</strong></div><div><span>Bajas</span><strong>'+s.kills+'</strong></div><div><span>Nivel</span><strong>'+s.lv+'</strong></div></div>'+(extra?'<p class="ant">Aterrizaje: +'+miles(extra)+' puntos</p>':'')+(mejor?'<p class="ant">'+(nuevo?'Récord anterior: '+miles(anterior):'Récord: '+miles(mejor))+'</p>':'')+'<button type="button" id="restartBtn">Volver a jugar</button><p>Pulsa Enter, espacio o toca para reiniciar</p></div>';$('restartBtn').focus()}
 function clearInput(){for(const k in keys)keys[k]=false;ptr=null}
 const isBtn=e=>e.target instanceof Element&&e.target.tagName==='BUTTON';
 /* al acabar, la tecla que ya venía pulsada o un toque en los primeros 0,8 s no reinicia: deja ver la puntuación */
@@ -754,7 +773,7 @@ addEventListener('blur',clearInput);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput()});
 ov.addEventListener('click',e=>{if(e.target.id==='restartBtn'&&!teclaTardia(false,performance.now()-s.fin))reset()});
 
-function kill(){s.score+=10;const k=++s.kills;if(k%5==0&&s.shots<7)s.shots++;if(k%30==0)s.beam=4.5;if(k%20==0)s.buff=10;if(k%50==0)s.laser=true}
+function kill(f){s.score+=VALE[f.t]||10;const k=++s.kills;if(k%5==0&&s.shots<7)s.shots++;if(k%30==0)s.beam=4.5;if(k%20==0)s.buff=10;if(k%50==0)s.laser=true}
 function spawn(t,r,hp,x,y,z,vz){const m=new THREE.Group(),tilt=new THREE.Group(),mod=mkFoe(t),[bg,bf]=mkBar(r);tilt.add(mod);m.add(tilt,bg);m.position.set(x,y,z);const bs=BOSS_NAMES.has(t);sc.add(m);s.foes.push({m,mod,tilt,px:x,gz:{p:0,v:0},gy:{p:0,v:0},bf,x,y,z,y0:y,r,amp:1.6+r*.5,cd:2.2+Math.random()*2,bn:0,hp,max:hp,vz,ph:Math.random()*6,pop:0,s0:bs?1:.93+Math.random()*.14,t,boss:bs})}
 function mk(x,y,z,v){const q=Math.random(),L=s.level+(s.lv-1)*3,i=L>=6&&q<Math.min(.3,.05*(L-4))?3:q<Math.min(.45,.04*L)?2:q<Math.min(.75,.12+.05*L)?1:0,[t,r,hp]=T[i];spawn(t,r,hp,cl(x,-XR+r*.5,XR-r*.5),y,z,v)}
 function startWave(){const L=s.level,d=L<3?0:L<6?1:2;
@@ -782,7 +801,7 @@ function waves(dt){
   s.left-=n;s.spawn=s.gap*k;if(s.left<=0)s.rest=1.5}
 function boom(pos,skip){
   burst(pos.x,pos.y,pos.z,1.5);
-  for(const g of s.foes)if(g!==skip&&g.hp>0&&pos.distanceTo(g.m.position)<4+g.r){g.hp-=10;g.pop=.1;if(g.hp<=0)kill()}}
+  for(const g of s.foes)if(g!==skip&&g.hp>0&&pos.distanceTo(g.m.position)<4+g.r){g.hp-=10;g.pop=.1;if(g.hp<=0)kill(g)}}
 
 function upd(dt){
   for(let i=0;i<SP.length;i+=3){SP[i+2]+=45*dt;if(SP[i+2]>20){SP[i+2]=-170;SP[i]=(Math.random()-.5)*160;SP[i+1]=(Math.random()-.5)*90}}
@@ -804,9 +823,9 @@ s.cool-=dt;
   if(fire&&!s.laser&&s.cool<=0){const n=s.shots,ex=s.buff>0;for(let i=0;i<n;i++){const m=makeBolt(ex?0xff9a3c:0xffd84d,ex?0xffe0a3:0xffffff);m.position.set(s.x+(i-(n-1)/2)*.9,s.y,-1.8);if(ex)m.scale.set(1.35,1.35,1.55);else m.scale.set(.78,.78,1.1);sc.add(m);s.bul.push({m,ex,oz:-1.8});DMG_emit(s.x+(i-(n-1)/2)*.9,s.y,-1.8,.3,true)}s.cool=.2;suena('disparo')}
   s.bul.forEach(b=>{b.oz=b.m.position.z;b.m.position.z-=90*dt});
   const nl=s.laser&&fire?s.shots:0;if(nl)suena('laser');
-  LZ.forEach((m,i)=>{m.visible=i<nl;if(i<nl){const lx=s.x+(i-(nl-1)/2)*.9;m.position.set(lx,s.y,-61.8);for(const f of s.foes)if(f.hp>0&&f.z<-1&&Math.abs(f.x-lx)<f.r&&Math.abs(f.y-s.y)<f.r){f.hp-=60*dt;f.pop=.05;if(Math.random()<12*dt)golpe(f,lx,s.y);DMG_emit(f.x,f.y,f.z,1-f.hp/f.max);if(f.hp<=0)kill()}}});
+  LZ.forEach((m,i)=>{m.visible=i<nl;if(i<nl){const lx=s.x+(i-(nl-1)/2)*.9;m.position.set(lx,s.y,-61.8);for(const f of s.foes)if(f.hp>0&&f.z<-1&&Math.abs(f.x-lx)<f.r&&Math.abs(f.y-s.y)<f.r){f.hp-=60*dt;f.pop=.05;if(Math.random()<12*dt)golpe(f,lx,s.y);DMG_emit(f.x,f.y,f.z,1-f.hp/f.max);if(f.hp<=0)kill(f)}}});
   if(s.beam>0){s.beam-=dt;const e=4.5-s.beam,h=bw(e)/2,g=Math.min(1,e/.2);
-    for(const f of s.foes)if(f.hp>0&&f.z<-1&&f.z>-1.8-120*g&&Math.abs(f.x-s.x)<h+f.r&&Math.abs(f.y-s.y)<h+f.r){if(f.boss){f.hp-=f.max*.15*dt;f.pop=.05;DMG_emit(f.x,f.y,f.z,1-f.hp/f.max)}else f.hp=0;if(f.hp<=0)kill()}}
+    for(const f of s.foes)if(f.hp>0&&f.z<-1&&f.z>-1.8-120*g&&Math.abs(f.x-s.x)<h+f.r&&Math.abs(f.y-s.y)<h+f.r){if(f.boss){f.hp-=f.max*.15*dt;f.pop=.05;DMG_emit(f.x,f.y,f.z,1-f.hp/f.max)}else f.hp=0;if(f.hp<=0)kill(f)}}
   waves(dt);
   if(s.over||s.landing!=null)return;
   for(const f of s.foes){
@@ -826,7 +845,7 @@ s.cool-=dt;
     if(dt>0){const g=giroEnemigo((f.x-f.px)/dt,f.boss),w=f.boss?3:9;f.px=f.x;f.tilt.rotation.set(0,muelle(f.gy,g.y,dt,w,.6).p,muelle(f.gz,g.z,dt,w,.6).p)}
     f.mod.scale.setScalar(f.s0*(1+f.pop*2));f.bf.scale.x=Math.max(0,f.hp/f.max)*f.r*2}
   for(const b of s.bul){P0.x=b.m.position.x;P0.y=b.m.position.y;P0.z=b.oz;
-    for(const f of s.foes)if(!b.dead&&f.hp>0&&seg(P0,b.m.position,f.m.position,f.r+.3)){b.dead=1;f.hp-=10;f.pop=.1;suena('impacto');golpe(f,b.m.position.x,b.m.position.y);DMG_emit(f.x,f.y,f.z,1-f.hp/f.max);if(f.hp<=0)kill();if(b.ex)boom(b.m.position,f)}}
+    for(const f of s.foes)if(!b.dead&&f.hp>0&&seg(P0,b.m.position,f.m.position,f.r+.3)){b.dead=1;f.hp-=10;f.pop=.1;suena('impacto');golpe(f,b.m.position.x,b.m.position.y);DMG_emit(f.x,f.y,f.z,1-f.hp/f.max);if(f.hp<=0)kill(f);if(b.ex)boom(b.m.position,f)}}
   s.bul=s.bul.filter(b=>{if(!b.dead&&b.m.position.z>-125)return true;dsp(b.m);sc.remove(b.m);return false});
   const sp=V2.set(s.x,s.y,0);
   for(const f of s.foes)if(f.hp>0&&f.m.position.distanceTo(sp)<f.r+1.1){suena(s.shield?'escudo':'golpe');if(s.shield)ondaEscudo();else golpeNave(f.x-s.x,f.y-s.y);if(s.shield){s.shield=false;s.hurt=Math.min(1,s.hurt+.2);s.shake=Math.max(s.shake,.3);continue;}s.laser=false;if(f.boss){s.hp-=40*dt;s.hurt=Math.min(1,Math.max(s.hurt,.5));s.shake=Math.max(s.shake,.6)}else{f.hp=0;s.hp-=20;s.hurt=Math.min(1,s.hurt+.55);s.shake=Math.max(s.shake,.9)}}
@@ -841,7 +860,8 @@ s.cool-=dt;
 /* HUD: solo se toca el DOM cuando un valor cambia */
 const ui={sc:'',sh:'',bf:'',bn:'',hp:-1,dmg:-1};
 function hud(){
-  if(ui.sc!==s.score){ui.sc=s.score;elSc.textContent=s.score}
+  if(ui.sc!==s.score){ui.sc=s.score;elSc.textContent=miles(s.score)}
+  const rec=rotuloRecord();if(ui.rec!==rec){ui.rec=rec;elRec.textContent=rec;elRec.classList.toggle('nuevo',superado());if(superado()&&!s.over)suena('mejora')}
   if(ui.sh!==s.shots){ui.sh=s.shots;elShP.textContent='●'.repeat(s.shots)+'○'.repeat(7-s.shots);elSh.setAttribute('aria-label','Proyectiles '+s.shots+' de 7')}
   let bf='';if(s.buff>0)bf+='<span class="chip buff">Explosivo '+Math.ceil(s.buff)+'s</span>';if(s.shield)bf+='<span class="chip shield">Escudo</span>';if(s.laser)bf+='<span class="chip laser">Láser'+(s.laserT>0?' '+Math.ceil(s.laserT)+'s':' activo')+'</span>';if(s.beam>0)bf+='<span class="chip beam">Rayo</span>';bf+='<span class="chip">Descenso '+Math.round(viaje*100)+'%</span>';
   if(ui.bf!==bf){ui.bf=bf;elBf.innerHTML=bf}
@@ -858,6 +878,7 @@ const PA=$('pa'),PAN=$('paN'),PAM=$('paM');
 function rotulos(){for(const[i,k,t]of[['paFx','fx','Efectos'],['paMus','mus','Música']]){const b=$(i);b.textContent=t+': '+(SON[k]?'sí':'no');b.setAttribute('aria-pressed',SON[k])}}
 function pausar(){
   if(s.over)return;
+  guardaRecord();
   clearTimeout(cuenta);cuenta=0;pausado=true;clearInput();silencia(true);rotulos();
   PA.style.display='flex';PA.style.pointerEvents='auto';PAM.style.display='block';PAN.style.display='none';$('paCont').focus()}
 function seguir(){clearTimeout(cuenta);cuenta=0;pausado=false;PA.style.display='none';document.activeElement?.blur();silencia(false)}

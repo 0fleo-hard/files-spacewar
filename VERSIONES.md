@@ -14,11 +14,16 @@ de esta lista y se anota en su versión.
 
 ### Por decidir
 
-- [ ] Guardar la mejor puntuación.
 - [ ] Recuperar el hangar de mantenimiento con combustible entre oleadas. Existió
       en la 0.2 y se quitó; el código sigue en el commit `4e72f50`.
 
 ## Historial
+
+### En preparación
+
+- Récord: se guarda en cada dispositivo y se ve al jugar y al terminar.
+- Puntos según el enemigo, de 10 a 50; los jefes, de 500 a 2.000. Aterrizar da
+  hasta 1.000 más, según la vida que quede.
 
 ### 1.5.0 — 29 de diciembre de 2026
 

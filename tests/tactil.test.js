@@ -12,7 +12,7 @@ const trozo = (a, b) => {
 function pantalla(over, desdeFin) {
   const oye = {}, r = { reinicios: 0 };
   const m = new Function('addEventListener', 'document', 'ov', 's', 'reset', 'isBtn', 'performance', 'innerWidth', 'innerHeight',
-    'let ptr=null;const clearInput=()=>{ptr=null};' + trozo('const teclaTardia=', '\n') + '\n' + trozo('const pp=', 'function kill()') + ';return ()=>ptr')(
+    'let ptr=null;const clearInput=()=>{ptr=null};' + trozo('const teclaTardia=', '\n') + '\n' + trozo('const pp=', 'function kill(') + ';return ()=>ptr')(
     (t, f) => { oye[t] = f; }, { addEventListener() {} }, { addEventListener: (t, f) => { oye.boton = f; } },
     { over, fin: 1000 }, () => r.reinicios++, e => !!e.boton, { now: () => 1000 + desdeFin }, 200, 100);
   r.dedo = (t, id, x = 100, y = 50, boton) => { oye['pointer' + t]({ pointerId: id, clientX: x, clientY: y, boton }); return r; };

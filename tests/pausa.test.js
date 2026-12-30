@@ -8,9 +8,9 @@ function monta(s = { over: false }) {
   const oye = {}, el = {}, espera = [], r = { s, reinicios: 0, limpias: 0, dibujos: 0, mudo: null, frenadas: 0 };
   const $ = i => el[i] ??= { id: i, style: {}, textContent: '', attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, focus() { r.foco = i; }, blur() {}, addEventListener(t, f) { this[t] = f; } };
   const doc = { hidden: false, activeElement: $('nada'), addEventListener(t, f) { oye[t] = f; } };
-  const api = new Function('$', 'document', 'addEventListener', 's', 'reset', 'clearInput', 'silencia', 'duerme', 'ajusta', 'SON', 'R', 'sc', 'cam', 'setTimeout', 'clearTimeout',
+  const api = new Function('$', 'document', 'addEventListener', 's', 'reset', 'clearInput', 'silencia', 'duerme', 'ajusta', 'SON', 'R', 'sc', 'cam', 'setTimeout', 'clearTimeout', 'guardaRecord',
     bloque + ';return {pausar,continuar,ve:()=>pausado}')($, doc, (t, f) => { oye[t] = f; }, s, () => r.reinicios++, () => r.limpias++, v => { r.mudo = v; }, v => { r.dormido = v; }, k => { r.SON[k] = !r.SON[k]; },
-    r.SON = { fx: true, mus: true }, { render() { r.dibujos++; } }, 0, 0, f => espera.push(f), () => { espera.length = 0; });
+    r.SON = { fx: true, mus: true }, { render() { r.dibujos++; } }, 0, 0, f => espera.push(f), () => { espera.length = 0; }, () => {});
   r.tecla = (code, repeat = false) => oye.keydown({ code, repeat, preventDefault: () => r.frenadas++ });
   r.tiempo = () => { const f = espera.shift(); if (f) f(); return !!f; };
   r.listo = () => { while (r.tiempo()); };
