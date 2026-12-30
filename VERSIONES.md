@@ -14,13 +14,17 @@ de esta lista y se anota en su versión.
 
 ### Por decidir
 
-- [ ] Sonido y música: el juego todavía no tiene.
-- [ ] Botón de pausa.
 - [ ] Guardar la mejor puntuación.
 - [ ] Recuperar el hangar de mantenimiento con combustible entre oleadas. Existió
       en la 0.2 y se quitó; el código sigue en el commit `4e72f50`.
 
 ## Historial
+
+### En preparación
+
+- Sonido: efectos y música épica, fabricados por el propio juego.
+- Pausa: botón, teclas P y Escape, y automática al salir del juego. Desde su menú
+  se quitan los efectos o la música.
 
 ### 1.4.0 — 29 de diciembre de 2026
 

@@ -13,6 +13,8 @@ abre <http://127.0.0.1:8765/>.
 - **Mover**: flechas o WASD.
 - **Disparar**: barra espaciadora.
 - **Móvil / táctil**: arrastra el dedo por la pantalla; el disparo es automático.
+- **Pausa**: P, Escape o el botón de arriba a la izquierda. Ahí se quitan también
+  los efectos y la música.
 - **Reiniciar**: al terminar la partida, pulsa Enter, espacio o el botón
   **Volver a jugar**.
 
