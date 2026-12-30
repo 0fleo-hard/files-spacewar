@@ -662,7 +662,7 @@ const pupGeo=SPH(.35,8,8);
 const pupMats={shots:basic(0xffd84d),laser:basic(0x4db2ff),shield:basic(0x5ee08a),heal:basic(0xff4fd8)};
 let pups=[];
 function pupSpawn(x,y,z){const r=Math.random();let tipo='shots';if(r<.25)tipo='laser';else if(r<.5)tipo='shield';else if(r<.65)tipo='heal';const m=new THREE.Mesh(pupGeo,pupMats[tipo]);m.position.set(x,y,z);sc.add(m);pups.push({m,tipo,x,y,z,vx:(Math.random()-0.5)*2,vy:-2,vz:0,t:8});}
-function pupUpdate(dt){for(let i=pups.length-1;i>=0;i--){const p=pups[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.m.position.set(p.x,p.y,p.z);p.t-=dt;if(Math.hypot(p.x-s.x,p.y-s.y)<1.2){p.t=0;suena('mejora');dsp(p.m);sc.remove(p.m);if(p.tipo==='shots'){if(s.shots<7)s.shots++;}else if(p.tipo==='laser'){s.laser=true;s.laserT=8;}else if(p.tipo==='shield'){s.shield=true;}else if(p.tipo==='heal'){s.hp=Math.min(100,s.hp+25);}DMG_emit(p.x,p.y,p.z,.5);continue;}if(p.t<=0){dsp(p.m);sc.remove(p.m);pups.splice(i,1);}}}
+function pupUpdate(dt){for(let i=pups.length-1;i>=0;i--){const p=pups[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.m.position.set(p.x,p.y,p.z);p.t-=dt;if(Math.hypot(p.x-s.x,p.y-s.y)<1.2){pups.splice(i,1);suena('mejora');dsp(p.m);sc.remove(p.m);if(p.tipo==='shots'){if(s.shots<7)s.shots++;}else if(p.tipo==='laser'){s.laser=true;s.laserT=8;}else if(p.tipo==='shield'){s.shield=true;}else if(p.tipo==='heal'){s.hp=Math.min(100,s.hp+25);}DMG_emit(p.x,p.y,p.z,.5);continue;}if(p.t<=0){dsp(p.m);sc.remove(p.m);pups.splice(i,1);}}}
 /* SONIDO:inicio */
 /* todos los sonidos se fabrican al vuelo: no hay archivos. SON recuerda si el jugador quitó efectos o música */
 const SON={fx:true,mus:true};

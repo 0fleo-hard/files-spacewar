@@ -25,6 +25,8 @@ de esta lista y se anota en su versión.
 - Sonido: efectos y música épica, fabricados por el propio juego.
 - Pausa: botón, teclas P y Escape, y automática al salir del juego. Desde su menú
   se quitan los efectos o la música.
+- Cada mejora recogida cuenta una sola vez. Antes se repetía y una sola daba los
+  siete disparos, así que ahora el juego es más difícil.
 
 ### 1.4.0 — 29 de diciembre de 2026
 
