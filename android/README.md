@@ -30,6 +30,6 @@ En Android Studio, **Build → Build Bundle(s) / APK(s) → Build APK(s)**. Qued
 - **Identificador**: `com.fleohard.guerraespacial3d`. Una vez publicado en Google
   Play no se puede cambiar.
 - **Versión**: se escribe solo en `package.json`; de ahí sale también el código
-  que pide Google Play (1.4.0 → 10400).
+  que pide Google Play (1.5.0 → 10500).
 - **Firma**: Google Play exige un paquete `.aab` firmado con una clave propia.
   Esa clave no debe subirse nunca al repositorio.

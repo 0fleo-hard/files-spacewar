@@ -20,7 +20,7 @@ de esta lista y se anota en su versión.
 
 ## Historial
 
-### En preparación
+### 1.5.0 — 29 de diciembre de 2026
 
 - Sonido: efectos y música épica, fabricados por el propio juego.
 - Pausa: botón, teclas P y Escape, y automática al salir del juego. Desde su menú
