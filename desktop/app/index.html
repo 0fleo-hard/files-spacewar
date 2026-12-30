@@ -48,6 +48,8 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;back
 #ov b{display:block;text-wrap:balance;font-size:clamp(28px,7vw,34px);font-weight:800;letter-spacing:.02em;line-height:1.15;margin-bottom:4px;background:linear-gradient(90deg,#7dd3fc,#f0f9ff 45%,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(56,189,248,.45))}
 #ov.won b{background:linear-gradient(90deg,#fde68a,#fff7ed 45%,#fbbf24);-webkit-background-clip:text;background-clip:text}
 #ov p.cuento{margin:6px 0 0;font-size:14px;color:#dbe7fb}
+#ov p.cuento{text-wrap:balance}
+#ov p.marcha{margin:4px 0 0;font-size:17px;font-weight:800;letter-spacing:.14em;color:#fcd34d}
 #ov .rec{margin:8px 0 0;font-size:16px;font-weight:800;color:#fde047;text-shadow:0 0 14px rgba(253,224,71,.55)}
 #ov .ant{margin:8px 0 0;font-size:13.5px;color:#c9d6ea}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 6px}
@@ -71,7 +73,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;back
 #paM [aria-pressed=false]{color:#94a3b8}
 #paN{font-size:96px;font-weight:800;color:#f0f9ff;text-shadow:0 0 34px rgba(56,189,248,.9),0 3px 10px rgba(0,0,0,.8)}
 @media (max-width:520px){#sc{min-width:0;padding:7px 10px 9px;border-radius:12px}#scv{font-size:21px}#sc small,#sh small{font-size:9px;letter-spacing:.14em}#sh{padding:8px 9px;gap:3px;border-radius:12px;flex-direction:column}#bn{font-size:9px;letter-spacing:.08em;padding:8px 9px;border-radius:12px;max-width:calc(100vw - 236px);line-height:1.45;text-wrap:balance}#shp{font-size:11px;letter-spacing:1px}#hp{font-size:10.5px;line-height:1.45;padding:0 8px}}
-@media (max-height:430px){#ov{padding:8px;line-height:1.35}#ov .card{padding:12px 22px 10px}#ov .card small{margin-bottom:2px}#ov b{font-size:26px;margin-bottom:0}.stats{margin:8px 0 2px}.stats div{padding:5px 6px}#ov .rec,#ov .ant{margin-top:4px}#ov button{margin-top:8px;min-height:44px;padding:8px 30px}#ov p{margin-top:6px}}
+@media (max-height:430px){#ov .card>p:last-child{display:none}#ov p.marcha{margin:0;font-size:15px}#ov{padding:8px;line-height:1.35}#ov .card{padding:12px 22px 10px}#ov .card small{margin-bottom:2px}#ov b{font-size:26px;margin-bottom:0}.stats{margin:8px 0 2px}.stats div{padding:5px 6px}#ov .rec,#ov .ant{margin-top:4px}#ov button{margin-top:8px;min-height:44px;padding:8px 30px}#ov p{margin-top:6px}}
 @media (max-width:340px){#sh small{display:none}}
 @media (pointer:coarse){#hp{font-size:0}#hp::after{content:"Arrastra el dedo para mover · Disparo automático";font-size:11px}}
 @media (pointer:coarse) and (orientation:portrait){#hp::after{content:"Arrastra el dedo para mover · Mejor en horizontal"}}
@@ -763,6 +765,7 @@ const RAZAS=[
   {nombre:'Los Karkon',lema:'Sus corazas protegen las costas de su mundo.',jefe:'El Cangrejo',cargo:'Coloso de los Karkon'},
   {nombre:'Los Salmar',lema:'Rezan en naves inmensas. Hoy rezan por salvarse.',jefe:'La Catedral',cargo:'Templo de guerra de los Salmar'},
   {nombre:'Los Aurenn',lema:'La última raza del planeta. No se rendirá.',jefe:'La Corona',cargo:'Reina de los Aurenn'}];
+const cuantas=()=>['Una','Dos','Tres','Cuatro','Cinco','Seis','Siete','Ocho'][RAZAS.length-1]||RAZAS.length; /* para sumar una raza: una línea aquí, su jefe en BOSS y su modelo */
 const FRASE=3.8; /* segundos que se ve cada frase */
 let contada=false;
 function frases(p){
@@ -772,7 +775,7 @@ function frases(p){
   if(p.lv>1)return[[RAZAS[p.lv-2].nombre+', exterminados',quedan===1?'Queda 1 raza en este planeta.':'Quedan '+quedan+' razas en este planeta.'],viene];
   if(contada)return[viene];
   contada=true;
-  return[['Año 3126','La humanidad ya no explora: conquista.'],['Este planeta es el siguiente','Cuatro razas lo defienden. Acaba con todas.'],viene]}
+  return[['Año 3126','La humanidad ya no explora: conquista.'],['Este planeta es el siguiente',cuantas()+' razas lo defienden. Acaba con todas.'],viene]}
 /* usa el reloj de la partida, así que se detiene con la pausa */
 function relato(p){
   if(p.over)return null;
@@ -781,7 +784,7 @@ function relato(p){
   const e=p.t-p.desde,f=p.frases[Math.floor(e/FRASE)],k=e%FRASE;
   return f?{titulo:f[0],texto:f[1],luz:Math.min(1,k/.5,(FRASE-k)/.5)}:null}
 const final=(gana,nivel)=>gana?
-  '<small>Planeta conquistado</small><b>Siguiente universo…</b><p class="cuento">Cuatro razas menos. La humanidad ya mira al próximo mundo.</p>':
+  '<small>Planeta conquistado</small><b>Siguiente universo…</b><p class="cuento">'+cuantas()+' razas menos. ¿Qué habrá más\u00a0allá de la materia… más\u00a0allá del espacio-tiempo? ¿Definitivamente seremos nosotros?</p><p class="marcha">¡EN MARCHA!</p>':
   '<small>Nave destruida</small><b>Han resistido… por ahora</b><p class="cuento">'+RAZAS[nivel-1].nombre+' siguen en pie. La humanidad enviará otra nave.</p>';
 /* HISTORIA:fin */
 const keys={};let ptr=null,s;
@@ -829,7 +832,7 @@ function waves(dt){
   if(s.left<=0){
     if(s.wl<=0&&s.foes.length)return;
     s.rest-=dt;if(s.rest>0)return;
-    if(s.level>=10){if(s.lv>=4){s.landing=0;return}s.lv++;s.level=0;s.wl=0;s.banner=3;s.rest=1.5;return}
+    if(s.level>=10){if(s.lv>=BOSS.length){s.landing=0;return}s.lv++;s.level=0;s.wl=0;s.banner=3;s.rest=1.5;return}
     if(s.wl<=0){s.level++;s.wl=1;s.banner=2.4}
     startWave();return}
   s.spawn-=dt;if(s.spawn>0)return;

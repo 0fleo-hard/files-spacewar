@@ -42,3 +42,12 @@ test('los finales cuentan la conquista o la resistencia', () => {
 test('el texto va abajo, sin caja y sin tapar los toques', () => {
   const css = html.match(/^#hist\{.*$/m)[0]; assert.match(css, /bottom:/); assert.doesNotMatch(css, /background|pointer-events:auto|top:/); assert.match(html, /<div id="hist" aria-live="polite"><\/div>/);
 });
+test('el final de victoria queda abierto a otras razas', () => {
+  const g = monta().final(true, 4), p = monta().final(false, 4);
+  assert.match(g, /¿Qué habrá más\sallá de la materia… más\sallá del espacio-tiempo\?/); assert.match(g, /¿Definitivamente seremos nosotros\?/); assert.match(g, /¡EN MARCHA!/); assert.doesNotMatch(p, /EN MARCHA/);
+});
+test('se puede añadir una raza sin tocar los textos ni el final de la partida', () => {
+  const m = new Function(bloque + ";RAZAS.push({nombre:'Los Nuevos',lema:'x',jefe:'y',cargo:'z'});return {RAZAS,FRASE,relato,final}")();
+  assert.match(lee(m, juego())[1], /Cinco razas lo defienden/); assert.match(m.final(true, 5), /Cinco razas menos/);
+  assert.match(html, /if\(s\.lv>=BOSS\.length\)\{s\.landing=0;return\}/);
+});
