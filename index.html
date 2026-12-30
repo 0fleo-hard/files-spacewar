@@ -89,7 +89,17 @@ const calcular=THREE.Object3D.prototype.updateMatrixWorld;
 THREE.Object3D.prototype.updateMatrixWorld=function(f){if(this.visible)calcular.call(this,f)};
 
 /* renderizador y escena */
-const R=new THREE.WebGLRenderer({antialias:true});
+/* BORDES:inicio */
+/* el suavizado de bordes solo se puede elegir al abrir el juego. Si el equipo sigue lento
+   incluso en calidad baja, se apunta y la próxima vez se abre sin él; a los 30 días se vuelve a probar. */
+let suaves=true,lentas=0;
+try{suaves=!(Date.now()-localStorage.getItem('bordes-lento')<30*864e5)}catch(_){}
+/* recibe la media de cada tramo de 3 s ya en calidad baja; hacen falta tres lentos seguidos */
+function vigilaBordes(ms){
+  lentas=ms>25?lentas+1:0;
+  if(suaves&&lentas===3)try{localStorage.setItem('bordes-lento',Date.now())}catch(_){}}
+/* BORDES:fin */
+const R=new THREE.WebGLRenderer({antialias:suaves});
 R.domElement.setAttribute('role','img');
 R.domElement.setAttribute('aria-label','Vista 3D del juego Guerra Espacial');
 document.body.prepend(R.domElement);
@@ -793,10 +803,10 @@ function girarNave(dt){
   for(const k in giro)muelle(giro[k],g[k],dt,14,.6)}
 let medT=0,medN=0;
 function medir(ms){
-  if(calidad==='baja')return;
+  if(calidad==='baja'&&(!suaves||lentas>2))return;
   if(ms>250){medT=medN=0;return} /* pausa o cambio de pestaña, no lentitud */
   medT+=ms;medN++;
-  if(medT>=3000){if(medT/medN>25)bajarCalidad();medT=medN=0}}
+  if(medT>=3000){if(calidad==='baja')vigilaBordes(medT/medN);else if(medT/medN>25)bajarCalidad();medT=medN=0}}
 function frame(n){
   if(!document.hidden)medir(n-last);
   const dt=Math.min(.05,(n-last)/1000);last=n;
