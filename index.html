@@ -46,7 +46,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;back
 #ov .card small{display:block;font-size:11px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:#7dd3fc;margin-bottom:6px}
 #ov.won .card small{color:#fcd34d}
 #ov b{display:block;text-wrap:balance;font-size:clamp(28px,7vw,34px);font-weight:800;letter-spacing:.02em;line-height:1.15;margin-bottom:4px;background:linear-gradient(90deg,#7dd3fc,#f0f9ff 45%,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(56,189,248,.45))}
-#ov.won b{white-space:nowrap;letter-spacing:0;font-size:clamp(16px,5.7vw,31px);background:linear-gradient(90deg,#fde68a,#fff7ed 45%,#fbbf24);-webkit-background-clip:text;background-clip:text}
+#ov.won b{background:linear-gradient(90deg,#fde68a,#fff7ed 45%,#fbbf24);-webkit-background-clip:text;background-clip:text}
 #ov p.cuento{margin:6px 0 0;font-size:14px;color:#dbe7fb}
 #ov p.cuento{text-wrap:balance}
 #ov p.marcha{margin:4px 0 0;font-size:17px;font-weight:800;letter-spacing:.14em;color:#fcd34d}
@@ -784,7 +784,7 @@ function relato(p){
   const e=p.t-p.desde,f=p.frases[Math.floor(e/FRASE)],k=e%FRASE;
   return f?{titulo:f[0],texto:f[1],luz:Math.min(1,k/.5,(FRASE-k)/.5)}:null}
 const final=(gana,nivel)=>gana?
-  '<small>Planeta conquistado</small><b>SIGUIENTE UNIVERSO…</b><p class="cuento">'+cuantas()+' razas menos. ¿Qué habrá más\u00a0allá de la materia… más\u00a0allá del espacio tiempo? Definitivamente seremos nosotros.</p><p class="marcha">¡EN MARCHA!</p>':
+  '<small>Planeta conquistado</small><b>Siguiente universo…</b><p class="cuento">'+cuantas()+' razas menos. ¿Qué habrá más\u00a0allá de la materia… más\u00a0allá del espacio-tiempo? ¿Definitivamente seremos nosotros?</p><p class="marcha">¡EN MARCHA!</p>':
   '<small>Nave destruida</small><b>Han resistido… por ahora</b><p class="cuento">'+RAZAS[nivel-1].nombre+' siguen en pie. La humanidad enviará otra nave.</p>';
 /* HISTORIA:fin */
 const keys={};let ptr=null,s;
