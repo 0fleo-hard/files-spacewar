@@ -9,7 +9,7 @@ de esta lista y se anota en su versión.
 
 ### Por hacer
 
-- [ ] **Android**: generar la aplicación.
+- [ ] **Android**: publicar en Google Play.
 - [ ] **Steam**: logros y App ID propio.
 
 ### Por decidir
@@ -22,9 +22,9 @@ de esta lista y se anota en su versión.
 
 ## Historial
 
-### En preparación
+### 1.4.0 — 29 de diciembre de 2026
 
-- Android: proyecto listo para generar la aplicación, con icono propio.
+- Android: aplicación de prueba para el móvil, con icono propio.
 - Fluidez: naves de fondo, restos, láseres y partículas se dibujan por grupos,
   con mucho menos trabajo para el procesador y el mismo aspecto.
 - La memoria ya no crece partida tras partida.
