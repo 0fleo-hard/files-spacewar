@@ -74,4 +74,22 @@ test('maniobran a menudo: cerca de la mitad del tiempo', () => {
   const m = V(); let en = 0, n = 0; for (let r = 0; r < 10; r++) { const c = nave({ x: -12 }), h = nave({ huye: true }), f = combate({ ships: [c, h] }); for (let i = 0; i < 1200; i++) { m.vuela(f, c, h, 1 / 60); m.vuela(f, h, c, 1 / 60); m.papeles(f); for (const p of f.ships) { n++; if (p.fases) en++; } } }
   assert.ok(en / n > .42 && en / n < .75, 'maniobrando ' + en / n);
 });
-test('de cerca no disparan: sus láseres no se confunden con los que te atacan', () => assert.match(html, /if \(from\.z > -12\) return;/));
+test('los giros sobre el eje van más despacio: cada vuelta tarda alrededor de un segundo', () => {
+  const m = V(); for (const [c, min] of [['tonel', 1], ['tonelDoble', 1.9], ['trompo', .9]]) { const d = m.MANIOBRAS[c]().reduce((a, h) => a + h.t, 0); assert.ok(d >= min && d < min * 1.3, c + ' ' + d); }
+});
+test('hiperimpulso: rápido, suave, dentro de la escena y sin atravesar al jugador', () => {
+  const H = new Function('rnd', bloque + ';return {vuela,hiperimpulso,fuera,empuje}')(rnd); let lejos = 0;
+  for (let r = 0; r < 200; r++) {
+    const junto = r % 2, l = r % 4 < 2 ? 1 : -1, f = combate({ picado: true, lado: l }), n = junto ? { x: 0, y: -.2, z: -.98 } : { x: 1, y: 0, z: 0 };
+    const p = nave({ x: junto ? l * 5 : rnd(-20, 20), y: junto ? 0 : rnd(-10, 10), z: junto ? 8 : -40, n, u: { x: 0, y: 1, z: 0 }, entra: junto ? { x: l * 8, y: -10, z: -40 } : null }), o = nave({ x: 0, z: -30 });
+    assert.equal(H.hiperimpulso(f, p), true); assert.equal(H.hiperimpulso(f, p), false, 'no se encadenan');
+    let max = 0, antes = 0, salto = 0; const a = { ...p };
+    while (p.hiper > 0) { H.vuela(f, p, o, 1 / 60); entero(p); const v = Math.hypot(p.v.x, p.v.y, p.v.z); if (antes) salto = Math.max(salto, Math.abs(v - antes)); antes = v; max = Math.max(max, v); if (junto) assert.ok(p.x * l >= 4.9); }
+    assert.ok(max > 55 && salto < 12, max + ' ' + salto); assert.ok(Math.hypot(p.x - a.x, p.y - a.y, p.z - a.z) > 12); if (H.fuera(f, p)) lejos++; assert.equal(H.empuje(p), 0);
+  }
+  assert.ok(lejos < 6, 'fuera ' + lejos);
+});
+test('el hiperimpulso solo se dispara tras un impacto crítico, y solo en las parejas que vienen de detrás', () => {
+  assert.equal(html.match(/\bhiperimpulso\(/g).length, 2); // la función y su única llamada
+  assert.match(html, /critico = o\.f\.picado && /); assert.match(html, /else if \(critico && hiperimpulso\(o\.f, p\)\)/);
+});

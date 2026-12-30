@@ -1157,13 +1157,13 @@ const VUELTA = Math.PI * 2, lado = () => Math.random() < .5 ? -1 : 1;
    El alabeo inicial al azar decide el plano, por eso el rizo sale en cualquier sentido. */
 const plano = () => ({ alabeo: rnd(-Math.PI, Math.PI), t: .18 });
 const MANIOBRAS = {
-  tonel: () => [{ alabeo: lado() * VUELTA, t: .65 }],
-  tonelDoble: () => [{ alabeo: lado() * VUELTA * 2, t: 1.1 }],
+  tonel: () => [{ alabeo: lado() * VUELTA, t: 1.05 }],
+  tonelDoble: () => [{ alabeo: lado() * VUELTA * 2, t: 2 }],
   rizo: () => [plano(), { cabeceo: VUELTA, t: rnd(1.1, 1.6) }],
-  trompo: () => [{ guinada: lado() * VUELTA, t: .6, deriva: true }],
+  trompo: () => [{ guinada: lado() * VUELTA, t: .95, deriva: true }],
   quiebro: () => [plano(), { cabeceo: rnd(1.4, 2.4), t: .32 }],
   inversion: () => [plano(), { cabeceo: Math.PI, t: .55 }, { alabeo: lado() * Math.PI, t: .28 }],
-  volteo: () => [{ guinada: lado() * Math.PI, t: .28, deriva: true }, { alabeo: lado() * VUELTA, t: .6 }]
+  volteo: () => [{ guinada: lado() * Math.PI, t: .28, deriva: true }, { alabeo: lado() * VUELTA, t: 1 }]
 };
 const elige = l => l[Math.random() * l.length | 0];
 function maniobra(p, cual) { p.fases = MANIOBRAS[cual](); p.hecho = 0; p.cual = cual; }
@@ -1183,12 +1183,17 @@ function avanzaManiobra(p, dt) {
 }
 /* lleva la proa hacia un punto con giro limitado, y se inclina hacia dentro de la curva */
 const TECHO = unit({ x: 0, y: .35, z: 1 });
-function dirige(p, o, dt) {
-  const d = unit({ x: o.x - p.x, y: o.y - p.y, z: o.z - p.z }), ang = Math.acos(Math.max(-1, Math.min(1, punto(p.n, d))));
+function apunta(p, d, dt) {
+  const ang = Math.acos(Math.max(-1, Math.min(1, punto(p.n, d))));
   if (ang > 1e-4) {
     let e = cruz(p.n, d); if (Math.hypot(e.x, e.y, e.z) < 1e-3) e = { ...p.u };
     unit(e); const g = Math.min(ang, p.turnRate * dt); rotar(p.n, e, g); rotar(p.u, e, g);
   }
+  return ang;
+}
+const hacia = (p, o) => unit({ x: o.x - p.x, y: o.y - p.y, z: o.z - p.z });
+function dirige(p, o, dt) {
+  const d = hacia(p, o), ang = apunta(p, d, dt);
   const q = Math.min(2.2, ang * 2.4), k = punto(d, p.n);
   const t = { x: TECHO.x + (d.x - p.n.x * k) * q, y: TECHO.y + (d.y - p.n.y * k) * q, z: TECHO.z + (d.z - p.n.z * k) * q };
   const m = punto(t, p.n); t.x -= p.n.x * m; t.y -= p.n.y * m; t.z -= p.n.z * m;
@@ -1200,16 +1205,41 @@ function dirige(p, o, dt) {
 }
 /* ¿se saldría de la escena si siguiera recto? cerca del borde vuelve hacia dentro y no hace piruetas */
 const alBorde = (f, p) => Math.abs(p.x + p.n.x * 9 - f.x0) > f.W || Math.abs(p.y + p.n.y * 9 - f.y0) > f.H || Math.abs(p.z + p.n.z * 7 - f.z) > 14;
+/* hiperimpulso: esquiva en línea recta, muy rápida, tras recibir un impacto crítico.
+   Sube y baja de velocidad con suavidad, no atraviesa al jugador y no se sale de la escena. */
+const HIPER = .5, empuje = p => p.hiper > 0 ? Math.sin(Math.PI * Math.min(1, p.hiper / HIPER)) : 0;
+function hiperimpulso(f, p) {
+  if (p.hiper > 0 || p.dead) return false;
+  const junto = p.z > -14; let mejor = null, nota = -1e9;
+  for (let i = 0; i < 12; i++) {
+    const r = unit({ x: rnd(-1, 1), y: rnd(-1, 1), z: rnd(-.4, .4) });
+    if (junto) { r.x = Math.abs(r.x) * f.lado; r.z = -.3; }
+    const d = unit({ x: p.n.x * .8 + r.x, y: p.n.y * .8 + r.y, z: p.n.z * .8 + r.z }), l = 18;
+    const n = -Math.max(0, Math.abs(p.x + d.x * l - f.x0) - f.W * .85) - Math.max(0, Math.abs(p.y + d.y * l - f.y0) - f.H * .85) - (junto ? 0 : Math.max(0, Math.abs(p.z + d.z * l - f.z) - 10)) - Math.abs(punto(d, p.n)) * .5;
+    if (n > nota) { nota = n; mejor = d; }
+  }
+  p.fases = null; p.hecho = 0; p.hiper = HIPER; p.dirH = mejor; p.desde = { x: p.x, y: p.y, z: p.z }; return true;
+}
 const nuevoRumbo = f => ({ x: f.x0 + rnd(-.8, .8) * f.W, y: f.y0 + rnd(-.75, .75) * f.H, z: f.z + rnd(-6, 6) });
 function vuela(f, p, otro, dt) {
   p.espera -= dt;
+  if (p.hiper > 0) {
+    p.hiper -= dt; const e = p.dirH, k = p.speed * (1.2 + 4.4 * empuje(p));
+    dirige(p, { x: p.x + e.x * 50, y: p.y + e.y * 50, z: p.z + e.z * 50 }, dt * 4);
+    p.v.x = e.x * k; p.v.y = e.y * k; p.v.z = e.z * k; p.agarre = 3; p.espera = rnd(.2, .6);
+    p.x += p.v.x * dt; p.y += p.v.y * dt; p.z += p.v.z * dt; if (!p.entra) p.z = Math.min(-19, p.z);
+    return;
+  }
   let v = p.speed;
   const solo = !otro || otro.dead, borde = alBorde(f, p), dist = solo ? 99 : Math.hypot(otro.x - p.x, otro.y - p.y, otro.z - p.z);
   if (p.entra) { // adelanta a la nave del jugador a toda velocidad
     v *= 2.4; if (p.z < f.z + 12) { p.entra = null; p.espera = rnd(.1, .5); }
   }
-  if (p.fases) avanzaManiobra(p, dt);
-  else if (p.entra) {
+  if (p.fases) {
+    /* el tonel no corta la persecución: gira sobre su eje mientras sigue apuntando */
+    if (p.cual.startsWith('tonel') && !solo) apunta(p, hacia(p, p.entra || (borde ? { x: f.x0, y: f.y0, z: f.z } : p.huye ? p.rumbo : otro)), dt * .8);
+    avanzaManiobra(p, dt);
+  } else if (p.entra) {
     dirige(p, p.entra, dt);
     if (!p.alardeo && p.z < -3) { p.alardeo = true; maniobra(p, 'tonel'); }
   } else if (solo || f.t > f.vida) { // el que queda celebra con un tonel y se marcha
@@ -1248,7 +1278,7 @@ const fuera = (f, p) => { const k = Math.max(1, (18 - p.z) / (18 - f.z)); return
 function entraPorDetras(f, j, ancho) {
   const l = lado(), via = j.x + l * Math.min(rnd(4.5, 7), Math.max(3.6, ancho * .45));
   const fin = { x: via + l * rnd(1, 7), y: f.y0 - rnd(.15, .6) * f.H, z: f.z }, alto = j.y + rnd(3, 4.5);
-  f.picado = true;
+  f.picado = true; f.lado = l;
   f.ships.forEach(p => {
     p.x = via + l * rnd(0, .8); p.y = alto + rnd(-.4, .4); p.z = p.huye ? 23 : 34;
     p.entra = { ...fin }; p.n = unit({ x: fin.x - p.x, y: fin.y - p.y, z: fin.z - p.z });
@@ -1286,6 +1316,35 @@ function spawnFight(progress) {
   place(f, 0);
 }
 
+/* luz del hiperimpulso: tres trazos desde donde salió la nave, que se recogen hacia ella */
+const trazos = [];
+function destelloHiper(p) {
+  flash.emit(p.x, p.y, p.z, 0, 0, 0, .3, 1, 7, p.ally ? 0x8fdcff : 0xffa070, 1);
+  for (let i = 0; i < 7; i++) flash.emit(p.x, p.y, p.z, rnd(-9, 9), rnd(-9, 9), rnd(-4, 4), rnd(.25, .5), .8, .1, 0xfff0b0, 1);
+  for (let i = 0; i < 3; i++) trazos.push({ p, a: { ...p.desde }, b: { ...p.desde }, t: HIPER + .45, l: i ? rnd(-.7, .7) : 0, m: i ? rnd(-.5, .5) : 0, w: i ? .05 : .15, color: i ? (p.ally ? 0x42baff : 0xff713b) : 0xffffff });
+}
+function mueveTrazos(dt) {
+  for (let i = trazos.length - 1; i >= 0; i--) {
+    const o = trazos[i], p = o.p; o.t -= dt;
+    if (o.t <= 0) { trazos.splice(i, 1); continue; }
+    if (!p.dead && p.hiper > 0) { o.b.x = p.x; o.b.y = p.y; o.b.z = p.z; }
+    if (o.t < .45) { const k = 1 - Math.exp(-dt * 7); o.a.x += (o.b.x - o.a.x) * k; o.a.y += (o.b.y - o.a.y) * k; o.a.z += (o.b.z - o.a.z) * k; }
+  }
+}
+{
+  /* cilindro a lo largo de X, negro en la cola y con luz en la cabeza */
+  const g = new THREE.CylinderGeometry(1, .35, 1, 6, 1, true).rotateZ(-Math.PI / 2), q = g.attributes.position, c = new Float32Array(q.count * 3);
+  for (let i = 0; i < q.count; i++) c.fill(q.getX(i) > 0 ? 1 : 0, i * 3, i * 3 + 3);
+  g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+  const M4 = new THREE.Matrix4(), C = new THREE.Vector3(), D = new THREE.Vector3(), T = new THREE.Vector3(), Q = new THREE.Quaternion(), X = new THREE.Vector3(1, 0, 0);
+  loteMallas(36, g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: ADD, depthWrite: false, fog: false, side: THREE.DoubleSide }), pon => {
+    for (const o of trazos) {
+      D.set(o.b.x - o.a.x, o.b.y - o.a.y, o.b.z - o.a.z); const l = D.length(); if (l < .2) continue;
+      Q.setFromUnitVectors(X, D.divideScalar(l)); C.set((o.a.x + o.b.x) / 2 + o.l, (o.a.y + o.b.y) / 2 + o.m, (o.a.z + o.b.z) / 2);
+      pon(M4.compose(C, Q, T.set(l, o.w, o.w)), o.color, Math.min(1, o.t / .45));
+    }
+  });
+}
 const EJE_X = new THREE.Vector3(), EJE_Y = new THREE.Vector3(), EJE_Z = new THREE.Vector3(), BASE = new THREE.Matrix4();
 function place(f, dt) {
   f.t += dt;
@@ -1296,7 +1355,8 @@ function place(f, dt) {
     /* el modelo tiene la proa en -z y el techo en +y */
     EJE_Y.copy(p.u); EJE_Z.copy(p.n).negate(); EJE_X.crossVectors(EJE_Y, EJE_Z);
     p.g.quaternion.setFromRotationMatrix(BASE.makeBasis(EJE_X, EJE_Y, EJE_Z));
-    p.g.userData.motor = (p.fases ? .95 : .72) + Math.sin(f.t * 18 + i) * .2;
+    p.g.scale.set(.52, .52, .52 * (1 + 2.2 * empuje(p))); // en el hiperimpulso la nave se estira
+    p.g.userData.motor = (p.hiper > 0 ? 1.6 : p.fases ? .95 : .72) + Math.sin(f.t * 18 + i) * .2;
     if ((p.fases || p.entra) && p.z < 6 && often(34, dt)) estela.emit(p.x - p.n.x * 1.1, p.y - p.n.y * 1.1, p.z - p.n.z * 1.1, 0, 0, 0, .5, .75, .1, p.ally ? 0x42baff : 0xff713b, .7);
   });
   papeles(f);
@@ -1313,14 +1373,14 @@ function explode(f, p) {
 
 const FRENTE = new THREE.Vector3(1, 0, 0);
 function shoot(f, from, to) {
-  if (from.z > -12) return; // tan cerca del jugador, sus láseres parecerían un ataque
   const k = Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z) / 42;
-  const d = unit({ x: to.x + to.v.x * k - from.x + rnd(-.8, .8), y: to.y + to.v.y * k - from.y + rnd(-.8, .8), z: to.z + to.v.z * k - from.z + rnd(-.8, .8) });
+  /* el disparo hereda la velocidad de quien dispara: si no, a toda velocidad no alcanzaría a nadie */
+  const va = from.v, d = unit({ x: to.x + (to.v.x - va.x) * k - from.x + rnd(-.8, .8), y: to.y + (to.v.y - va.y) * k - from.y + rnd(-.8, .8), z: to.z + (to.v.z - va.z) * k - from.z + rnd(-.8, .8) });
   if (punto(d, from.n) < .75) return; // solo dispara lo que tiene delante
   const m = new THREE.Object3D(); // solo una posición: el lote los dibuja todos de una vez
   m.position.set(from.x + d.x * 1.8, from.y + d.y * 1.8, from.z + d.z * 1.8);
   m.quaternion.setFromUnitVectors(FRENTE, EJE_X.copy(d));
-  bolts.push({ m, color: from.ally ? 0x5dff9a : 0xff5340, f, to, vx: d.x * 42, vy: d.y * 42, vz: d.z * 42, t: .9 });
+  bolts.push({ m, color: from.ally ? 0x5dff9a : 0xff5340, f, to, vx: d.x * 42 + va.x, vy: d.y * 42 + va.y, vz: d.z * 42 + va.z, t: .9 });
 }
 
 function damageTrail(f, p, dt) {
@@ -1333,6 +1393,7 @@ function damageTrail(f, p, dt) {
 }
 
 function battles(dt) {
+  mueveTrazos(dt);
   const wanted = cam.aspect < .8 ? 4 : 6;
   while (fights.length < wanted) spawnFight(count < wanted ? rnd(.1, .8) : 0);
 
@@ -1364,7 +1425,11 @@ function battles(dt) {
     if (!o.to.dead && Math.hypot(q.x - o.to.x, q.y - o.to.y, q.z - o.to.z) < 1.4) {
       hit = true;
       flash.emit(q.x, q.y, q.z + .5, 0, 0, 0, .18, 1.2, 3, 0xffc46a, 1);
-      if (--o.to.hp <= 0) explode(o.f, o.to);
+      /* solo en las parejas que vienen de detrás hay impactos críticos, y solo ellos provocan el hiperimpulso */
+      const p = o.to, critico = o.f.picado && !(p.hiper > 0) && Math.random() < (p.entra ? .3 : .1);
+      p.hp -= critico ? 3 : 1;
+      if (p.hp <= 0) explode(o.f, p);
+      else if (critico && hiperimpulso(o.f, p)) destelloHiper(p);
     }
     if (!hit && o.t > 0) return true;
     return false;
@@ -1377,7 +1442,7 @@ function battles(dt) {
 }
 
 function clearBattles() {
-  fights = []; bolts = []; count = 0;
+  fights = []; bolts = []; trazos.length = 0; count = 0;
 }
 
 /* ---------- humo de la nave del jugador y de los enemigos ---------- */
