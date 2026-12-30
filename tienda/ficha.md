@@ -9,11 +9,11 @@ Guerra Espacial 3D
 
 ## Descripción breve (máximo 80 caracteres)
 
-Pilota tu nave, derriba oleadas enemigas y aterriza en el planeta. Sin conexión.
+Los invasores somos nosotros: rompe sus defensas y conquista el planeta.
 
 ## Descripción completa (máximo 4.000 caracteres)
 
-Una flota enemiga se interpone entre tu nave y el planeta. Ábrete paso, derrota a sus cuatro jefes y aterriza.
+Esta vez los invasores somos nosotros. La humanidad recorre el multiuniverso y conquista, una a una, todas sus razas. Este planeta es el siguiente: rompe sus defensas, derrota a sus cuatro jefes y aterriza.
 
 Guerra Espacial 3D es un juego de acción arcade: arrastra el dedo para mover la nave, y ella dispara sola.
 
