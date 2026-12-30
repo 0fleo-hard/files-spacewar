@@ -34,7 +34,7 @@ test('tras un volteo, la nave resbala y luego acelera en el rumbo nuevo', () => 
 });
 test('la persecución sigue: la presa maniobra, el cazador la alcanza y nadie se pierde', () => {
   const m = V(); let cerca = 0, total = 0, papeles = 0, lejos = 0; const vistas = new Set();
-  for (let r = 0; r < 12; r++) {
+  for (let r = 0; r < 60; r++) { // muestra grande: con pocas persecuciones el azar la hacía fallar
     const c = nave({ x: -12 }), h = nave({ huye: true }), f = combate({ ships: [c, h] });
     for (let i = 0; i < 1200; i++) { const era = h.huye; m.vuela(f, c, h, 1 / 60); m.vuela(f, h, c, 1 / 60); m.papeles(f); if (h.huye !== era) papeles++; for (const p of f.ships) { entero(p); if (p.fases) vistas.add(p.cual); assert.ok(p.z <= -19 && p.z > -75, 'profundidad ' + p.z); if (m.fuera(f, p)) lejos++; } total++; if (Math.hypot(c.x - h.x, c.y - h.y, c.z - h.z) < 20) cerca++; assert.notEqual(c.huye || false, h.huye); }
   }

@@ -33,6 +33,8 @@ de esta lista y se anota en su versión.
   el planeta persiguiéndose.
 - Esas parejas se disparan al pasar; la nave que recibe un impacto crítico escapa
   con un hiperimpulso. Los giros sobre el eje son más lentos y suaves.
+- Historia: los humanos somos los invasores. Cuatro razas defienden el planeta, cada
+  una con su nombre y su jefe, y los dos finales cuentan cómo acaba la conquista.
 
 ### 1.5.0 — 29 de diciembre de 2026
 

@@ -38,13 +38,16 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;back
 #bn{top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:38px;width:max-content;padding:9px 13px;max-width:calc(100vw - 400px);line-height:1.45;text-wrap:balance;border-radius:14px;text-align:center;font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#7dd3fc;background:linear-gradient(180deg,rgba(16,32,64,.8),rgba(6,11,26,.62));border:1px solid rgba(56,189,248,.3);box-shadow:0 6px 20px rgba(0,0,0,.4)}
 #bn:empty{display:none}
 #hp{bottom:calc(env(safe-area-inset-bottom,0px) + 10px);left:50%;transform:translateX(-50%);width:max-content;max-width:94vw;text-align:center;font-size:11.5px;font-weight:500;letter-spacing:.02em;opacity:.55}
+#hist{bottom:calc(env(safe-area-inset-bottom,0px) + 40px);left:50%;transform:translateX(-50%);width:max-content;max-width:min(92vw,620px);text-align:center;font-size:14px;font-weight:500;line-height:1.4;text-wrap:balance;opacity:0;text-shadow:0 1px 3px #000,0 0 12px rgba(0,0,0,.95)}
+#hist b{display:block;font-size:19px;font-weight:800;letter-spacing:.04em;color:#fde68a}
 #ov{position:fixed;inset:0;z-index:5;display:none;align-items:center;justify-content:center;padding:20px;text-align:center;background:radial-gradient(ellipse at 50% 45%,rgba(12,24,52,.82),rgba(2,4,12,.94));font-size:16px;line-height:1.6;pointer-events:auto}
 #ov .card{width:min(100%,420px);padding:26px 26px 22px;border-radius:20px;background:linear-gradient(165deg,rgba(18,36,72,.94),rgba(6,10,24,.96));border:1px solid rgba(56,189,248,.42);box-shadow:0 0 70px -12px rgba(56,189,248,.55),0 24px 60px rgba(0,0,0,.65)}
 #ov.won .card{border-color:rgba(250,204,21,.5);box-shadow:0 0 70px -12px rgba(250,204,21,.45),0 24px 60px rgba(0,0,0,.65)}
 #ov .card small{display:block;font-size:11px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:#7dd3fc;margin-bottom:6px}
 #ov.won .card small{color:#fcd34d}
-#ov b{display:block;font-size:clamp(30px,7vw,42px);font-weight:800;letter-spacing:.02em;line-height:1.15;margin-bottom:4px;background:linear-gradient(90deg,#7dd3fc,#f0f9ff 45%,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(56,189,248,.45))}
+#ov b{display:block;text-wrap:balance;font-size:clamp(28px,7vw,34px);font-weight:800;letter-spacing:.02em;line-height:1.15;margin-bottom:4px;background:linear-gradient(90deg,#7dd3fc,#f0f9ff 45%,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(56,189,248,.45))}
 #ov.won b{background:linear-gradient(90deg,#fde68a,#fff7ed 45%,#fbbf24);-webkit-background-clip:text;background-clip:text}
+#ov p.cuento{margin:6px 0 0;font-size:14px;color:#dbe7fb}
 #ov .rec{margin:8px 0 0;font-size:16px;font-weight:800;color:#fde047;text-shadow:0 0 14px rgba(253,224,71,.55)}
 #ov .ant{margin:8px 0 0;font-size:13.5px;color:#c9d6ea}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 6px}
@@ -81,6 +84,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;back
   <div id="bn" aria-live="polite"></div>
   <div id="sh" role="img" aria-label="Proyectiles 1 de 7"><small>Disparos</small><span id="shp" aria-hidden="true">●○○○○○○</span></div>
   <div id="bf"></div>
+  <div id="hist" aria-live="polite"></div>
   <div id="hp">Mover: flechas o WASD · Pausa: P · Disparar: espacio · En móvil: arrastra el dedo (dispara solo)</div>
 </div>
 <div id="dmg" aria-hidden="true"></div>
@@ -101,7 +105,7 @@ window.FONDO_ESPACIO='data:image/webp;base64,UklGRjJ0BQBXRUJQVlA4ICZ0BQBQAhKdASo
 <script>
 'use strict';
 const Q=Math.PI/2,cl=(v,a,b)=>Math.min(b,Math.max(a,v)),$=id=>document.getElementById(id);
-const ov=$('ov'),elSc=$('scv'),elSh=$('sh'),elShP=$('shp'),elBf=$('bf'),elBn=$('bn'),elHull=$('hull'),elHullF=$('hullf'),elDmg=$('dmg'),elRec=$('rec');
+const ov=$('ov'),elSc=$('scv'),elSh=$('sh'),elShP=$('shp'),elBf=$('bf'),elBn=$('bn'),elHull=$('hull'),elHullF=$('hullf'),elDmg=$('dmg'),elRec=$('rec'),elHist=$('hist');
 
 /* lo que no se ve tampoco se calcula */
 const calcular=THREE.Object3D.prototype.updateMatrixWorld;
@@ -752,6 +756,34 @@ const superado=()=>anterior>0&&s.score>anterior;
 const rotuloRecord=()=>!anterior?'':superado()?'¡Nuevo récord!':'Récord '+miles(anterior);
 addEventListener('pagehide',guardaRecord);
 /* RECORD:fin */
+/* HISTORIA:inicio */
+/* los humanos somos los invasores: cada nivel es una raza que defiende este planeta */
+const RAZAS=[
+  {nombre:'Los Virel',lema:'Pueblo de pilotos. Nunca habían visto a un humano.',jefe:'El Vórtice',cargo:'Guardián de los Virel'},
+  {nombre:'Los Karkon',lema:'Sus corazas protegen las costas de su mundo.',jefe:'El Cangrejo',cargo:'Coloso de los Karkon'},
+  {nombre:'Los Salmar',lema:'Rezan en naves inmensas. Hoy rezan por salvarse.',jefe:'La Catedral',cargo:'Templo de guerra de los Salmar'},
+  {nombre:'Los Aurenn',lema:'La última raza del planeta. No se rendirá.',jefe:'La Corona',cargo:'Reina de los Aurenn'}];
+const FRASE=3.8; /* segundos que se ve cada frase */
+let contada=false;
+function frases(p){
+  const r=RAZAS[p.lv-1],viene=[r.nombre,r.lema],quedan=RAZAS.length-p.lv+1;
+  if(p.landing!=null)return[[r.nombre+', exterminados','El planeta es nuestro.']];
+  if(p.level===10)return[[r.jefe,r.cargo]];
+  if(p.lv>1)return[[RAZAS[p.lv-2].nombre+', exterminados',quedan===1?'Queda 1 raza en este planeta.':'Quedan '+quedan+' razas en este planeta.'],viene];
+  if(contada)return[viene];
+  contada=true;
+  return[['Año 3126','La humanidad ya no explora: conquista.'],['Este planeta es el siguiente','Cuatro razas lo defienden. Acaba con todas.'],viene]}
+/* usa el reloj de la partida, así que se detiene con la pausa */
+function relato(p){
+  if(p.over)return null;
+  const momento=p.landing!=null?'fin':p.lv+(p.level===10?'jefe':'');
+  if(p.momento!==momento){p.momento=momento;p.desde=p.t;p.frases=frases(p)}
+  const e=p.t-p.desde,f=p.frases[Math.floor(e/FRASE)],k=e%FRASE;
+  return f?{titulo:f[0],texto:f[1],luz:Math.min(1,k/.5,(FRASE-k)/.5)}:null}
+const final=(gana,nivel)=>gana?
+  '<small>Planeta conquistado</small><b>Siguiente universo…</b><p class="cuento">Cuatro razas menos. La humanidad ya mira al próximo mundo.</p>':
+  '<small>Nave destruida</small><b>Han resistido… por ahora</b><p class="cuento">'+RAZAS[nivel-1].nombre+' siguen en pie. La humanidad enviará otra nave.</p>';
+/* HISTORIA:fin */
 const keys={};let ptr=null,s;
 const bw=e=>.9*(1+6*(.5-.5*Math.cos(e*Math.PI*2/1.5)));
 function reset(){
@@ -762,7 +794,7 @@ function reset(){
   s={x:0,y:0,vx:0,vy:0,hp:100,cool:0,foes:[],bul:[],eb:[],bm:[],score:0,kills:0,shots:1,beam:0,buff:0,laser:false,laserT:0,shield:false,spawn:0,lv:1,level:0,wl:0,left:0,rest:.5,banner:0,gap:1,vz:15,pat:'stream',lane:0,wph:0,wy:0,t:0,hurt:0,shake:0,over:false,won:false,landing:null};empiezaRecord();
   ov.style.display='none';ov.innerHTML=''}
 reset();
-function end(w){suena(w?'victoria':'derrota');s.over=true;s.fin=performance.now();s.won=w;s.hurt=0;s.shake=0;const extra=w?Math.round(Math.max(0,s.hp)*10):0;s.score+=extra;const nuevo=superado();guardaRecord();ov.className=w?'won':'lost';ov.style.display='flex';ov.innerHTML='<div class="card"><small>'+(w?'Misión cumplida':'Fin de la partida')+'</small><b>'+(w?'¡Aterrizaje exitoso!':'Nave destruida')+'</b>'+(nuevo?'<p class="rec">★ ¡Nuevo récord! ★</p>':'')+'<div class="stats"><div><span>Puntos</span><strong>'+miles(s.score)+'</strong></div><div><span>Bajas</span><strong>'+s.kills+'</strong></div><div><span>Nivel</span><strong>'+s.lv+'</strong></div></div>'+(extra?'<p class="ant">Aterrizaje: +'+miles(extra)+' puntos</p>':'')+(mejor?'<p class="ant">'+(nuevo?'Récord anterior: '+miles(anterior):'Récord: '+miles(mejor))+'</p>':'')+'<button type="button" id="restartBtn">Volver a jugar</button><p>Pulsa Enter, espacio o toca para reiniciar</p></div>';$('restartBtn').focus()}
+function end(w){suena(w?'victoria':'derrota');s.over=true;s.fin=performance.now();s.won=w;s.hurt=0;s.shake=0;const extra=w?Math.round(Math.max(0,s.hp)*10):0;s.score+=extra;const nuevo=superado();guardaRecord();ov.className=w?'won':'lost';ov.style.display='flex';ov.innerHTML='<div class="card">'+final(w,s.lv)+(nuevo?'<p class="rec">★ ¡Nuevo récord! ★</p>':'')+'<div class="stats"><div><span>Puntos</span><strong>'+miles(s.score)+'</strong></div><div><span>Bajas</span><strong>'+s.kills+'</strong></div><div><span>Nivel</span><strong>'+s.lv+'</strong></div></div>'+(extra?'<p class="ant">Aterrizaje: +'+miles(extra)+' puntos</p>':'')+(mejor?'<p class="ant">'+(nuevo?'Récord anterior: '+miles(anterior):'Récord: '+miles(mejor))+'</p>':'')+'<button type="button" id="restartBtn">Volver a jugar</button><p>Pulsa Enter, espacio o toca para reiniciar</p></div>';$('restartBtn').focus()}
 function clearInput(){for(const k in keys)keys[k]=false;ptr=null}
 const isBtn=e=>e.target instanceof Element&&e.target.tagName==='BUTTON';
 /* al acabar, la tecla que ya venía pulsada o un toque en los primeros 0,8 s no reinicia: deja ver la puntuación */
@@ -875,8 +907,11 @@ function hud(){
   if(ui.sh!==s.shots){ui.sh=s.shots;elShP.textContent='●'.repeat(s.shots)+'○'.repeat(7-s.shots);elSh.setAttribute('aria-label','Proyectiles '+s.shots+' de 7')}
   let bf='';if(s.buff>0)bf+='<span class="chip buff">Explosivo '+Math.ceil(s.buff)+'s</span>';if(s.shield)bf+='<span class="chip shield">Escudo</span>';if(s.laser)bf+='<span class="chip laser">Láser'+(s.laserT>0?' '+Math.ceil(s.laserT)+'s':' activo')+'</span>';if(s.beam>0)bf+='<span class="chip beam">Rayo</span>';bf+='<span class="chip">Descenso '+Math.round(viaje*100)+'%</span>';
   if(ui.bf!==bf){ui.bf=bf;elBf.innerHTML=bf}
-  const bn=s.landing!=null?'Aterrizando…':s.level===0?(s.lv>1&&!s.over?'¡Nivel '+(s.lv-1)+' superado!':''):'Nivel '+s.lv+' · '+(s.level===10?'Jefe final':'Oleada '+s.level+' · '+['Fácil','Media','Difícil'][s.level<3?0:s.level<6?1:2]);
+  const bn=s.landing!=null?'Aterrizando…':s.level===0?(s.lv>1&&!s.over?'¡Nivel '+(s.lv-1)+' superado!':''):'Nivel '+s.lv+' · '+(s.level===10?'Jefe: '+RAZAS[s.lv-1].jefe:'Oleada '+s.level+' · '+['Fácil','Media','Difícil'][s.level<3?0:s.level<6?1:2]);
   if(ui.bn!==bn){ui.bn=bn;elBn.textContent=bn}
+  const re=relato(s),tx=re?re.titulo+'|'+re.texto:'',luz=re?Math.round(re.luz*20)/20:0;
+  if(ui.tx!==tx){ui.tx=tx;elHist.innerHTML=re?'<b>'+re.titulo+'</b>'+re.texto:''}
+  if(ui.luz!==luz){ui.luz=luz;elHist.style.opacity=luz}
   
   const hp=Math.round(s.hp);if(ui.hp!==hp){ui.hp=hp;elHullF.style.transform='scaleX('+(hp/100)+')';elHull.setAttribute('aria-valuenow',hp);elHull.classList.toggle('low',hp<=35)}
   const dmg=Math.round(s.hurt*100)/100;if(ui.dmg!==dmg){ui.dmg=dmg;elDmg.style.opacity=dmg;elDmg.style.visibility=dmg?'visible':'hidden'}
