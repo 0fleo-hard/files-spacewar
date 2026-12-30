@@ -27,6 +27,13 @@ test('existe el bloque SONIDO', () => assert.ok(bloque));
 test('antes del primer toque no suena nada ni falla', () => {
   const a = audio(), v = monta(a); v.suena('disparo'); v.sonidoTic(); assert.equal(a.C, null);
 });
+test('el audio se abre al cargar, no con la primera tecla: abrirlo congela el juego un momento', () => {
+  const i = html.indexOf("addEventListener(t,abreSonido);abreSonido();"); assert.ok(i > 0); assert.ok(i < html.indexOf("requestAnimationFrame(frame)"));
+});
+test('mientras el navegador no deje sonar, no se acumula nada', () => {
+  const a = audio(), v = monta(a); v.abreSonido(); a.C.state = 'suspended'; v.suena('golpe'); v.sonidoTic(); assert.equal(a.fuentes, 0);
+  v.abreSonido(); v.suena('golpe'); assert.ok(a.fuentes > 0);
+});
 test('sin audio en el equipo, el juego sigue', () => {
   const v = monta(null); v.abreSonido(); v.suena('disparo'); v.sonidoTic(); v.silencia(true); v.silencia(false);
 });

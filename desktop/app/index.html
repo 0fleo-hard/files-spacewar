@@ -667,7 +667,7 @@ function pupUpdate(dt){for(let i=pups.length-1;i>=0;i--){const p=pups[i];p.x+=p.
 /* todos los sonidos se fabrican al vuelo: no hay archivos. SON recuerda si el jugador quitó efectos o música */
 const SON={fx:true,mus:true};
 try{Object.assign(SON,JSON.parse(localStorage.getItem('sonido')||'{}'))}catch(_){}
-let AU=null; /* se crea con el primer toque o tecla: antes, el navegador no deja sonar */
+let AU=null; /* se abre al cargar, porque tarda; el navegador no lo deja sonar hasta el primer toque o tecla */
 let callado=false,dormido=false,musica=null,compasN=0,previo={beam:false,bajo:false,level:0};
 const FX={
   disparo:[.05,(t,k)=>{k=.94+Math.random()*.12;tono(t,'triangle',1250*k,260*k,.11,.16);ruido(t,'highpass',3500,1800,.04,.05)}],
@@ -723,7 +723,7 @@ function sonidoTic(){
   if(!musica){const g=AU.C.createGain();g.gain.value=.5;g.connect(AU.salida);musica={g,t:t+.05}}
   while(musica.t<t+1.2)musica.t=Math.max(musica.t,t)+compas(Math.max(musica.t,t),compasN++,musica.g)}
 /* SONIDO:fin */
-for(const t of['pointerdown','pointerup','keydown'])addEventListener(t,abreSonido);
+for(const t of['pointerdown','pointerup','keydown'])addEventListener(t,abreSonido);abreSonido();
 const keys={};let ptr=null,s;
 const bw=e=>.9*(1+6*(.5-.5*Math.cos(e*Math.PI*2/1.5)));
 function reset(){
