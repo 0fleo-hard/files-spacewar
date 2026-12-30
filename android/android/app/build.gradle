@@ -26,8 +26,22 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    /* la clave llega por variables de entorno; sin ella el paquete sale sin firmar */
+    def conClave = System.getenv("ANDROID_CLAVE_ARCHIVO")
+    signingConfigs {
+        if (conClave) {
+            subida {
+                storeFile file(System.getenv("ANDROID_CLAVE_ARCHIVO"))
+                storeType "PKCS12"
+                storePassword System.getenv("ANDROID_CLAVE_CONTRASENA")
+                keyAlias "subida"
+                keyPassword System.getenv("ANDROID_CLAVE_CONTRASENA")
+            }
+        }
+    }
     buildTypes {
         release {
+            if (conClave) signingConfig signingConfigs.subida
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

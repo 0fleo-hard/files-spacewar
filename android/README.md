@@ -27,6 +27,8 @@ En Android Studio, **Build → Build Bundle(s) / APK(s) → Build APK(s)**. Qued
 
 ## Antes de publicar
 
+Los pasos, los textos y las imágenes de Google Play están en [`tienda/`](../tienda/README.md).
+
 - **Identificador**: `com.fleohard.guerraespacial3d`. Una vez publicado en Google
   Play no se puede cambiar.
 - **Versión**: se escribe solo en `package.json`; de ahí sale también el código

@@ -1,0 +1,4 @@
+# claves de firma: nunca en el repositorio
+*.p12
+*.jks
+*.keystore
