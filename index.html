@@ -1178,7 +1178,7 @@ function avanzaManiobra(p, dt) {
     p.hecho = t1; if (t1 < h.t) return;
     dt -= t1 - t0;
     p.fases.shift(); p.hecho = 0;
-    if (!p.fases.length) { p.fases = null; p.espera = rnd(.5, 1.7); }
+    if (!p.fases.length) { p.fases = null; p.espera = rnd(.1, .6); }
   }
 }
 /* lleva la proa hacia un punto con giro limitado, y se inclina hacia dentro de la curva */
@@ -1205,11 +1205,17 @@ function vuela(f, p, otro, dt) {
   p.espera -= dt;
   let v = p.speed;
   const solo = !otro || otro.dead, borde = alBorde(f, p), dist = solo ? 99 : Math.hypot(otro.x - p.x, otro.y - p.y, otro.z - p.z);
+  if (p.entra) { // adelanta a la nave del jugador a toda velocidad
+    v *= 2.4; if (p.z < f.z + 12) { p.entra = null; p.espera = rnd(.1, .5); }
+  }
   if (p.fases) avanzaManiobra(p, dt);
-  else if (solo || f.t > f.vida) { // el que queda celebra con un tonel y se marcha
+  else if (p.entra) {
+    dirige(p, p.entra, dt);
+    if (!p.alardeo && p.z < -3) { p.alardeo = true; maniobra(p, 'tonel'); }
+  } else if (solo || f.t > f.vida) { // el que queda celebra con un tonel y se marcha
     if (!p.salida) {
       const k = Math.hypot(p.n.x, p.n.y) > .1 ? 300 : 0;
-      p.salida = { x: p.x + p.n.x * k + (k ? 0 : 300), y: p.y + p.n.y * k, z: p.z };
+      p.salida = f.picado ? { x: p.x + rnd(-40, 40), y: p.y - 90, z: -300 } : { x: p.x + p.n.x * k + (k ? 0 : 300), y: p.y + p.n.y * k, z: p.z };
       if (solo && !f.quieto) maniobra(p, 'tonelDoble');
     }
     dirige(p, p.salida, dt); v *= 1.25;
@@ -1218,7 +1224,7 @@ function vuela(f, p, otro, dt) {
     p.cambio -= dt;
     if (p.cambio <= 0 || Math.hypot(p.rumbo.x - p.x, p.rumbo.y - p.y) < 4) { p.rumbo = nuevoRumbo(f); p.cambio = rnd(1.2, 2.6); }
     dirige(p, p.rumbo, dt);
-    if (!f.quieto && p.espera <= 0 && dist < 18) maniobra(p, elige(['rizo', 'inversion', 'volteo', 'quiebro', 'tonel', 'trompo', 'rizo']));
+    if (!f.quieto && p.espera <= 0 && dist < 26) maniobra(p, elige(['rizo', 'inversion', 'volteo', 'quiebro', 'tonel', 'trompo', 'rizo']));
   } else {
     const ang = dirige(p, { x: otro.x + otro.v.x * .12, y: otro.y + otro.v.y * .12, z: otro.z + otro.v.z * .12 }, dt);
     v *= dist < 5 ? .65 : dist > 13 ? 1.3 : 1.05;
@@ -1228,7 +1234,7 @@ function vuela(f, p, otro, dt) {
   if (!p.fases) p.agarre += (9 - p.agarre) * Math.min(1, dt * 2.5);
   const k = 1 - Math.exp(-p.agarre * dt);
   p.v.x += (p.n.x * v - p.v.x) * k; p.v.y += (p.n.y * v - p.v.y) * k; p.v.z += (p.n.z * v - p.v.z) * k;
-  p.x += p.v.x * dt; p.y += p.v.y * dt; p.z = Math.min(-19, p.z + p.v.z * dt);
+  p.x += p.v.x * dt; p.y += p.v.y * dt; p.z += p.v.z * dt; if (!p.entra) p.z = Math.min(-19, p.z);
 }
 /* si quien huía acaba detrás de su perseguidor, se cambian los papeles */
 function papeles(f) {
@@ -1236,7 +1242,19 @@ function papeles(f) {
   const h = a.huye ? a : b, c = a.huye ? b : a, d = { x: c.x - h.x, y: c.y - h.y, z: c.z - h.z };
   if (punto(h.n, d) > 0 && punto(c.n, d) > 0) { h.huye = false; c.huye = true; c.rumbo = nuevoRumbo(f); }
 }
-const fuera = (f, p) => Math.abs(p.x - f.x0) > f.W + 6 || Math.abs(p.y - f.y0) > f.H + 6;
+/* la escena se ensancha con la distancia; 18 es la profundidad de la cámara */
+const fuera = (f, p) => { const k = Math.max(1, (18 - p.z) / (18 - f.z)); return Math.abs(p.x - f.x0) > f.W * k + 6 || Math.abs(p.y - f.y0) > f.H * k + 6 || p.z < -170; };
+/* salen de detrás de la cámara, pasan a un lado de la nave del jugador (j) y bajan hacia el planeta */
+function entraPorDetras(f, j, ancho) {
+  const l = lado(), via = j.x + l * Math.min(rnd(4.5, 7), Math.max(3.6, ancho * .45));
+  const fin = { x: via + l * rnd(1, 7), y: f.y0 - rnd(.15, .6) * f.H, z: f.z }, alto = j.y + rnd(3, 4.5);
+  f.picado = true;
+  f.ships.forEach(p => {
+    p.x = via + l * rnd(0, .8); p.y = alto + rnd(-.4, .4); p.z = p.huye ? 23 : 34;
+    p.entra = { ...fin }; p.n = unit({ x: fin.x - p.x, y: fin.y - p.y, z: fin.z - p.z });
+    p.u = { x: 0, y: 1, z: 0 }; encuadrar(p); p.v = { x: p.n.x * p.speed, y: p.n.y * p.speed, z: p.n.z * p.speed };
+  });
+}
 /* ACROBACIAS:fin */
 
 function spawnFight(progress) {
@@ -1247,7 +1265,8 @@ function spawnFight(progress) {
   /* centro de la ruta, repartido por la pantalla */
   const cx = x0 + rnd(-.55, .55) * halfW, cy = y0 + rnd(-.55, .55) * halfH;
   const reach = Math.min(halfW / Math.max(.01, Math.abs(dx)), halfH / Math.max(.01, Math.abs(dy))) + 4;
-  const clash = ++count % 3 === 0;       // una de cada tres es un choque frontal
+  const detras = ++count % 2 === 0 && !(progress && count !== 2) && !menosMov.matches; // la mitad salen de detrás del jugador
+  const clash = !detras && count % 3 === 0; // y parte del resto son choques frontales
   const allyLeads = Math.random() < .5;  // quién va delante
   const speed = rnd(10, 14);
   const f = { clash, z, x0, y0, W: halfW, H: halfH, reach, speed, t: 0, vida: rnd(16, 28), cd: rnd(.2, .6), quieto: menosMov.matches };
@@ -1262,6 +1281,7 @@ function spawnFight(progress) {
   f.ships = clash
     ? [make(allyLeads, -reach + off, 1, 12), make(!allyLeads, reach - off, -1, 12)]
     : [make(!allyLeads, -reach + off, 1, 14), make(allyLeads, -reach + off + rnd(8, 12), 1, rnd(10, 18) | 0, true)];
+  if (detras) entraPorDetras(f, s, 18 * Math.tan(cam.fov * Math.PI / 360) * cam.aspect);
   fights.push(f);
   place(f, 0);
 }
@@ -1277,7 +1297,7 @@ function place(f, dt) {
     EJE_Y.copy(p.u); EJE_Z.copy(p.n).negate(); EJE_X.crossVectors(EJE_Y, EJE_Z);
     p.g.quaternion.setFromRotationMatrix(BASE.makeBasis(EJE_X, EJE_Y, EJE_Z));
     p.g.userData.motor = (p.fases ? .95 : .72) + Math.sin(f.t * 18 + i) * .2;
-    if (p.fases && often(34, dt)) estela.emit(p.x - p.n.x * 1.1, p.y - p.n.y * 1.1, p.z - p.n.z * 1.1, 0, 0, 0, .5, .75, .1, p.ally ? 0x42baff : 0xff713b, .7);
+    if ((p.fases || p.entra) && p.z < 6 && often(34, dt)) estela.emit(p.x - p.n.x * 1.1, p.y - p.n.y * 1.1, p.z - p.n.z * 1.1, 0, 0, 0, .5, .75, .1, p.ally ? 0x42baff : 0xff713b, .7);
   });
   papeles(f);
 }
@@ -1293,6 +1313,7 @@ function explode(f, p) {
 
 const FRENTE = new THREE.Vector3(1, 0, 0);
 function shoot(f, from, to) {
+  if (from.z > -12) return; // tan cerca del jugador, sus láseres parecerían un ataque
   const k = Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z) / 42;
   const d = unit({ x: to.x + to.v.x * k - from.x + rnd(-.8, .8), y: to.y + to.v.y * k - from.y + rnd(-.8, .8), z: to.z + to.v.z * k - from.z + rnd(-.8, .8) });
   if (punto(d, from.n) < .75) return; // solo dispara lo que tiene delante

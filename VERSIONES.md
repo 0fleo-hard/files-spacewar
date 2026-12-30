@@ -29,6 +29,8 @@ de esta lista y se anota en su versión.
 - Humo más suave y chispas redondas en el rayo.
 - Naves de fondo: vuelan en 3D con la proa hacia donde van. Hacen toneles, rizos
   y trompos de 360°, cambian de rumbo en seco y siguen la persecución.
+- Aliados y enemigos que salen de detrás de tu nave, la adelantan y bajan hacia
+  el planeta persiguiéndose.
 
 ### 1.5.0 — 29 de diciembre de 2026
 

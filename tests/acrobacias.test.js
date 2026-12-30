@@ -55,3 +55,23 @@ test('los disparos de fondo se dibujan todos juntos', () => {
   const s = html.slice(html.indexOf('function shoot(f, from, to) {'), html.indexOf('function damageTrail('));
   assert.doesNotMatch(s, /new THREE\.Mesh\(/); assert.match(html, /loteMallas\(96, geo\.bolt,/);
 });
+test('las parejas que salen de detrás de la nave la rodean, bajan hacia el planeta y siguen luchando', () => {
+  const m = V(), entra = new Function('rnd', bloque + ';return entraPorDetras')(rnd); let alPlaneta = 0;
+  for (let r = 0; r < 60; r++) {
+    const j = { x: rnd(-9, 9), y: rnd(-5, 5) }, f = combate({ vida: 1e9 }), c = nave(), h = nave({ huye: true, rumbo: { x: 0, y: 0, z: -40 } }); f.ships = [c, h];
+    entra(f, j, 18); assert.ok(c.z > 18 && h.z > 18, 'empiezan detrás de la cámara'); assert.ok(c.z > h.z, 'el cazador va detrás'); assert.ok(h.n.z < -.8 && h.n.y < 0, 'hacia delante y hacia abajo');
+    let t = 0; for (; (c.entra || h.entra) && t < 600; t++) {
+      const z = f.ships.map(p => p.z); m.vuela(f, c, h, 1 / 60); m.vuela(f, h, c, 1 / 60);
+      f.ships.forEach((p, i) => { entero(p); if (z[i] > 0 && p.z <= 0) assert.ok(Math.abs(p.x - j.x) > 2.8, 'atraviesa la nave del jugador: ' + (p.x - j.x)); });
+    }
+    assert.ok(t < 300, 'llegan en menos de 5 s'); assert.ok(h.z < -18 && c.z < -18);
+    for (let i = 0; i < 300; i++) { m.vuela(f, c, h, 1 / 60); m.vuela(f, h, c, 1 / 60); entero(c); assert.ok(c.z <= -19); }
+    f.t = 2e9; let k = 0; while (!(h.salida && m.fuera(f, h)) && k++ < 1500) m.vuela(f, h, c, 1 / 60); assert.ok(k < 1500); if (h.z < f.z - 40) alPlaneta++;
+  }
+  assert.ok(alPlaneta > 50, 'se van hacia el planeta ' + alPlaneta + ' de 60');
+});
+test('maniobran a menudo: cerca de la mitad del tiempo', () => {
+  const m = V(); let en = 0, n = 0; for (let r = 0; r < 10; r++) { const c = nave({ x: -12 }), h = nave({ huye: true }), f = combate({ ships: [c, h] }); for (let i = 0; i < 1200; i++) { m.vuela(f, c, h, 1 / 60); m.vuela(f, h, c, 1 / 60); m.papeles(f); for (const p of f.ships) { n++; if (p.fases) en++; } } }
+  assert.ok(en / n > .42 && en / n < .75, 'maniobrando ' + en / n);
+});
+test('de cerca no disparan: sus láseres no se confunden con los que te atacan', () => assert.match(html, /if \(from\.z > -12\) return;/));
