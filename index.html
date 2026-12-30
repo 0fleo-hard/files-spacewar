@@ -124,7 +124,7 @@ R.domElement.setAttribute('aria-label','Vista 3D del juego Guerra Espacial');
 document.body.prepend(R.domElement);
 const sc=new THREE.Scene();
 sc.background=new THREE.Color(0x050814);
-sc.fog=new THREE.Fog(0x050814,50,125);
+sc.fog=new THREE.Fog(0x564c5c,70,210); /* bruma del color del planeta: en negro, los enemigos lejanos eran siluetas */
 const cam=new THREE.PerspectiveCamera(60,1,.1,300);
 cam.position.set(0,2.5,18);
 sc.add(new THREE.AmbientLight(0x6f86b8,.35));
@@ -389,7 +389,7 @@ for(const d of[-1,1]){
 SH_G.add(glows[0].geometry); /* la geometría de los Sprite es compartida por Three.js: no debe liberarse */
 
 /* ---------- partículas de daño (pool reusable, sin crear objetos en partida) ---------- */
-const DMG_SMOKE_T=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');[[32,32,26],[22,28,17],[42,25,16],[40,42,18],[24,42,15],[33,20,14]].forEach(([cx,cy,r])=>{const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,'rgba(30,27,28,.95)');g.addColorStop(.6,'rgba(48,44,45,.7)');g.addColorStop(1,'rgba(62,58,60,0)');x.fillStyle=g;x.fillRect(0,0,64,64)});return new THREE.CanvasTexture(c)})();
+const DMG_SMOKE_T=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');[[32,32,26],[22,28,17],[42,25,16],[40,42,18],[24,42,15],[33,20,14]].forEach(([cx,cy,r])=>{const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,'rgba(44,39,39,.5)');g.addColorStop(.45,'rgba(54,49,49,.3)');g.addColorStop(1,'rgba(62,58,60,0)');x.fillStyle=g;x.fillRect(0,0,64,64)});return new THREE.CanvasTexture(c)})();
 const DMG_FLASH_T=GLOW; /* reusa la textura radial blanca para destellos */
 let DMG_smoke=[],DMG_flash=[];
 function DMG_init(){const h=loteBrillos(200,DMG_SMOKE_T,false),d=loteBrillos(200,DMG_FLASH_T,true);for(let i=0;i<200;i++){DMG_smoke.push({sp:h.nueva(0xffffff),t:0});DMG_flash.push({sp:d.nueva(0xff7a2a),t:0})}}DMG_init();
@@ -539,7 +539,7 @@ BM.visible=BC.visible=false;sc.add(BM,BC);
 const BO=new THREE.Mesh(unit,basic(0x8a5cff,{transparent:true,opacity:.22,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));
 const ARC=[...Array(10)].map(()=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(90),3));const l=new THREE.Line(g,new THREE.LineBasicMaterial({color:0xcfeaff,transparent:true,opacity:.95,blending:THREE.AdditiveBlending,fog:false}));l.frustumCulled=false;l.visible=false;sc.add(l);return l});
 const PG=new THREE.BufferGeometry();PG.setAttribute('position',new THREE.BufferAttribute(new Float32Array(360),3));
-const PL=new THREE.Points(PG,new THREE.PointsMaterial({color:0x7fd0ff,size:.8,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));window.PL=PL;PL.frustumCulled=false;PL.visible=BO.visible=false;sc.add(BO,PL);
+const PL=new THREE.Points(PG,new THREE.PointsMaterial({map:GLOW,color:0x7fd0ff,size:1.1,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));window.PL=PL;PL.frustumCulled=false;PL.visible=BO.visible=false;sc.add(BO,PL);
 function fx(w,len){
   const t=performance.now()/1000,pu=1+Math.sin(t*28)*.12;
   BO.visible=PL.visible=true;BO.scale.set(w*1.8*pu,w*1.8*pu,len);BO.position.set(s.x,s.y,-1.8-len/2);
@@ -547,12 +547,22 @@ function fx(w,len){
   const q=PG.attributes.position;for(let j=0;j<120;j++){const a=Math.random()*6.3,r=Math.sqrt(Math.random())*w*.9;q.setXYZ(j,s.x+Math.cos(a)*r,s.y+Math.sin(a)*r,-1.8-Math.random()*len)}q.needsUpdate=true}
 const STARS=500,SP=new Float32Array(STARS*3);
 for(let i=0;i<STARS;i++){SP[i*3]=(Math.random()-.5)*160;SP[i*3+1]=(Math.random()-.5)*90;SP[i*3+2]=-170+Math.random()*190}
-const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(SP,3));sc.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:.5,fog:false})));
+const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(SP,3));/* puntos de luz redondos, con un tamaño máximo para que ninguno cruce la pantalla como una mancha */
+const matEstrella=m=>{m.onBeforeCompile=h=>{h.vertexShader=h.vertexShader.replace('#include <logdepthbuf_vertex>','gl_PointSize=min(gl_PointSize,7.);\n#include <logdepthbuf_vertex>')};return m};
+sc.add(new THREE.Points(sg,matEstrella(new THREE.PointsMaterial({map:GLOW,color:0xffffff,size:.7,transparent:true,opacity:.8,fog:false,blending:THREE.AdditiveBlending,depthWrite:false}))));
 /* segunda capa de estrellas: más brillantes y algo más lentas (sensación de profundidad) */
 const SB=new Float32Array(120*3);
 for(let i=0;i<120;i++){SB[i*3]=(Math.random()-.5)*170;SB[i*3+1]=(Math.random()-.5)*95;SB[i*3+2]=-160+Math.random()*170}
 const sg2=new THREE.BufferGeometry();sg2.setAttribute('position',new THREE.BufferAttribute(SB,3));
-sc.add(new THREE.Points(sg2,new THREE.PointsMaterial({color:0xbfe0ff,size:1.1,transparent:true,opacity:.9,fog:false,blending:THREE.AdditiveBlending,depthWrite:false})));
+sc.add(new THREE.Points(sg2,matEstrella(new THREE.PointsMaterial({map:GLOW,color:0xbfe0ff,size:1.3,transparent:true,opacity:.9,fog:false,blending:THREE.AdditiveBlending,depthWrite:false}))));
+/* ESTELAS:inicio */
+/* estelas de velocidad: una línea fina detrás de las estrellas brillantes y de parte de las otras; lejos son un punto y cerca se alargan */
+{const N=SB.length/3,T=N+160,P=new Float32Array(T*6),C=new Float32Array(T*6),g=new THREE.BufferGeometry();
+for(let i=0;i<T;i++){const k=i<N?.75:.4;C[i*6]=.75*k;C[i*6+1]=.88*k;C[i*6+2]=k}
+g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('color',new THREE.BufferAttribute(C,3));
+const l=new THREE.LineSegments(g,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));l.frustumCulled=false;sc.add(l);
+LOTES.push(()=>{for(let i=0;i<T;i++){const A=i<N?SB:SP,j=(i<N?i:i-N)*3,o=i*6;P[o]=P[o+3]=A[j];P[o+1]=P[o+4]=A[j+1];P[o+2]=A[j+2];P[o+5]=A[j+2]-(i<N?4:5.5)}g.attributes.position.needsUpdate=true})}
+/* ESTELAS:fin */
 /* horizonte espacial: luz del sol anclada al eje visual de la nave (el planeta lo pone la foto del fondo) */
 const horizon=new THREE.Group();sc.add(horizon);
 
@@ -982,8 +992,8 @@ const SMOKE_T = (() => {
   const x = c.getContext('2d');
   [[32, 32, 26], [22, 28, 17], [42, 25, 16], [40, 42, 18], [24, 42, 15], [33, 20, 14]].forEach(([cx, cy, r]) => {
     const g = x.createRadialGradient(cx, cy, 0, cx, cy, r);
-    g.addColorStop(0, 'rgba(30,27,28,.95)');
-    g.addColorStop(.6, 'rgba(48,44,45,.7)');
+    g.addColorStop(0, 'rgba(44,39,39,.5)');
+    g.addColorStop(.45, 'rgba(54,49,49,.3)');
     g.addColorStop(1, 'rgba(62,58,60,0)');
     x.fillStyle = g;
     x.fillRect(0, 0, 64, 64);

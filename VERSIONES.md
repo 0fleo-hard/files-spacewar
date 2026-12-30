@@ -24,6 +24,9 @@ de esta lista y se anota en su versión.
 - Récord: se guarda en cada dispositivo y se ve al jugar y al terminar.
 - Puntos según el enemigo, de 10 a 50; los jefes, de 500 a 2.000. Aterrizar da
   hasta 1.000 más, según la vida que quede.
+- Cielo: estelas de velocidad y luces redondas en lugar de cuadrados blancos.
+- Los enemigos se distinguen desde lejos; antes llegaban como siluetas negras.
+- Humo más suave y chispas redondas en el rayo.
 
 ### 1.5.0 — 29 de diciembre de 2026
 
