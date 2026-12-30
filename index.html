@@ -13,7 +13,7 @@ html,body{height:100%;margin:0;background:#050814;color:#e8f0ff;font-family:syst
 canvas{display:block;width:100%;height:100%;touch-action:none}
 :where(button,[tabindex]):focus-visible{outline:3px solid #7dd3fc;outline-offset:3px}
 body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at 50% 45%,transparent 52%,rgba(2,4,12,.6) 100%)}
-#dmg{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0;background:radial-gradient(ellipse at 50% 50%,transparent 38%,rgba(255,64,64,.6) 100%);will-change:opacity}
+#dmg{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0;background:radial-gradient(ellipse at 50% 50%,transparent 38%,rgba(255,64,64,.6) 100%);visibility:hidden}
 #hud{position:fixed;inset:0;pointer-events:none;z-index:4;font-weight:600;font-size:13px;color:#e8f0ff;text-shadow:0 1px 3px rgba(0,0,0,.85)}
 #hud>*{position:absolute}
 #sc{top:calc(env(safe-area-inset-top,0px) + 12px);left:14px;display:flex;flex-direction:column;gap:3px;min-width:128px;padding:9px 14px 11px;border-radius:14px;background:linear-gradient(160deg,rgba(16,32,64,.8),rgba(6,11,26,.62));border:1px solid rgba(56,189,248,.34);box-shadow:0 6px 20px rgba(0,0,0,.4),inset 0 0 22px rgba(56,189,248,.07)}
@@ -84,6 +84,10 @@ window.FONDO_ESPACIO='data:image/webp;base64,UklGRjJ0BQBXRUJQVlA4ICZ0BQBQAhKdASo
 const Q=Math.PI/2,cl=(v,a,b)=>Math.min(b,Math.max(a,v)),$=id=>document.getElementById(id);
 const ov=$('ov'),elSc=$('scv'),elSh=$('sh'),elShP=$('shp'),elBf=$('bf'),elBn=$('bn'),elHull=$('hull'),elHullF=$('hullf'),elDmg=$('dmg');
 
+/* lo que no se ve tampoco se calcula */
+const calcular=THREE.Object3D.prototype.updateMatrixWorld;
+THREE.Object3D.prototype.updateMatrixWorld=function(f){if(this.visible)calcular.call(this,f)};
+
 /* renderizador y escena */
 const R=new THREE.WebGLRenderer({antialias:true});
 R.domElement.setAttribute('role','img');
@@ -116,6 +120,40 @@ function crearEntorno(){try{
 }catch(_){bajarCalidad()}}
 let XR=14,YR=7;
 
+/* ---------- dibujo por lotes: muchas piezas iguales en una sola orden ---------- */
+const LOTES=[]; /* cada uno coloca sus piezas justo antes de dibujar */
+{const pinta=R.render.bind(R);R.render=(e,c)=>{if(e===sc)for(const l of LOTES)l();pinta(e,c)}}
+/* partículas: "nueva" devuelve una ficha que se maneja como un Sprite, pero sin ser un objeto de la escena */
+function loteBrillos(n,map,aditivo){
+  const g=new THREE.InstancedBufferGeometry(),b=new THREE.PlaneGeometry(1,1),fichas=[],
+    at=(k,t)=>{const x=new THREE.InstancedBufferAttribute(new Float32Array(n*t),t);x.setUsage(THREE.DynamicDrawUsage);g.setAttribute(k,x);return x},
+    sitio=at('sitio',4),tinte=at('tinte',4),giroP=at('giroP',1);
+  g.index=b.index;g.setAttribute('position',b.attributes.position);g.setAttribute('uv',b.attributes.uv);
+  const mat=new THREE.ShaderMaterial({uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{map:{value:null}}]),fog:true,transparent:true,depthWrite:false,blending:aditivo?THREE.AdditiveBlending:THREE.NormalBlending,
+    vertexShader:`attribute vec4 sitio,tinte;attribute float giroP;varying vec2 u;varying vec4 c;
+#include <fog_pars_vertex>
+void main(){u=uv;c=tinte;vec4 mvPosition=viewMatrix*vec4(sitio.xyz,1.);vec2 p=position.xy*sitio.w;float s=sin(giroP),k=cos(giroP);
+mvPosition.xy+=vec2(k*p.x-s*p.y,s*p.x+k*p.y);gl_Position=projectionMatrix*mvPosition;
+#include <fog_vertex>
+}`,fragmentShader:`uniform sampler2D map;varying vec2 u;varying vec4 c;
+#include <fog_pars_fragment>
+void main(){gl_FragColor=texture2D(map,u)*c;
+#include <fog_fragment>
+}`});
+  mat.uniforms.map.value=map;
+  const m=new THREE.Mesh(g,mat);m.frustumCulled=false;m.visible=false;sc.add(m);
+  LOTES.push(()=>{let j=0;for(const p of fichas)if(p.visible){const q=p.position,o=p.material;
+      sitio.setXYZW(j,q.x,q.y,q.z,p.k);tinte.setXYZW(j,o.color.r,o.color.g,o.color.b,o.opacity);giroP.setX(j++,o.rotation)}
+    m.visible=j>0;g.instanceCount=j;for(const x of[sitio,tinte,giroP]){x.updateRange.count=j*x.itemSize;x.needsUpdate=j>0}});
+  return{nueva(color){const p={position:new THREE.Vector3(),visible:false,k:1,material:{color:new THREE.Color(color),opacity:1,rotation:0},scale:{setScalar(v){p.k=v}}};fichas.push(p);if(fichas.length>n)throw Error('lote lleno');return p}}}
+/* mallas repetidas: "llena" llama a pon(matriz,color,fuerza) una vez por pieza */
+function loteMallas(n,geo,mat,llena,padre){
+  const m=new THREE.InstancedMesh(geo,mat,n),c=new THREE.Color(0xffffff);m.frustumCulled=false;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  for(let i=0;i<n;i++)m.setColorAt(i,c);(padre||sc).add(m);
+  const pon=(x,k,fuerza)=>{if(m.count>=n)return;m.setMatrixAt(m.count,x);m.setColorAt(m.count++,fuerza==null?c.set(k):c.set(k).multiplyScalar(fuerza))};
+  LOTES.push(()=>{m.count=0;llena(pon);m.visible=m.count>0;m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=m.visible});
+  return m}
+
 /* MODELOS:inicio */
 /* caches de geometrías y materiales compartidos (evita recrearlos en cada enemigo) */
 const SH_G=new Set(),SH_M=new Set();
@@ -129,16 +167,18 @@ const M=(c,e,plano)=>{const k=c+'|'+(e||0)+'|'+(plano?1:0);let m=mCache.get(k);
   if(!m){m=new THREE.MeshStandardMaterial({color:c,emissive:e||0,flatShading:!!plano,metalness:e?.1:.55,roughness:.42});m.onBeforeCompile=pelicula;mCache.set(k,m);SH_M.add(m)}
   return m};
 const basic=(c,extra)=>{const m=new THREE.MeshBasicMaterial(Object.assign({color:c},extra));SH_M.add(m);return m};
+/* las naves lejanas se ven a unos 40 píxeles: sus curvas llevan menos lados */
+let fino=true;const lados=(n,min)=>fino?n:Math.max(min,Math.round(n*.4));
 const BX=(w,h,d)=>G('b|'+w+'|'+h+'|'+d,()=>new THREE.BoxGeometry(w,h,d));
-const CY=(rt,rb,h,rs)=>G('c|'+rt+'|'+rb+'|'+h+'|'+(rs||10),()=>new THREE.CylinderGeometry(rt,rb,h,rs||10));
-const SPH=(r,w,h)=>G('s|'+r+'|'+w+'|'+h,()=>new THREE.SphereGeometry(r,w,h));
+const CY=(rt,rb,h,rs)=>{const n=lados(rs||10,6);return G('c|'+rt+'|'+rb+'|'+h+'|'+n,()=>new THREE.CylinderGeometry(rt,rb,h,n))};
+const SPH=(r,w,h)=>{const n=lados(w,6),m=lados(h,4);return G('s|'+r+'|'+n+'|'+m,()=>new THREE.SphereGeometry(r,n,m))};
 const CONE=(r,h,s)=>G('o|'+r+'|'+h+'|'+s,()=>new THREE.ConeGeometry(r,h,s));
-const TOR=(r,t,rs,ts,arc)=>G('t|'+r+'|'+t+'|'+rs+'|'+ts+'|'+(arc||0),()=>new THREE.TorusGeometry(r,t,rs,ts,arc||Math.PI*2));
+const TOR=(r,t,rs,ts,arc)=>{const n=lados(rs,4),m=lados(ts,8);return G('t|'+r+'|'+t+'|'+n+'|'+m+'|'+(arc||0),()=>new THREE.TorusGeometry(r,t,n,m,arc||Math.PI*2))};
 /* placa con borde biselado: puntos [x,z] vistos desde arriba, grosor h */
-const PLA=(p,h)=>G('p|'+h+'|'+p.join(),()=>{const b=Math.min(.08,h*.3);
-  return new THREE.ExtrudeGeometry(new THREE.Shape(p.map(q=>new THREE.Vector2(q[0],q[1]))),{depth:h-2*b,bevelThickness:b,bevelSize:b,bevelSegments:2,curveSegments:1}).translate(0,0,b-h/2).rotateX(Math.PI/2)});
+const PLA=(p,h)=>G((fino?'p|':'q|')+h+'|'+p.join(),()=>{const b=Math.min(.08,h*.3);
+  return new THREE.ExtrudeGeometry(new THREE.Shape(p.map(q=>new THREE.Vector2(q[0],q[1]))),{depth:h-2*b,bevelThickness:b,bevelSize:b,bevelSegments:fino?2:1,curveSegments:1}).translate(0,0,b-h/2).rotateX(Math.PI/2)});
 /* cuerpo de revolución a lo largo de z: puntos [radio,z] */
-const LAT=(p,n)=>G('l|'+n+'|'+p.join(),()=>new THREE.LatheGeometry(p.map(q=>new THREE.Vector2(q[0],q[1])),n).rotateX(Math.PI/2));
+const LAT=(p,k)=>{const n=lados(k,8);return G('l|'+n+'|'+p.join(),()=>new THREE.LatheGeometry(p.map(q=>new THREE.Vector2(q[0],q[1])),n).rotateX(Math.PI/2))};
 const espejo=p=>p.concat(p.filter(q=>q[0]>0).reverse().map(q=>[-q[0],q[1]]));
 const lado=(p,d)=>p.map(q=>[q[0]*d,q[1]]);
 function add(g,geo,mat,x,y,z,rx,ry,rz){const m=new THREE.Mesh(geo,mat);m.position.set(x||0,y||0,z||0);m.rotation.set(rx||0,ry||0,rz||0);g.add(m);return m}
@@ -153,7 +193,7 @@ function fundir(g){
     r.computeBoundingSphere();SH_G.add(r);out.add(new THREE.Mesh(r,mat))}
   return out}
 const MODELO=new Map();
-const copia=(k,crear)=>{if(!MODELO.has(k)){const g=new THREE.Group();crear(g);MODELO.set(k,fundir(g))}return MODELO.get(k).clone()};
+const copia=(k,crear)=>{if(!fino)k='lejos|'+k;if(!MODELO.has(k)){const g=new THREE.Group();crear(g);MODELO.set(k,fundir(g))}return MODELO.get(k).clone()};
 
 /* ---------- jugador: Vencejo. Alas en flecha invertida, motores integrados y doble cola; proa hacia -z ---------- */
 const GL=0x3da5ff;
@@ -323,8 +363,7 @@ SH_G.add(glows[0].geometry); /* la geometría de los Sprite es compartida por Th
 const DMG_SMOKE_T=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');[[32,32,26],[22,28,17],[42,25,16],[40,42,18],[24,42,15],[33,20,14]].forEach(([cx,cy,r])=>{const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,'rgba(30,27,28,.95)');g.addColorStop(.6,'rgba(48,44,45,.7)');g.addColorStop(1,'rgba(62,58,60,0)');x.fillStyle=g;x.fillRect(0,0,64,64)});return new THREE.CanvasTexture(c)})();
 const DMG_FLASH_T=GLOW; /* reusa la textura radial blanca para destellos */
 let DMG_smoke=[],DMG_flash=[];
-function DMG_mkSprite(map,color,add){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map,color,transparent:true,depthWrite:false,blending:add?THREE.AdditiveBlending:THREE.NormalBlending}));sp.visible=false;sc.add(sp);return sp}
-function DMG_init(){for(let i=0;i<200;i++){DMG_smoke.push({sp:DMG_mkSprite(DMG_SMOKE_T,0xffffff,false),t:0});DMG_flash.push({sp:DMG_mkSprite(DMG_FLASH_T,0xff7a2a,true),t:0})}}DMG_init();
+function DMG_init(){const h=loteBrillos(200,DMG_SMOKE_T,false),d=loteBrillos(200,DMG_FLASH_T,true);for(let i=0;i<200;i++){DMG_smoke.push({sp:h.nueva(0xffffff),t:0});DMG_flash.push({sp:d.nueva(0xff7a2a),t:0})}}DMG_init();
 function DMG_emit(x,y,z,hurt,sinHumo){
   const k=Math.max(0,Math.min(1,hurt));
   const nSmoke=Math.max(1,Math.floor(4+k*8)),nFlash=Math.max(1,Math.floor(2+k*4));
@@ -446,7 +485,7 @@ function impactos(dt){
 /* estela de partículas detrás de la nave del jugador (se emite al moverse) */
 const TRAIL_T=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(100,200,255,1)');g.addColorStop(.5,'rgba(60,120,200,.3)');g.addColorStop(1,'rgba(60,120,200,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
 let TRAIL=[];
-function TRAIL_init(){for(let i=0;i<60;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:TRAIL_T,color:0x4db2ff,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));sp.visible=false;sc.add(sp);TRAIL.push({sp,t:0})}}TRAIL_init();
+function TRAIL_init(){const l=loteBrillos(60,TRAIL_T,true);for(let i=0;i<60;i++)TRAIL.push({sp:l.nueva(0x4db2ff),t:0})}TRAIL_init();
 function TRAIL_emit(x,y,z){
   const p=TRAIL.find(p=>p.t<=0)||TRAIL[0];if(p.t>0)return;p.sp.position.set(x+(Math.random()-0.5)*.6,y+(Math.random()-0.5)*.6,z+(Math.random()-0.5)*.6);p.sp.scale.setScalar(.15+Math.random()*.2);p.sp.material.opacity=.3+Math.random()*.2;p.t=.15+Math.random()*.15;}
 function TRAIL_upd(dt){
@@ -458,17 +497,12 @@ const unit=BX(1,1,1);
 const mY=basic(0xffd84d),mO=basic(0xff9a3c),mE=basic(0xff4fd8),mBeam=basic(0xff3b5c);
 /* Láseres cortos: geometría tubular, sin puntas esféricas ni partículas redondas. */
 const boltGeo=G('bolt-core',()=>new THREE.CylinderGeometry(.055,.055,1.35,8).rotateX(Q));
-const boltMats=new Map();
-function makeBolt(color,hot){
-  if(!boltMats.has(color))boltMats.set(color,[basic(color,{transparent:true,opacity:.62,blending:THREE.AdditiveBlending,depthWrite:false}),basic(hot)]);
-  const[mc,mh]=boltMats.get(color);
-  const g=new THREE.Group();
-  const shell=new THREE.Mesh(boltGeo,mc);
-  shell.scale.set(1.75,1,1.75);g.add(shell);
-  const core=new THREE.Mesh(boltGeo,mh);
-  core.scale.set(.48,1.08,.48);g.add(core);
-  return g;
-}
+/* cada láser es solo una posición; su funda y su núcleo se dibujan por lotes */
+function makeBolt(color,hot){const o=new THREE.Object3D();o.userData.funda=color;o.userData.nucleo=hot;return o}
+{const M4=new THREE.Matrix4(),capa=(mat,x,y,z,k)=>{const e=new THREE.Matrix4().makeScale(x,y,z);
+    loteMallas(512,boltGeo,mat,pon=>{if(s)for(const l of[s.bul,s.eb])for(const b of l){b.m.updateMatrix();pon(M4.multiplyMatrices(b.m.matrix,e),b.m.userData[k])}})};
+  capa(basic(0xffffff,{transparent:true,opacity:.62,blending:THREE.AdditiveBlending,depthWrite:false}),1.75,1,1.75,'funda');
+  capa(basic(0xffffff),.48,1.08,.48,'nucleo')}
 const LZ=[...Array(7)].map(()=>{const m=new THREE.Mesh(unit,mBeam);m.scale.set(.14,.14,120);m.visible=false;sc.add(m);return m});
 const BM=new THREE.Mesh(unit,basic(0x2f8bff,{transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false})),
   BC=new THREE.Mesh(unit,basic(0xffffff,{transparent:true,opacity:.9}));
@@ -500,18 +534,23 @@ const horizon=new THREE.Group();sc.add(horizon);
 /* el sol visible es el del fondo; aquí solo queda su luz */
 const sunLight=new THREE.PointLight(0xffb96b,1.5,150);sunLight.position.set(-29,-4.8,-91);horizon.add(sunLight);
 /* restos persistentes: placas, fragmentos y piezas de motores con deriva y rotación */
-const debris=[],debrisMats=[0x657789,0x9aa8b7,0x3b5268,0x8b6b4c].map(c=>M(c));
+const debris=[],colResto=[0x657789,0x9aa8b7,0x3b5268,0x8b6b4c];
 for(let i=0;i<76;i++){
-  const g=new THREE.Group(),size=.12+Math.random()*.42;
-  const shape=i%4===0?SPH(size,7,5):BX(size*(.7+Math.random()),size*(.3+Math.random()*.4),size*(.6+Math.random()));
-  const piece=new THREE.Mesh(shape,debrisMats[i%debrisMats.length]);g.add(piece);
-  if(i%5===0){const shard=new THREE.Mesh(BX(size*1.8,.045,.08),M(0x4dbbdf,0x123d5a));shard.rotation.z=Math.random()*2;g.add(shard)}
+  const g=new THREE.Object3D(),size=.12+Math.random()*.42;
+  g.userData.bola=i%4===0;g.userData.color=colResto[i%4];
+  g.userData.forma=new THREE.Matrix4();if(g.userData.bola)g.userData.forma.makeScale(size,size,size);else g.userData.forma.makeScale(size*(.7+Math.random()),size*(.3+Math.random()*.4),size*(.6+Math.random()));
+  if(i%5===0)g.userData.placa=new THREE.Matrix4().makeRotationZ(Math.random()*2).scale(new THREE.Vector3(size*1.8,.045,.08));
   g.position.set((Math.random()-.5)*105,(Math.random()-.5)*62,-24-Math.random()*105);
   g.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6);
   g.userData.vx=(Math.random()-.5)*.65;g.userData.vy=(Math.random()-.5)*.45;g.userData.vz=.15+Math.random()*.65;
   g.userData.spin=(Math.random()-.5)*.8;g.userData.size=size;
-  horizon.add(g);debris.push(g);
+  debris.push(g);
 }
+{const M4=new THREE.Matrix4(),resto=(geo,mat,forma,vale)=>loteMallas(76,geo,mat,pon=>{for(const d of debris)if(vale(d.userData))pon(M4.multiplyMatrices(d.matrix,d.userData[forma]),forma==='placa'?0xffffff:d.userData.color)},horizon);
+  LOTES.push(()=>{for(const d of debris)d.updateMatrix()});
+  resto(SPH(1,7,5),M(0xffffff),'forma',u=>u.bola);
+  resto(BX(1,1,1),M(0xffffff),'forma',u=>!u.bola);
+  resto(BX(1,1,1),M(0x4dbbdf,0x123d5a),'placa',u=>u.placa)}
 function updateDebris(dt){
   for(const d of debris){
     d.position.x+=d.userData.vx*dt;d.position.y+=d.userData.vy*dt;d.position.z+=d.userData.vz*dt;
@@ -726,7 +765,7 @@ function hud(){
   if(ui.bn!==bn){ui.bn=bn;elBn.textContent=bn}
   
   const hp=Math.round(s.hp);if(ui.hp!==hp){ui.hp=hp;elHullF.style.transform='scaleX('+(hp/100)+')';elHull.setAttribute('aria-valuenow',hp);elHull.classList.toggle('low',hp<=35)}
-  const dmg=Math.round(s.hurt*100)/100;if(ui.dmg!==dmg){ui.dmg=dmg;elDmg.style.opacity=dmg}
+  const dmg=Math.round(s.hurt*100)/100;if(ui.dmg!==dmg){ui.dmg=dmg;elDmg.style.opacity=dmg;elDmg.style.visibility=dmg?'visible':'hidden'}
 }
 
 let last=performance.now();
@@ -832,7 +871,8 @@ function sprite(map, color, additive, parent) {
 
 /* grupo de partículas reutilizables (no se crean objetos durante la partida) */
 function pool(n, map, additive) {
-  const items = Array.from({ length: n }, () => ({ sp: sprite(map, 0xffffff, additive), t: 0 }));
+  const lote = loteBrillos(n, map, additive);
+  const items = Array.from({ length: n }, () => ({ sp: lote.nueva(0xffffff), t: 0 }));
   let i = 0;
   return {
     emit(x, y, z, vx, vy, vz, life, s0, s1, color, alpha) {
@@ -885,41 +925,58 @@ function part(g, geom, m, x, y) {
   g.add(o);
   return o;
 }
-/* naves vistas desde arriba, con la proa hacia +X */
-function model(ally) {
-  /* aliadas: Vencejo; enemigas: Avispa, girada porque su proa mira a +z */
-  const g = new THREE.Group(), nave = ally ? mkShip() : mkFoe('avispa');
-  if (!ally) { nave.rotation.set(0, Math.PI, 0); nave.scale.setScalar(1.1); }
-  g.add(nave);
-
-  /* Luces de identificación integradas en la geometría, no imágenes planas. */
-  const factionMat = new THREE.MeshBasicMaterial({
-    color: ally ? 0x39aaff : 0xff4938,
-    transparent: true, opacity: .9,
-    blending: THREE.AdditiveBlending, depthWrite: false
-  });
-  const accent = new THREE.Mesh(new THREE.SphereGeometry(.42, 10, 8), factionMat);
-  accent.position.set(0, -.42, -.2);
-  accent.scale.set(2.2, .45, 1.15);
-  g.add(accent);
-
-  const engineGlow = new THREE.Mesh(
-    new THREE.SphereGeometry(.28, 10, 8),
-    new THREE.MeshBasicMaterial({
-      color: ally ? 0x42baff : 0xff713b,
-      transparent: true, opacity: .95,
-      blending: THREE.AdditiveBlending, depthWrite: false
-    })
-  );
-  engineGlow.position.set(0, 0, 2.15);
-  engineGlow.scale.set(1.7, 1.7, 2.8);
-  g.add(engineGlow);
-
+/* naves vistas desde arriba, con la proa hacia +X. Cada bando se dibuja de una vez:
+   todas las piezas van en una sola malla que lleva dentro el color, la luz propia y el metal. */
+const cascoFondo = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 1, roughness: .42 });
+cascoFondo.onBeforeCompile = sh => {
+  pelicula(sh);
+  sh.vertexShader = 'attribute vec4 luzMetal;varying vec4 vLM;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvLM=luzMetal;');
+  sh.fragmentShader = 'varying vec4 vLM;\n' + sh.fragmentShader
+    .replace('vec3 totalEmissiveRadiance = emissive;', 'vec3 totalEmissiveRadiance = vLM.rgb;')
+    .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=min(metalness,vLM.a);');
+};
+mCache.set('fondo', cascoFondo); // así también le llega el cambio de calidad
+function unaMalla(nave) {
+  nave.updateMatrixWorld(true);
+  const partes = [], g = new THREE.BufferGeometry();
+  nave.traverse(o => { if (o.isMesh) partes.push([o.geometry.clone().applyMatrix4(o.matrixWorld), o.material]); });
+  const junta = (k, t, valor) => {
+    const a = new Float32Array(partes.reduce((n, [q]) => n + q.attributes.position.count * t, 0));
+    let i = 0;
+    for (const [q, m] of partes)
+      if (valor) { const v = valor(m); for (let j = 0; j < q.attributes.position.count; j++, i += t) a.set(v, i); }
+      else { a.set(q.attributes[k].array, i); i += q.attributes[k].array.length; }
+    g.setAttribute(k, new THREE.BufferAttribute(a, t));
+  };
+  junta('position', 3); junta('normal', 3);
+  junta('color', 3, m => m.color.toArray());
+  junta('luzMetal', 4, m => [...m.emissive.toArray(), m.emissive.getHex() ? .1 : .55]);
+  return g;
+}
+let fights = [], bolts = [], count = 0;
+const enVuelo = ally => fights.flatMap(f => f.ships.filter(p => !p.dead && p.ally === ally));
+{
+  fino = false;
+  const aliada = mkShip(), enemiga = new THREE.Group(), avispa = mkFoe('avispa');
+  fino = true;
+  /* enemigas: Avispa, girada porque su proa mira a +z */
+  avispa.rotation.set(0, Math.PI, 0); avispa.scale.setScalar(1.1); enemiga.add(avispa);
+  for (const [ally, nave] of [[true, aliada], [false, enemiga]])
+    loteMallas(24, unaMalla(nave), cascoFondo, pon => { for (const p of enVuelo(ally)) { p.g.updateMatrix(); pon(p.g.matrix, 0xffffff); } });
+  /* luces de identificación y brillo del motor */
+  const brillo = (r, x, y, z, sx, sy, sz, colA, colE, fuerza) => loteMallas(48,
+    new THREE.SphereGeometry(r, 10, 8).scale(sx, sy, sz).translate(x, y, z),
+    new THREE.MeshBasicMaterial({ transparent: true, blending: ADD, depthWrite: false }),
+    pon => { for (const ally of [true, false]) for (const p of enVuelo(ally)) { p.g.updateMatrix(); pon(p.g.matrix, ally ? colA : colE, fuerza(p.g)); } });
+  brillo(.42, 0, -.42, -.2, 2.2, .45, 1.15, 0x39aaff, 0xff4938, () => .9);
+  brillo(.28, 0, 0, 2.15, 1.7, 1.7, 2.8, 0x42baff, 0xff713b, g => g.userData.motor);
+}
+/* cada nave es solo una posición; el lote la dibuja */
+function model() {
+  const g = new THREE.Object3D();
   g.scale.setScalar(.52);
   g.rotation.x = Math.PI / 2;
-  g.userData.faction = ally ? 'ally' : 'foe';
-  g.userData.engineGlow = engineGlow;
-  sc.add(g);
+  g.userData.motor = .95;
   return g;
 }
 
@@ -937,7 +994,6 @@ function nextHeading() {
   return headings.pop() * Math.PI / 4;
 }
 
-let fights = [], bolts = [], count = 0;
 
 function spawnFight(progress) {
   const angle = nextHeading(), z = rnd(-52, -28), dist = cam.position.z - z;
@@ -955,7 +1011,7 @@ function spawnFight(progress) {
     ally, dir, hp, max: hp, along, side: 0, dead: false,
     heading: angle + (dir < 0 ? Math.PI : 0),
     turnRate: rnd(2.2, 3.4), speed: speed * rnd(.82, 1.08),
-    g: model(ally), x: cx + dx * along, y: cy + dy * along
+    g: model(), x: cx + dx * along, y: cy + dy * along
   });
   const off = (progress || 0) * reach;
   const ships = clash
@@ -990,14 +1046,12 @@ function place(f, dt) {
     }
     p.g.position.set(p.x, p.y, f.z);
     p.g.rotation.z = p.heading - Math.PI / 2;
-    p.g.userData.engineGlow.material.opacity = .72 + Math.sin(f.t * 18 + i) * .2;
+    p.g.userData.motor = .72 + Math.sin(f.t * 18 + i) * .2;
   });
 }
 
 function explode(f, p) {
   p.dead = true;
-  sc.remove(p.g);
-  p.g.traverse(o => { if (o.isSprite) o.material.dispose(); });
   flash.emit(p.x, p.y, f.z, 0, 0, 0, .45, 2, 9, 0xffa63c, 1);
   for (let i = 0; i < 8; i++) {
     flash.emit(p.x, p.y, f.z, rnd(-8, 8), rnd(-8, 8), rnd(-3, 3), rnd(.3, .7), 1.1, .2, 0xffd88a, 1);
@@ -1066,13 +1120,11 @@ function battles(dt) {
 
   fights = fights.filter(f => {
     const gone = f.ships.every(p => p.dead || p.along * p.dir > f.reach + 6);
-    if (gone) f.ships.forEach(p => { if (!p.dead) { sc.remove(p.g); p.g.traverse(o => { if (o.isSprite) o.material.dispose(); }); } });
     return !gone;
   });
 }
 
 function clearBattles() {
-  fights.forEach(f => f.ships.forEach(p => { if (!p.dead) { sc.remove(p.g); p.g.traverse(o => { if (o.isSprite) o.material.dispose(); }); } }));
   bolts.forEach(o => sc.remove(o.m));
   fights = []; bolts = []; count = 0;
 }
