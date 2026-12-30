@@ -9,7 +9,8 @@ de esta lista y se anota en su versión.
 
 ### Por hacer
 
-- [ ] **Android**: publicar en Google Play.
+- [ ] **Android**: crear la clave de firma, poner el `.apk` en el README y publicar
+      en Google Play.
 - [ ] **Steam**: logros y App ID propio.
 
 ### Por decidir
@@ -19,7 +20,7 @@ de esta lista y se anota en su versión.
 
 ## Historial
 
-### En preparación
+### 1.6.0 — 30 de diciembre de 2026
 
 - Récord: se guarda en cada dispositivo y se ve al jugar y al terminar.
 - Puntos según el enemigo, de 10 a 50; los jefes, de 500 a 2.000. Aterrizar da
@@ -110,6 +111,8 @@ Con tres números, por ejemplo `1.2.0`:
 3. Pasar las pruebas: `node --test tests/*.test.js`. Una de ellas avisa si algún
    número no coincide.
 4. Guardar y marcar la versión: `git tag -a v1.4.0 -m "Versión 1.4.0"`.
+5. Al subir esa marca, GitHub genera el instalador de Windows y lo publica. El
+   enlace del README lleva siempre al último.
 
 Cada versión marcada se puede volver a ver con `git switch --detach v1.1.0`, y
 se regresa a la actual con `git switch SPACEWAR-GAME`. La 1.0.0 está marcada como

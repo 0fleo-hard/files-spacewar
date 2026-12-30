@@ -1,7 +1,7 @@
 {
   "name": "guerra-espacial-3d-android",
   "private": true,
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Juego arcade espacial 3D para Android",
   "scripts": {
     "preparar": "node preparar.js && cap sync android",

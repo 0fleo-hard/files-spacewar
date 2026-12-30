@@ -7,15 +7,13 @@ conquista. Cuatro razas defienden este planeta. Acaba con todas y aterriza.
 
 | Windows | Android |
 |:---:|:---:|
-| [**⬇ Descargar .exe**](https://github.com/0fleo-hard/files-spacewar/releases/latest/download/Guerra-Espacial-3D-Windows.exe) | [**⬇ Descargar .apk**](https://github.com/0fleo-hard/files-spacewar/releases/latest/download/Guerra-Espacial-3D-Android.apk) |
+| [**⬇ Descargar .exe**](https://github.com/0fleo-hard/files-spacewar/releases/latest/download/Guerra-Espacial-3D-Windows.exe) | **Próximamente (.apk)** |
 | Windows 10 o posterior | Android 8 o posterior |
 
 Descarga, instala y juega. Funciona sin conexión.
 
-- **Windows**: abre el archivo descargado y sigue los pasos. Si Windows avisa de
-  que no conoce el programa, pulsa **Más información** y **Ejecutar de todas formas**.
-- **Android**: abre el archivo descargado. Si el móvil lo pide, permite instalar
-  aplicaciones desde el navegador.
+Abre el archivo descargado y sigue los pasos. Si Windows avisa de que no conoce el
+programa, pulsa **Más información** y **Ejecutar de todas formas**.
 
 ## Controles
 

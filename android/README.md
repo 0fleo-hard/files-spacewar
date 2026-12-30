@@ -32,6 +32,6 @@ Los pasos, los textos y las imágenes de Google Play están en [`tienda/`](../ti
 - **Identificador**: `com.fleohard.guerraespacial3d`. Una vez publicado en Google
   Play no se puede cambiar.
 - **Versión**: se escribe solo en `package.json`; de ahí sale también el código
-  que pide Google Play (1.5.0 → 10500).
+  que pide Google Play (1.6.0 → 10600).
 - **Firma**: Google Play exige un paquete `.aab` firmado con una clave propia.
   Esa clave no debe subirse nunca al repositorio.
