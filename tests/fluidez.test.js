@@ -3,11 +3,11 @@ const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');
 const raiz = path.join(__dirname, '..', process.env.JUEGO || '');
 const THREE = require('../three.min.js');
-const html = fs.readFileSync(path.join(raiz, 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(raiz, 'index.html'), 'utf8').replace(/\r\n/g, '\n'); // Windows guarda CRLF
 
 /* dibujo por lotes, con un renderizador de mentira */
 const ini = html.indexOf('const LOTES=[]'), fin = html.indexOf('return m}\n', html.indexOf('function loteMallas(')) + 9;
-const monta = () => new Function('THREE', 'const sc=new THREE.Scene(),R={render(){}};' + html.replace(/\r\n/g, '\n').slice(ini, fin) + ';return {sc,R,loteBrillos,loteMallas}')(THREE);
+const monta = () => new Function('THREE', 'const sc=new THREE.Scene(),R={render(){}};' + html.slice(ini, fin) + ';return {sc,R,loteBrillos,loteMallas}')(THREE);
 
 test('partículas: solo se dibujan las visibles y con sus valores', () => {
   const { sc, R, loteBrillos } = monta(), l = loteBrillos(3, null, true), m = sc.children[0];
