@@ -1040,6 +1040,7 @@ function pool(n, map, additive) {
 }
 const smoke = pool(420, SMOKE_T, false);
 const flash = pool(90, GLOW_T, true);
+const estela = pool(240, GLOW_T, true); // rastro del motor durante las maniobras
 
 /* probabilidad independiente de los FPS de emitir "rate" partículas por segundo */
 const often = (rate, dt) => Math.random() < rate * dt;
@@ -1057,9 +1058,7 @@ const geo = {
 const phong = (color, emissive) => new THREE.MeshPhongMaterial({ color, emissive, flatShading: true });
 const mat = {
   ally: phong(0xe8eef3, 0x3a4652), allyTrim: phong(0x3da5ff, 0x1a5fa8),
-  foe: phong(0x8a929b, 0x24282e), foeTrim: phong(0xff4a3a, 0x9a1a10),
-  boltAlly: new THREE.MeshBasicMaterial({ color: 0x5dff9a, blending: ADD, transparent: true, depthWrite: false }),
-  boltFoe: new THREE.MeshBasicMaterial({ color: 0xff5340, blending: ADD, transparent: true, depthWrite: false })
+  foe: phong(0x8a929b, 0x24282e), foeTrim: phong(0xff4a3a, 0x9a1a10)
 };
 function part(g, geom, m, x, y) {
   const o = new THREE.Mesh(geom, m);
@@ -1105,6 +1104,8 @@ const enVuelo = ally => fights.flatMap(f => f.ships.filter(p => !p.dead && p.all
   avispa.rotation.set(0, Math.PI, 0); avispa.scale.setScalar(1.1); enemiga.add(avispa);
   for (const [ally, nave] of [[true, aliada], [false, enemiga]])
     loteMallas(24, unaMalla(nave), cascoFondo, pon => { for (const p of enVuelo(ally)) { p.g.updateMatrix(); pon(p.g.matrix, 0xffffff); } });
+  loteMallas(96, geo.bolt, new THREE.MeshBasicMaterial({ blending: ADD, transparent: true, depthWrite: false }),
+    pon => { for (const o of bolts) { o.m.updateMatrix(); pon(o.m.matrix, o.color); } });
   /* luces de identificación y brillo del motor */
   const brillo = (r, x, y, z, sx, sy, sz, colA, colE, fuerza) => loteMallas(48,
     new THREE.SphereGeometry(r, 10, 8).scale(sx, sy, sz).translate(x, y, z),
@@ -1117,7 +1118,6 @@ const enVuelo = ally => fights.flatMap(f => f.ships.filter(p => !p.dead && p.all
 function model() {
   const g = new THREE.Object3D();
   g.scale.setScalar(.52);
-  g.rotation.x = Math.PI / 2;
   g.userData.motor = .95;
   return g;
 }
@@ -1137,89 +1137,178 @@ function nextHeading() {
 }
 
 
+/* ACROBACIAS:inicio */
+/* Vuelo en 3D. Cada nave lleva su proa (n) y su techo (u), vectores unitarios y perpendiculares.
+   Gira sobre sus propios ejes, así que puede hacerlo en cualquier plano y dar vueltas completas. */
+const punto = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z;
+const cruz = (a, b) => ({ x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x });
+const unit = v => { const k = Math.hypot(v.x, v.y, v.z) || 1; v.x /= k; v.y /= k; v.z /= k; return v; };
+function rotar(v, eje, ang) {
+  const c = Math.cos(ang), q = Math.sin(ang), k = punto(v, eje) * (1 - c), w = cruz(eje, v);
+  v.x = v.x * c + w.x * q + eje.x * k; v.y = v.y * c + w.y * q + eje.y * k; v.z = v.z * c + w.z * q + eje.z * k;
+}
+function encuadrar(p) { // corrige el error acumulado: n y u siguen siendo perpendiculares
+  unit(p.n); const k = punto(p.n, p.u);
+  p.u.x -= p.n.x * k; p.u.y -= p.n.y * k; p.u.z -= p.n.z * k; unit(p.u);
+}
+const VUELTA = Math.PI * 2, lado = () => Math.random() < .5 ? -1 : 1;
+/* cada fase reparte un giro total en t segundos: cabeceo (morro), alabeo (sobre su eje) y guiñada.
+   deriva: la nave gira pero sigue resbalando hacia donde iba, y luego acelera en el rumbo nuevo.
+   El alabeo inicial al azar decide el plano, por eso el rizo sale en cualquier sentido. */
+const plano = () => ({ alabeo: rnd(-Math.PI, Math.PI), t: .18 });
+const MANIOBRAS = {
+  tonel: () => [{ alabeo: lado() * VUELTA, t: .65 }],
+  tonelDoble: () => [{ alabeo: lado() * VUELTA * 2, t: 1.1 }],
+  rizo: () => [plano(), { cabeceo: VUELTA, t: rnd(1.1, 1.6) }],
+  trompo: () => [{ guinada: lado() * VUELTA, t: .6, deriva: true }],
+  quiebro: () => [plano(), { cabeceo: rnd(1.4, 2.4), t: .32 }],
+  inversion: () => [plano(), { cabeceo: Math.PI, t: .55 }, { alabeo: lado() * Math.PI, t: .28 }],
+  volteo: () => [{ guinada: lado() * Math.PI, t: .28, deriva: true }, { alabeo: lado() * VUELTA, t: .6 }]
+};
+const elige = l => l[Math.random() * l.length | 0];
+function maniobra(p, cual) { p.fases = MANIOBRAS[cual](); p.hecho = 0; p.cual = cual; }
+const suave = k => k * k * (3 - 2 * k);
+function avanzaManiobra(p, dt) {
+  while (p.fases && dt > 0) {
+    const h = p.fases[0], t0 = p.hecho, t1 = Math.min(h.t, t0 + dt), k = suave(t1 / h.t) - suave(t0 / h.t);
+    if (h.cabeceo) { const r = cruz(p.n, p.u); rotar(p.n, r, h.cabeceo * k); rotar(p.u, r, h.cabeceo * k); }
+    if (h.guinada) rotar(p.n, p.u, h.guinada * k);
+    if (h.alabeo) rotar(p.u, p.n, h.alabeo * k);
+    encuadrar(p); p.agarre = h.deriva ? .5 : 9;
+    p.hecho = t1; if (t1 < h.t) return;
+    dt -= t1 - t0;
+    p.fases.shift(); p.hecho = 0;
+    if (!p.fases.length) { p.fases = null; p.espera = rnd(.5, 1.7); }
+  }
+}
+/* lleva la proa hacia un punto con giro limitado, y se inclina hacia dentro de la curva */
+const TECHO = unit({ x: 0, y: .35, z: 1 });
+function dirige(p, o, dt) {
+  const d = unit({ x: o.x - p.x, y: o.y - p.y, z: o.z - p.z }), ang = Math.acos(Math.max(-1, Math.min(1, punto(p.n, d))));
+  if (ang > 1e-4) {
+    let e = cruz(p.n, d); if (Math.hypot(e.x, e.y, e.z) < 1e-3) e = { ...p.u };
+    unit(e); const g = Math.min(ang, p.turnRate * dt); rotar(p.n, e, g); rotar(p.u, e, g);
+  }
+  const q = Math.min(2.2, ang * 2.4), k = punto(d, p.n);
+  const t = { x: TECHO.x + (d.x - p.n.x * k) * q, y: TECHO.y + (d.y - p.n.y * k) * q, z: TECHO.z + (d.z - p.n.z * k) * q };
+  const m = punto(t, p.n); t.x -= p.n.x * m; t.y -= p.n.y * m; t.z -= p.n.z * m;
+  if (Math.hypot(t.x, t.y, t.z) > .05) {
+    unit(t); const r = Math.atan2(punto(cruz(p.u, t), p.n), punto(p.u, t)), max = 5 * dt;
+    rotar(p.u, p.n, Math.max(-max, Math.min(max, r)));
+  }
+  encuadrar(p); return ang;
+}
+/* ¿se saldría de la escena si siguiera recto? cerca del borde vuelve hacia dentro y no hace piruetas */
+const alBorde = (f, p) => Math.abs(p.x + p.n.x * 9 - f.x0) > f.W || Math.abs(p.y + p.n.y * 9 - f.y0) > f.H || Math.abs(p.z + p.n.z * 7 - f.z) > 14;
+const nuevoRumbo = f => ({ x: f.x0 + rnd(-.8, .8) * f.W, y: f.y0 + rnd(-.75, .75) * f.H, z: f.z + rnd(-6, 6) });
+function vuela(f, p, otro, dt) {
+  p.espera -= dt;
+  let v = p.speed;
+  const solo = !otro || otro.dead, borde = alBorde(f, p), dist = solo ? 99 : Math.hypot(otro.x - p.x, otro.y - p.y, otro.z - p.z);
+  if (p.fases) avanzaManiobra(p, dt);
+  else if (solo || f.t > f.vida) { // el que queda celebra con un tonel y se marcha
+    if (!p.salida) {
+      const k = Math.hypot(p.n.x, p.n.y) > .1 ? 300 : 0;
+      p.salida = { x: p.x + p.n.x * k + (k ? 0 : 300), y: p.y + p.n.y * k, z: p.z };
+      if (solo && !f.quieto) maniobra(p, 'tonelDoble');
+    }
+    dirige(p, p.salida, dt); v *= 1.25;
+  } else if (borde) dirige(p, { x: f.x0, y: f.y0, z: f.z }, dt);
+  else if (p.huye) {
+    p.cambio -= dt;
+    if (p.cambio <= 0 || Math.hypot(p.rumbo.x - p.x, p.rumbo.y - p.y) < 4) { p.rumbo = nuevoRumbo(f); p.cambio = rnd(1.2, 2.6); }
+    dirige(p, p.rumbo, dt);
+    if (!f.quieto && p.espera <= 0 && dist < 18) maniobra(p, elige(['rizo', 'inversion', 'volteo', 'quiebro', 'tonel', 'trompo', 'rizo']));
+  } else {
+    const ang = dirige(p, { x: otro.x + otro.v.x * .12, y: otro.y + otro.v.y * .12, z: otro.z + otro.v.z * .12 }, dt);
+    v *= dist < 5 ? .65 : dist > 13 ? 1.3 : 1.05;
+    /* si la presa se le ha ido a la espalda, da la vuelta en seco y sigue tras ella */
+    if (!f.quieto && p.espera <= 0) { if (ang > 2) maniobra(p, elige(['volteo', 'inversion'])); else if (dist > 6) { maniobra(p, elige(['tonel', 'tonel', 'tonelDoble'])); p.espera = 1; } }
+  }
+  if (!p.fases) p.agarre += (9 - p.agarre) * Math.min(1, dt * 2.5);
+  const k = 1 - Math.exp(-p.agarre * dt);
+  p.v.x += (p.n.x * v - p.v.x) * k; p.v.y += (p.n.y * v - p.v.y) * k; p.v.z += (p.n.z * v - p.v.z) * k;
+  p.x += p.v.x * dt; p.y += p.v.y * dt; p.z = Math.min(-19, p.z + p.v.z * dt);
+}
+/* si quien huía acaba detrás de su perseguidor, se cambian los papeles */
+function papeles(f) {
+  const [a, b] = f.ships; if (a.dead || b.dead || a.fases || b.fases || a.huye === b.huye) return;
+  const h = a.huye ? a : b, c = a.huye ? b : a, d = { x: c.x - h.x, y: c.y - h.y, z: c.z - h.z };
+  if (punto(h.n, d) > 0 && punto(c.n, d) > 0) { h.huye = false; c.huye = true; c.rumbo = nuevoRumbo(f); }
+}
+const fuera = (f, p) => Math.abs(p.x - f.x0) > f.W + 6 || Math.abs(p.y - f.y0) > f.H + 6;
+/* ACROBACIAS:fin */
+
 function spawnFight(progress) {
-  const angle = nextHeading(), z = rnd(-52, -28), dist = cam.position.z - z;
+  const angle = nextHeading(), z = rnd(-52, -32), dist = cam.position.z - z;
   const halfH = dist * Math.tan(cam.fov * Math.PI / 360), halfW = halfH * cam.aspect;
   const dx = Math.cos(angle), dy = Math.sin(angle);
+  const x0 = cam.position.x, y0 = cam.position.y - dist * .058;
   /* centro de la ruta, repartido por la pantalla */
-  const cx = cam.position.x + rnd(-.55, .55) * halfW;
-  const cy = cam.position.y - dist * .058 + rnd(-.55, .55) * halfH;
+  const cx = x0 + rnd(-.55, .55) * halfW, cy = y0 + rnd(-.55, .55) * halfH;
   const reach = Math.min(halfW / Math.max(.01, Math.abs(dx)), halfH / Math.max(.01, Math.abs(dy))) + 4;
   const clash = ++count % 3 === 0;       // una de cada tres es un choque frontal
   const allyLeads = Math.random() < .5;  // quién va delante
-  const speed = rnd(9, 14);
+  const speed = rnd(10, 14);
+  const f = { clash, z, x0, y0, W: halfW, H: halfH, reach, speed, t: 0, vida: rnd(16, 28), cd: rnd(.2, .6), quieto: menosMov.matches };
 
-  const make = (ally, along, dir, hp) => ({
-    ally, dir, hp, max: hp, along, side: 0, dead: false,
-    heading: angle + (dir < 0 ? Math.PI : 0),
-    turnRate: rnd(2.2, 3.4), speed: speed * rnd(.82, 1.08),
-    g: model(), x: cx + dx * along, y: cy + dy * along
-  });
+  const make = (ally, along, dir, hp, huye) => {
+    const v = speed * rnd(.9, 1.08);
+    return { ally, hp, max: hp, dead: false, huye, speed: v, turnRate: rnd(2.6, 3.6), agarre: 9, espera: rnd(.3, 1.6), cambio: 0, fases: null, hecho: 0,
+      g: model(), x: cx + dx * along, y: cy + dy * along, z, rumbo: nuevoRumbo(f),
+      n: { x: dx * dir, y: dy * dir, z: 0 }, u: { x: 0, y: 0, z: 1 }, v: { x: dx * dir * v, y: dy * dir * v, z: 0 } };
+  };
   const off = (progress || 0) * reach;
-  const ships = clash
-    ? [make(allyLeads, -reach + off, 1, 1), make(!allyLeads, reach - off, -1, 1)]
-    : [make(!allyLeads, -reach + off, 1, 6), make(allyLeads, -reach + off + rnd(8, 12), 1, rnd(3, 6) | 0)];
-
-  fights.push({ clash, ships, angle, dx, dy, cx, cy, z, reach, speed, t: rnd(0, 6), cd: rnd(.2, .6) });
-  place(fights[fights.length - 1], 0);
+  f.ships = clash
+    ? [make(allyLeads, -reach + off, 1, 12), make(!allyLeads, reach - off, -1, 12)]
+    : [make(!allyLeads, -reach + off, 1, 14), make(allyLeads, -reach + off + rnd(8, 12), 1, rnd(10, 18) | 0, true)];
+  fights.push(f);
+  place(f, 0);
 }
 
+const EJE_X = new THREE.Vector3(), EJE_Y = new THREE.Vector3(), EJE_Z = new THREE.Vector3(), BASE = new THREE.Matrix4();
 function place(f, dt) {
   f.t += dt;
   f.ships.forEach((p, i) => {
     if (p.dead) return;
-    const target = f.ships[1 - i];
-    if (target && !target.dead) {
-      const dx = target.x - p.x, dy = target.y - p.y;
-      const desired = Math.atan2(dy, dx);
-      /* Giro limitado por segundo: la nave orienta su proa hacia el objetivo
-         antes de acelerar, evitando cambios instantáneos de dirección. */
-      let delta = (desired - p.heading + Math.PI * 3) % (Math.PI * 2) - Math.PI;
-      const turn = p.turnRate * dt;
-      delta = Math.max(-turn, Math.min(turn, delta));
-      p.heading += delta;
-      const pursuitSpeed = p.speed * (Math.abs(delta) > .9 ? .72 : 1);
-      p.x += Math.cos(p.heading) * pursuitSpeed * dt;
-      p.y += Math.sin(p.heading) * pursuitSpeed * dt;
-      p.along = (p.x - f.cx) * f.dx + (p.y - f.cy) * f.dy;
-    } else {
-      p.x += Math.cos(p.heading) * p.speed * dt;
-      p.y += Math.sin(p.heading) * p.speed * dt;
-    }
-    p.g.position.set(p.x, p.y, f.z);
-    p.g.rotation.z = p.heading - Math.PI / 2;
-    p.g.userData.motor = .72 + Math.sin(f.t * 18 + i) * .2;
+    vuela(f, p, f.ships[1 - i], dt);
+    p.g.position.set(p.x, p.y, p.z);
+    /* el modelo tiene la proa en -z y el techo en +y */
+    EJE_Y.copy(p.u); EJE_Z.copy(p.n).negate(); EJE_X.crossVectors(EJE_Y, EJE_Z);
+    p.g.quaternion.setFromRotationMatrix(BASE.makeBasis(EJE_X, EJE_Y, EJE_Z));
+    p.g.userData.motor = (p.fases ? .95 : .72) + Math.sin(f.t * 18 + i) * .2;
+    if (p.fases && often(34, dt)) estela.emit(p.x - p.n.x * 1.1, p.y - p.n.y * 1.1, p.z - p.n.z * 1.1, 0, 0, 0, .5, .75, .1, p.ally ? 0x42baff : 0xff713b, .7);
   });
+  papeles(f);
 }
 
 function explode(f, p) {
   p.dead = true;
-  flash.emit(p.x, p.y, f.z, 0, 0, 0, .45, 2, 9, 0xffa63c, 1);
+  flash.emit(p.x, p.y, p.z, 0, 0, 0, .45, 2, 9, 0xffa63c, 1);
   for (let i = 0; i < 8; i++) {
-    flash.emit(p.x, p.y, f.z, rnd(-8, 8), rnd(-8, 8), rnd(-3, 3), rnd(.3, .7), 1.1, .2, 0xffd88a, 1);
-    smoke.emit(p.x, p.y, f.z, rnd(-3, 3), rnd(-3, 3), 0, rnd(.9, 1.8), 1.4, 4.5, 0xffffff, .9);
+    flash.emit(p.x, p.y, p.z, rnd(-8, 8), rnd(-8, 8), rnd(-3, 3), rnd(.3, .7), 1.1, .2, 0xffd88a, 1);
+    smoke.emit(p.x, p.y, p.z, rnd(-3, 3), rnd(-3, 3), 0, rnd(.9, 1.8), 1.4, 4.5, 0xffffff, .9);
   }
 }
 
+const FRENTE = new THREE.Vector3(1, 0, 0);
 function shoot(f, from, to) {
-  const lead = .18;
-  const tx = to.x + f.dx * to.dir * f.speed * lead + rnd(-.8, .8);
-  const ty = to.y + f.dy * to.dir * f.speed * lead + rnd(-.8, .8);
-  const a = Math.atan2(ty - from.y, tx - from.x);
-  const m = new THREE.Mesh(geo.bolt, from.ally ? mat.boltAlly : mat.boltFoe);
-  m.position.set(from.x + Math.cos(a) * 1.8, from.y + Math.sin(a) * 1.8, f.z);
-  m.rotation.z = a;
-  sc.add(m);
-  bolts.push({ m, f, to, vx: Math.cos(a) * 42, vy: Math.sin(a) * 42, t: .9 });
+  const k = Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z) / 42;
+  const d = unit({ x: to.x + to.v.x * k - from.x + rnd(-.8, .8), y: to.y + to.v.y * k - from.y + rnd(-.8, .8), z: to.z + to.v.z * k - from.z + rnd(-.8, .8) });
+  if (punto(d, from.n) < .75) return; // solo dispara lo que tiene delante
+  const m = new THREE.Object3D(); // solo una posición: el lote los dibuja todos de una vez
+  m.position.set(from.x + d.x * 1.8, from.y + d.y * 1.8, from.z + d.z * 1.8);
+  m.quaternion.setFromUnitVectors(FRENTE, EJE_X.copy(d));
+  bolts.push({ m, color: from.ally ? 0x5dff9a : 0xff5340, f, to, vx: d.x * 42, vy: d.y * 42, vz: d.z * 42, t: .9 });
 }
 
 function damageTrail(f, p, dt) {
   const hurt = 1 - p.hp / p.max;
   if (hurt <= 0) return;
   if (often(8 + hurt * 30, dt))
-    smoke.emit(p.x - f.dx * p.dir * 1.2, p.y - f.dy * p.dir * 1.2, f.z, rnd(-.6, .6), rnd(-.2, 1), 0, .7 + hurt, .9, 2 + hurt * 2.4, 0xffffff, .55 + hurt * .4);
+    smoke.emit(p.x - p.n.x * 1.2, p.y - p.n.y * 1.2, p.z - p.n.z * 1.2, rnd(-.6, .6), rnd(-.2, 1), 0, .7 + hurt, .9, 2 + hurt * 2.4, 0xffffff, .55 + hurt * .4);
   if (hurt > .55 && often(14, dt))
-    flash.emit(p.x + rnd(-.4, .4), p.y + rnd(-.4, .4), f.z + .5, 0, .5, 0, .22, 1, .3, 0xff7a2a, .9);
+    flash.emit(p.x + rnd(-.4, .4), p.y + rnd(-.4, .4), p.z + .5, 0, .5, 0, .22, 1, .3, 0xff7a2a, .9);
 }
 
 function battles(dt) {
@@ -1235,12 +1324,13 @@ function battles(dt) {
       /* Ambos bandos giran, persiguen y se disparan hasta ser destruidos. */
       f.cd -= dt;
       if (f.cd <= 0) { f.cd = .2; shoot(f, a, b); shoot(f, b, a); }
-    } else if (Math.hypot(a.x - b.x, a.y - b.y) < f.reach * 1.8) {
+    } else if (Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) < 32) {
       f.cd -= dt;
       if (f.cd <= 0) {
         f.cd = .2;
-        shoot(f, a, b);                      // el perseguidor dispara
-        if (Math.random() < .2) shoot(f, b, a); // y a veces le responden
+        const [c, h] = a.huye ? [b, a] : [a, b];
+        shoot(f, c, h);                      // el perseguidor dispara
+        if (Math.random() < .2) shoot(f, h, c); // y a veces le responden
       }
     }
   }
@@ -1248,26 +1338,24 @@ function battles(dt) {
   bolts = bolts.filter(o => {
     o.t -= dt;
     const q = o.m.position;
-    q.x += o.vx * dt; q.y += o.vy * dt;
+    q.x += o.vx * dt; q.y += o.vy * dt; q.z += o.vz * dt;
     let hit = false;
-    if (!o.to.dead && Math.hypot(q.x - o.to.x, q.y - o.to.y) < 1.4) {
+    if (!o.to.dead && Math.hypot(q.x - o.to.x, q.y - o.to.y, q.z - o.to.z) < 1.4) {
       hit = true;
       flash.emit(q.x, q.y, q.z + .5, 0, 0, 0, .18, 1.2, 3, 0xffc46a, 1);
       if (--o.to.hp <= 0) explode(o.f, o.to);
     }
     if (!hit && o.t > 0) return true;
-    sc.remove(o.m);
     return false;
   });
 
   fights = fights.filter(f => {
-    const gone = f.ships.every(p => p.dead || p.along * p.dir > f.reach + 6);
+    const gone = f.ships.every(p => p.dead || p.salida && fuera(f, p));
     return !gone;
   });
 }
 
 function clearBattles() {
-  bolts.forEach(o => sc.remove(o.m));
   fights = []; bolts = []; count = 0;
 }
 
@@ -1387,10 +1475,11 @@ let prev = performance.now(), game = null;
 R.render = (scene, camera) => {
   const now = performance.now(), dt = Math.min(.05, (now - prev) / 1000);
   prev = now;
-  if (game !== s) { game = s; smoke.clear(); flash.clear(); clearBattles(); } // partida nueva
+  if (game !== s) { game = s; smoke.clear(); flash.clear(); estela.clear(); clearBattles(); } // partida nueva
   battles(dt);
   gameSmoke(dt);
   smoke.update(dt);
+  estela.update(dt);
   flash.update(dt);
   kamehameha(dt, now / 1000);
   draw(scene, camera);

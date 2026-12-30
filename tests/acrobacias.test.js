@@ -1,0 +1,57 @@
+'use strict';
+const test = require('node:test'), assert = require('node:assert/strict');
+const fs = require('node:fs'), path = require('node:path');
+const html = fs.readFileSync(path.join(__dirname, '..', process.env.JUEGO || '', 'index.html'), 'utf8').replace(/\r\n/g, '\n');
+const bloque = html.split('/* ACROBACIAS:inicio */')[1]?.split('/* ACROBACIAS:fin */')[0];
+const rnd = (a, b) => a + Math.random() * (b - a);
+const V = () => new Function('rnd', bloque + ';return {punto,cruz,rotar,MANIOBRAS,maniobra,avanzaManiobra,vuela,papeles,fuera,nuevoRumbo}')(rnd);
+const nave = o => ({ x: 0, y: 0, z: -40, n: { x: 1, y: 0, z: 0 }, u: { x: 0, y: 0, z: 1 }, v: { x: 12, y: 0, z: 0 }, speed: 12, turnRate: 3, agarre: 9, espera: 0, cambio: 0, fases: null, hecho: 0, dead: false, rumbo: { x: 20, y: 0, z: -40 }, ...o });
+const combate = o => ({ t: 0, vida: 99, z: -40, x0: 0, y0: 0, W: 45, H: 25, ...o });
+const entero = p => { for (const k of ['x', 'y', 'z']) assert.ok(Number.isFinite(p[k]) && Number.isFinite(p.n[k]) && Number.isFinite(p.u[k])); };
+const { punto } = bloque ? V() : {};
+
+test('existe el bloque ACROBACIAS', () => assert.ok(bloque));
+for (const [fps, dt] of [[60, 1 / 60], [20, 1 / 20]]) test('vueltas completas de 360° y rumbo invertido, a ' + fps + ' imágenes por segundo', () => {
+  const m = V(), gira = (cual, eje) => { // suma lo girado de verdad y devuelve cómo acaba
+    const p = nave(); m.maniobra(p, cual); let total = 0, plano = 0;
+    while (p.fases) { const n = { ...p.n }, u = { ...p.u }; m.avanzaManiobra(p, dt); const ref = eje === 'alabeo' ? [u, p.u] : [n, p.n]; total += Math.acos(Math.min(1, punto(...ref))); entero(p); assert.ok(Math.abs(punto(p.n, p.u)) < 1e-6); plano = Math.max(plano, Math.abs(p.n.z)); }
+    return { p, total, plano };
+  };
+  const vuelta = 2 * Math.PI, casi = (a, b) => assert.ok(Math.abs(a - b) < .25, a + ' / ' + b);
+  casi(gira('tonel', 'alabeo').total, vuelta); casi(gira('tonelDoble', 'alabeo').total, 2 * vuelta); casi(gira('rizo').total, vuelta); casi(gira('trompo').total, vuelta);
+  for (const c of ['tonel', 'rizo', 'trompo']) assert.ok(gira(c).p.n.x > .999, c + ' acaba con el mismo rumbo');
+  for (const c of ['inversion', 'volteo']) assert.ok(gira(c).p.n.x < -.999, c + ' acaba mirando al lado contrario');
+});
+test('los rizos salen en todos los planos', () => {
+  const m = V(), planos = new Set();
+  for (let i = 0; i < 200; i++) { const p = nave(); m.maniobra(p, 'rizo'); while (p.fases.length > 1) m.avanzaManiobra(p, .01); planos.add(Math.floor((Math.atan2(p.u.y, p.u.z) + Math.PI) / (Math.PI / 4)) % 8); }
+  assert.equal(planos.size, 8);
+});
+test('tras un volteo, la nave resbala y luego acelera en el rumbo nuevo', () => {
+  const m = V(), p = nave(), f = combate({ quieto: true }), otro = nave({ x: -40, z: -40 }); m.maniobra(p, 'volteo');
+  for (let i = 0; i < 16; i++) m.vuela(f, p, otro, 1 / 60); assert.ok(p.n.x < 0 && p.v.x > 6, 'mira atrás pero aún resbala');
+  for (let i = 0; i < 60; i++) m.vuela(f, p, otro, 1 / 60); assert.ok(p.v.x < -8, 'ya persigue');
+});
+test('la persecución sigue: la presa maniobra, el cazador la alcanza y nadie se pierde', () => {
+  const m = V(); let cerca = 0, total = 0, papeles = 0, lejos = 0; const vistas = new Set();
+  for (let r = 0; r < 12; r++) {
+    const c = nave({ x: -12 }), h = nave({ huye: true }), f = combate({ ships: [c, h] });
+    for (let i = 0; i < 1200; i++) { const era = h.huye; m.vuela(f, c, h, 1 / 60); m.vuela(f, h, c, 1 / 60); m.papeles(f); if (h.huye !== era) papeles++; for (const p of f.ships) { entero(p); if (p.fases) vistas.add(p.cual); assert.ok(p.z <= -19 && p.z > -75, 'profundidad ' + p.z); if (m.fuera(f, p)) lejos++; } total++; if (Math.hypot(c.x - h.x, c.y - h.y, c.z - h.z) < 20) cerca++; assert.notEqual(c.huye || false, h.huye); }
+  }
+  assert.ok(lejos / total < .02, 'fuera de la pantalla ' + lejos / total);
+  assert.ok(cerca / total > .7, 'cerca ' + cerca / total); assert.ok(papeles > 3); assert.equal(vistas.size, 7);
+});
+test('quien se queda solo, y quien agota su tiempo, se marcha', () => {
+  const m = V(); for (const [o, f] of [[nave({ dead: true }), combate()], [nave({ x: 9 }), combate({ t: 100, quieto: true })]]) for (const n of [{ x: 1, y: 0, z: 0 }, { x: 0, y: 0, z: 1 }]) {
+    const p = nave({ n, u: { x: 0, y: 1, z: 0 } }); let i = 0; while (!(p.salida && m.fuera(f, p)) && i++ < 1500) m.vuela(f, p, o, 1 / 60); assert.ok(i < 1500);
+  }
+});
+test('con «reducir movimiento» no hay acrobacias', () => {
+  const m = V(), c = nave({ x: -8 }), h = nave({ huye: true }), f = combate({ quieto: true, ships: [c, h] });
+  for (let i = 0; i < 900; i++) { m.vuela(f, c, h, 1 / 60); m.vuela(f, h, c, 1 / 60); assert.equal(c.fases || h.fases, null); }
+  assert.match(html, /quieto: menosMov\.matches/);
+});
+test('los disparos de fondo se dibujan todos juntos', () => {
+  const s = html.slice(html.indexOf('function shoot(f, from, to) {'), html.indexOf('function damageTrail('));
+  assert.doesNotMatch(s, /new THREE\.Mesh\(/); assert.match(html, /loteMallas\(96, geo\.bolt,/);
+});
