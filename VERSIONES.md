@@ -20,7 +20,7 @@ de esta lista y se anota en su versión.
 
 ## Historial
 
-### En preparación
+### 1.7.0 — 31 de diciembre de 2026
 
 - Menú de inicio, con el juego en movimiento detrás: Despegar, Nuevo piloto e Historia.
 - El mismo menú sale en la pausa, para continuar o empezar desde cero puntos.
