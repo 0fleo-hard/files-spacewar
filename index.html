@@ -583,7 +583,7 @@ const coloresDe=g=>{const r=[];g.traverse(o=>{if(o.isMesh&&o.material.color&&o.m
 /* acierto en una enemiga, en el punto (x,y) */
 function golpe(f,x,y){
   const dx=Math.max(-1,Math.min(1,(x-f.x)/f.r)),dy=Math.max(-1,Math.min(1,(y-f.y)/f.r));
-  chispas(x,y,f.z+f.r*.6,f.boss?5:7,9,0xffe2a0,dx,dy);luz(x,y,f.z+f.r,.9);
+  chispas(x,y,f.z+f.r*.6,f.boss?8:12,13,0xffd27a,dx,dy);brasas(x,y,f.z+f.r*.6,calidad==='baja'?2:5,.4,FUEGO);luzI.color.copy(FUEGO[1]);luz(x,y,f.z+f.r,1.5);
   f.gz.v-=dx*(f.boss?.25:2.6);f.gy.v+=dx*(f.boss?.15:1.6);
   /* destello corto: tres por segundo como máximo, para no parpadear */
   if(!menosMov.matches&&!f.dest&&IMP.t-(f.destT??-9)>=.36){f.destT=IMP.t;f.dest=[];f.mod.traverse(o=>{if(o.isMesh){f.dest.push([o,o.material]);o.material=mDest}});IMP.cola.push({t:.05,f:()=>quitarDestello(f)})}}
@@ -652,16 +652,49 @@ function TRAIL_upd(dt){
 
 /* proyectiles, rayos y estrellas */
 const unit=BX(1,1,1);
-const mY=basic(0xffd84d),mO=basic(0xff9a3c),mE=basic(0xff4fd8),mBeam=basic(0xff3b5c);
-/* Láseres cortos: geometría tubular, sin puntas esféricas ni partículas redondas. */
-const boltGeo=G('bolt-core',()=>new THREE.CylinderGeometry(.055,.055,1.35,8).rotateX(Q));
+const mY=basic(0xffd84d),mO=basic(0xff9a3c),mE=basic(0xff4fd8),mBeam=basic(0xff0a22,{transparent:true,depthWrite:false,fog:false});
+/* PLASMA:inicio */
+/* textura de energía de los láseres: vetas eléctricas que encajan al repetirse; dos capas corren a distinta velocidad */
+const ENERGIA_T=(()=>{const w=64,h=128,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),im=x.createImageData(w,h),P=Math.PI*2;
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const u=i/w*P,v=j/h*P,d=1.1*Math.sin(v*2+Math.sin(u)*1.3)+.6*Math.sin(v*5+u*2),
+    r1=1-Math.abs(Math.sin((u*2+v+d)/2*2)),r2=1-Math.abs(Math.sin(u-v*2+d*1.4+1)),k=Math.min(1,Math.pow(r1,5)*.85+Math.pow(r2,7)*.8+.12);
+    im.data.set([k*255,k*255,k*255,255],(j*w+i)*4)}
+  x.putImageData(im,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;return t})(),enT={value:0};
+/* perfil 1: núcleo blanco y borde que se desvanece, como un haz de verdad; 0: solo las vetas */
+function plasma(m,perfil,vel){
+  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{enMapa:{value:ENERGIA_T},enT,enP:{value:new THREE.Vector2(perfil,vel)}});
+    sh.vertexShader='varying vec3 enN,enV,enA,enL;\n'+sh.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+  mat4 enM=modelViewMatrix;
+  #ifdef USE_INSTANCING
+  enM=modelViewMatrix*instanceMatrix;
+  #endif
+  enN=normalize(normalMatrix*normal);
+  #ifdef USE_INSTANCING
+  enN=normalize(normalMatrix*mat3(instanceMatrix)*normal);
+  #endif
+  enA=(enM*vec4(0.,0.,1.,0.)).xyz;enL=vec3(position.xy,position.z*length(enA));enA=normalize(enA);enV=-mvPosition.xyz;`);
+    sh.fragmentShader='uniform sampler2D enMapa;uniform float enT;uniform vec2 enP;varying vec3 enN,enV,enA,enL;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+  float enG=atan(enL.y,enL.x)*.15915,enF=abs(dot(normalize(enN),normalize(enV-enA*dot(enV,enA))));
+  float enE=texture2D(enMapa,vec2(enG,enL.z*.22+enT*enP.y)).r*.75+texture2D(enMapa,vec2(-enG*2.,enL.z*.09+enT*enP.y*.45)).r*.6;
+  float enC=enP.x*smoothstep(.8,1.,enF);
+  diffuseColor.rgb=diffuseColor.rgb*(.7+.8*enE)+vec3(1.,.9,.8)*(enC*.85+enE*enE*enE*mix(.55,.3,enP.x));
+  diffuseColor.a*=mix(1.,smoothstep(.02,.75,enF)*(.6+.7*enE),enP.x);`)};
+  return m}
+LOTES.push(()=>{enT.value=performance.now()/1000%600});
+/* PLASMA:fin */
+plasma(mBeam,1,5);
+/* Láseres cortos: agujas de energía, sin puntas esféricas ni partículas redondas. */
+const boltGeo=G('bolt-core',()=>new THREE.LatheGeometry([[0,-1.15],[.045,-.75],[.062,0],[.045,.75],[0,1.15]].map(q=>new THREE.Vector2(q[0],q[1])),10).rotateX(Q));
 /* cada láser es solo una posición; su funda y su núcleo se dibujan por lotes */
 function makeBolt(color,hot){const o=new THREE.Object3D();o.userData.funda=color;o.userData.nucleo=hot;return o}
-{const M4=new THREE.Matrix4(),capa=(mat,x,y,z,k)=>{const e=new THREE.Matrix4().makeScale(x,y,z);
-    loteMallas(512,boltGeo,mat,pon=>{if(s)for(const l of[s.bul,s.eb])for(const b of l){b.m.updateMatrix();pon(M4.multiplyMatrices(b.m.matrix,e),b.m.userData[k])}})};
-  capa(basic(0xffffff,{transparent:true,opacity:.62,blending:THREE.AdditiveBlending,depthWrite:false}),1.75,1,1.75,'funda');
-  capa(basic(0xffffff),.48,1.08,.48,'nucleo')}
-const LZ=[...Array(7)].map(()=>{const m=new THREE.Mesh(unit,mBeam);m.scale.set(.14,.14,120);m.visible=false;sc.add(m);return m});
+/* salen cortos del cañón y se estiran al volar: agujas largas que se ven venir. El choque usa solo su posición */
+const estira=m=>{const u=m.userData,d=Math.abs(m.position.z-(u.z0??(u.z0=m.position.z)));return .5+Math.min(3,d*.32)};
+{const M4=new THREE.Matrix4(),capa=(mat,x,y,z,k)=>{const e=new THREE.Matrix4();
+    loteMallas(512,boltGeo,mat,pon=>{if(s)for(const l of[s.bul,s.eb])for(const b of l){b.m.updateMatrix();e.makeScale(x,y,z*estira(b.m));pon(M4.multiplyMatrices(b.m.matrix,e),b.m.userData[k])}})};
+  capa(plasma(basic(0xffffff,{transparent:true,depthWrite:false,fog:false}),1,3.5),4.6,4.6,1.15,'funda');
+  capa(basic(0xffffff,{fog:false}),.9,.9,.85,'nucleo')}
+const HAZ=G('haz',()=>new THREE.CylinderGeometry(.5,.5,1,14,1,true).rotateX(Q));
+const LZ=[...Array(7)].map(()=>{const m=new THREE.Mesh(HAZ,mBeam);m.scale.set(.6,.6,120);m.visible=false;sc.add(m);return m});
 const BM=new THREE.Mesh(unit,basic(0x2f8bff,{transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false})),
   BC=new THREE.Mesh(unit,basic(0xffffff,{transparent:true,opacity:.9}));
 BM.visible=BC.visible=false;sc.add(BM,BC);
@@ -1004,17 +1037,17 @@ function upd(dt){
   if(Math.abs(s.vx)+Math.abs(s.vy)>.05)TRAIL_emit(s.x,s.y,0);
   const fire=true; /* Disparo automático, independiente del teclado o del tacto. */
 s.cool-=dt;
-  if(fire&&!s.laser&&s.cool<=0){const n=s.shots,ex=s.buff>0;for(let i=0;i<n;i++){const m=makeBolt(ex?0xff9a3c:0xffd84d,ex?0xffe0a3:0xffffff);m.position.set(s.x+(i-(n-1)/2)*.9,s.y,-1.8);if(ex)m.scale.set(1.35,1.35,1.55);else m.scale.set(.78,.78,1.1);sc.add(m);s.bul.push({m,ex,oz:-1.8});DMG_emit(s.x+(i-(n-1)/2)*.9,s.y,-1.8,.3,true)}s.cool=.2;suena('disparo')}
+  if(fire&&!s.laser&&s.cool<=0){const n=s.shots,ex=s.buff>0;for(let i=0;i<n;i++){const m=makeBolt(ex?0xff2400:0xff7a00,ex?0xffd9a0:0xfff3d0);m.position.set(s.x+(i-(n-1)/2)*.9,s.y,-1.8);if(ex)m.scale.set(1.35,1.35,1.55);else m.scale.set(.78,.78,1.1);sc.add(m);s.bul.push({m,ex,oz:-1.8});DMG_emit(s.x+(i-(n-1)/2)*.9,s.y,-1.8,.3,true)}s.cool=.2;suena('disparo')}
   s.bul.forEach(b=>{b.oz=b.m.position.z;b.m.position.z-=90*dt});
   const nl=s.laser&&fire?s.shots:0;if(nl)suena('laser');
-  LZ.forEach((m,i)=>{m.visible=i<nl;if(i<nl){const lx=s.x+(i-(nl-1)/2)*.9;m.position.set(lx,s.y,-61.8);for(const f of s.foes)if(f.hp>0&&f.z<-1&&Math.abs(f.x-lx)<f.r&&Math.abs(f.y-s.y)<f.r){f.hp-=60*dt;f.pop=.05;if(Math.random()<12*dt)golpe(f,lx,s.y);DMG_emit(f.x,f.y,f.z,1-f.hp/f.max);if(f.hp<=0)kill(f)}}});
+  LZ.forEach((m,i)=>{m.visible=i<nl;if(i<nl){const lx=s.x+(i-(nl-1)/2)*.9;m.position.set(lx,s.y,-61.8);const gr=.6*(1+.22*Math.sin(s.t*47+i*2));m.scale.set(gr,gr,120);for(const f of s.foes)if(f.hp>0&&f.z<-1&&Math.abs(f.x-lx)<f.r&&Math.abs(f.y-s.y)<f.r){f.hp-=60*dt;f.pop=.05;if(Math.random()<12*dt)golpe(f,lx,s.y);DMG_emit(f.x,f.y,f.z,1-f.hp/f.max);if(f.hp<=0)kill(f)}}});
   if(s.beam>0){s.beam-=dt;const e=4.5-s.beam,h=bw(e)/2,g=Math.min(1,e/.2);
     for(const f of s.foes)if(f.hp>0&&f.z<-1&&f.z>-1.8-120*g&&Math.abs(f.x-s.x)<h+f.r&&Math.abs(f.y-s.y)<h+f.r){if(f.boss){f.hp-=f.max*.15*dt;f.pop=.05;DMG_emit(f.x,f.y,f.z,1-f.hp/f.max)}else f.hp=0;if(f.hp<=0)kill(f)}}
   waves(dt);
   if(s.over||s.landing!=null)return;
   for(const f of s.foes){
     if(f.boss){if(f.z<-40)f.z+=f.vz*dt;else{f.cd=(f.cd??1.5)-dt;if(f.cd<=0){if(!(f.bn>0))f.bn=3;f.bn--;
-      const v=V1.set(s.x-f.x,s.y-f.y,-f.z).normalize().multiplyScalar(38),m=makeBolt(0xff4fd8,0xffd7ff);m.position.set(f.x,f.y,f.z);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),v.clone().normalize());m.scale.set(.8,.8,1.05);sc.add(m);s.eb.push({m,vx:v.x,vy:v.y,vz:v.z});f.cd=f.bn>0?.14:1.6-(s.lv-1)*.3}}
+      const v=V1.set(s.x-f.x,s.y-f.y,-f.z).normalize().multiplyScalar(38),m=makeBolt(0xff0060,0xffd0e4);m.position.set(f.x,f.y,f.z);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),v.clone().normalize());m.scale.set(.8,.8,1.05);sc.add(m);s.eb.push({m,vx:v.x,vy:v.y,vz:v.z});f.cd=f.bn>0?.14:1.6-(s.lv-1)*.3}}
       f.x=Math.sin(s.t*.8)*XR*.55;f.y=Math.sin(s.t*.5)*3;if(GIRATORIOS.has(f.t))f.mod.rotation.z+=dt*.3}
     else{
       f.z+=f.vz*dt;
@@ -1022,7 +1055,7 @@ s.cool-=dt;
       f.y=f.y0+Math.sin(s.t*2.3+f.ph)*.9;
       if(f.z>-100&&f.z<-3){f.cd-=dt;
         if(f.cd<=0){if(!(f.bn>0))f.bn=3;f.bn--;
-          const v=V1.set(s.x-f.x+(Math.random()-.5)*2.4,s.y-f.y+(Math.random()-.5)*1.8,-f.z).normalize().multiplyScalar(22),m=makeBolt(0xff4fd8,0xffd7ff);m.position.set(f.x,f.y,f.z);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),v.clone().normalize());m.scale.set(.72,.72,.95);sc.add(m);s.eb.push({m,vx:v.x,vy:v.y,vz:v.z});
+          const v=V1.set(s.x-f.x+(Math.random()-.5)*2.4,s.y-f.y+(Math.random()-.5)*1.8,-f.z).normalize().multiplyScalar(22),m=makeBolt(0xff0060,0xffd0e4);m.position.set(f.x,f.y,f.z);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),v.clone().normalize());m.scale.set(.72,.72,.95);sc.add(m);s.eb.push({m,vx:v.x,vy:v.y,vz:v.z});
           f.cd=f.bn>0?.16:4+Math.random()*1.8}}
     }
     f.pop=Math.max(0,f.pop-dt);f.m.position.set(f.x,f.y,f.z);
@@ -1319,7 +1352,7 @@ const enVuelo = ally => fights.flatMap(f => f.ships.filter(p => !p.dead && p.all
   avispa.rotation.set(0, Math.PI, 0); avispa.scale.setScalar(1.1); enemiga.add(avispa);
   for (const [ally, nave] of [[true, aliada], [false, enemiga]])
     loteMallas(24, unaMalla(nave), cascoFondo, pon => { for (const p of enVuelo(ally)) { p.g.updateMatrix(); pon(p.g.matrix, 0xffffff); } });
-  loteMallas(96, geo.bolt, new THREE.MeshBasicMaterial({ blending: ADD, transparent: true, depthWrite: false }),
+  loteMallas(96, geo.bolt, new THREE.MeshBasicMaterial({ blending: ADD, transparent: true, depthWrite: false, fog: false }),
     pon => { for (const o of bolts) { o.m.updateMatrix(); pon(o.m.matrix, o.color); } });
   /* luces de identificación y brillo del motor */
   const brillo = (r, x, y, z, sx, sy, sz, colA, colE, fuerza) => loteMallas(48,
@@ -1695,6 +1728,7 @@ const tube = (start) => new THREE.CylinderGeometry(1, start, 1, 28, 1, true)
 const ball = new THREE.SphereGeometry(1, 24, 18);
 const layers = [[.95, 0x0a46ff, .38], [.66, 0x17a6ff, .55], [.32, 0xeaffff, .92]].map(([w, c, o], i) => {
   const m = glowMesh(c, o);
+  plasma(m, 0, 2.6 + i); // la misma energía de los láseres recorre el rayo
   if (i < 2) m.blending = THREE.NormalBlending; // azul sólido: no se lava sobre el fondo claro
   const t = new THREE.Mesh(tube(.45), m), head = new THREE.Mesh(ball, m);
   t.renderOrder = head.renderOrder = 2 + i;
