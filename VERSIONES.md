@@ -31,6 +31,9 @@ de esta lista y se anota en su versión.
 - Desenfoque de movimiento en los momentos rápidos; respeta «movimiento reducido».
 - Pinzas de la Tenaza y del Cangrejo con cinemática inversa: buscan a tu nave. Pinzas y cola de la Raya se mueven con retraso, como si pesaran.
 - Los fragmentos de las explosiones chocan entre sí y con las naves, y dejan brasas.
+- Explosiones más grandes y largas, con un color por raza: Virel violeta, Karkon rojo, Salmar azul y Aurenn dorado.
+- Los jefes terminan con tres ondas, lluvia de brasas y réplicas.
+- Los golpes en tu nave la empujan y sueltan chispas, humo y trozos de casco.
 - Si el equipo va lento, primero se apagan sombras y desenfoque, y después baja la calidad general.
 - Arreglado: en equipos lentos la partida empezaba con el tiempo hacia atrás, con la pantalla en rojo y «Explosivo» activo.
 

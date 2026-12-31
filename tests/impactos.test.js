@@ -10,7 +10,7 @@ function mundo(reducido) {
   const sc = new THREE.Scene(), giro = { z: { p: 0, v: 0 }, y: { p: 0, v: 0 }, x: { p: 0, v: 0 } };
   const s = { x: 0, y: 0, hp: 100, foes: [] };
   const api = new Function('THREE', 'Q', 'sc', 's', 'giro', 'GLOW', 'DMG_SMOKE_T', 'FUEGO_T', 'burst', 'menosMov', 'calidad',
-    trozo('MODELOS') + trozo('IMPACTOS') + ';return {mkFoe,golpe,golpeNave,ondaEscudo,estallar,impactos,IMP}')(
+    trozo('MODELOS') + trozo('IMPACTOS') + ';return {mkFoe,golpe,golpeNave,ondaEscudo,estallar,impactos,IMP,FU,FUEGO,FUEGOS,fuegoDe}')(
     THREE, Math.PI / 2, sc, s, giro, new THREE.Texture(), new THREE.Texture(), new THREE.Texture(), () => {}, { matches: !!reducido }, 'alta');
   return { sc, s, giro, ...api };
 }
@@ -58,4 +58,16 @@ test('la nave se sacude hacia el lado contrario al golpe', () => {
 });
 test('sin temblor de cámara con movimiento reducido', () => {
   const w = mundo(true); w.golpeNave(1, 0); w.estallar(foe(w, 'corona', true)); assert.equal(w.IMP.temblor, 0);
+});
+test('cada raza estalla con su color y una raza nueva no falla', () => {
+  const w = mundo(), vistos = new Set();
+  for (const lv of [1, 2, 3, 4]) { w.s.lv = lv; w.estallar(foe(w, 'raya')); const p = w.FU.find(p => p.t > 0 && !p.humo); vistos.add(p.pal[2].getHex()); corre(w, 3); }
+  assert.equal(vistos.size, 4); w.s.lv = 5; assert.equal(w.fuegoDe(), w.FUEGO); w.estallar(foe(w, 'raya'));
+  assert.equal(html.match(/const RAZAS=\[([\s\S]*?)\];/)[1].split('nombre:').length - 1, w.FUEGOS.length, 'un color por raza');
+});
+test('la nave recibe el empujón y vuelve a su sitio', () => {
+  const w = mundo(); w.golpeNave(1, 0); w.impactos(1 / 60); let min = 0; for (let i = 0; i < 90; i++) { w.impactos(1 / 60); min = Math.min(min, w.IMP.ex.p); }
+  assert.ok(min < -.15 && min > -.8, String(min)); corre(w, 1); assert.equal(w.IMP.ex.p, 0);
+  const lento = mundo(); lento.golpeNave(1, 1); for (let i = 0; i < 60; i++) { lento.impactos(.05); assert.ok(Math.abs(lento.IMP.ex.p) < 1, 'estable a 20 cuadros'); }
+  const r = mundo(true); r.golpeNave(1, 0); corre(r, .1); assert.equal(r.IMP.ex.p, 0, 'movimiento reducido');
 });

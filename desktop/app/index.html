@@ -443,14 +443,15 @@ const pf=new THREE.Mesh(BG,mfGreen);pf.position.set(-1.2,-1.5,.8);ship.add(pf);
 /* halos y destellos aditivos: una sola textura radial (canvas) compartida por todos los sprites */
 const GLOW=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.22,'rgba(255,255,255,.85)');g.addColorStop(.55,'rgba(255,255,255,.28)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
 const glowMat=(c,o)=>new THREE.SpriteMaterial({map:GLOW,color:c,transparent:true,opacity:o??1,blending:THREE.AdditiveBlending,depthWrite:false});
-const RING=G('ring',()=>new THREE.RingGeometry(.55,.8,28));
+/* onda expansiva difuminada: borde fino por fuera y estela suave por dentro */
+const RING=G('ring',()=>new THREE.PlaneGeometry(1.8,1.8)),ONDA_T=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,63);[[.45,0],[.7,.12],[.84,.5],[.9,1],[.94,.45],[1,0]].forEach(([o,k])=>g.addColorStop(o,'rgba(255,255,255,'+k+')'));x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})();
 /* explosión puramente visual (k = escala): halo + onda expansiva; la dañina es boom() */
-function burst(x,y,z,k){
-  k=k||1;
+function burst(x,y,z,k,cHalo,cAro,d){
+  k=k||1;d=d||.34;
   const g=new THREE.Group();g.position.set(x,y,z);
-  const halo=new THREE.Sprite(glowMat(0xffb04a,.95)),
-    ring=new THREE.Mesh(RING,new THREE.MeshBasicMaterial({color:0xffd88a,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));
-  ring.position.z=.2;g.add(halo,ring);sc.add(g);s.bm.push({m:g,t:.34,halo,ring,k});
+  const halo=new THREE.Sprite(glowMat(cHalo??0xffb04a,.95)),
+    ring=new THREE.Mesh(RING,new THREE.MeshBasicMaterial({map:ONDA_T,color:cAro??0xffd88a,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));
+  ring.position.z=.2;g.add(halo,ring);sc.add(g);s.bm.push({m:g,t:d,d,halo,ring,k});
 }
 /* llamas y brillo de los motores de la nave (se animan con el empuje) */
 const flameM=basic(0x4db2ff,{transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}),
@@ -486,7 +487,7 @@ const FUEGO_T=(()=>{const c=document.createElement('canvas');c.width=c.height=12
 /* IMPACTOS:inicio */
 /* Chispas, fuego, fragmentos y sacudidas. Solo visual: no cambia vida, choques ni puntos.
    Todo sale de reservas fijas; durante la partida no se crean objetos, salvo los restos de un jefe. */
-const IMP={temblor:0,t:0,cola:[],restos:[],de:null,vivos:()=>[CH,FR,FU].reduce((n,a)=>n+a.filter(p=>p.t>0).length,0)+IMP.cola.length+IMP.restos.length};
+const IMP={ex:{p:0,v:0},ey:{p:0,v:0},temblor:0,t:0,cola:[],restos:[],de:null,vivos:()=>[CH,FR,FU].reduce((n,a)=>n+a.filter(p=>p.t>0).length,0)+IMP.cola.length+IMP.restos.length};
 const azar=(a,b)=>a+Math.random()*(b-a),V0=()=>({x:0,y:0,z:0,vx:0,vy:0,vz:0,t:0,d:1});
 /* chispas: trazos en una sola llamada de dibujo */
 const CH=Array.from({length:320},()=>Object.assign(V0(),{c:new THREE.Color()})),
@@ -556,21 +557,28 @@ function chispas(x,y,z,n,vel,c,dx,dy){
   if(calidad==='baja')n>>=1;
   for(let i=0;i<n;i++){const p=libre(CH);if(!p)return;const a=azar(0,6.283),e=azar(-.6,1),v=vel*azar(.4,1),q=Math.sqrt(1-Math.min(1,e*e));
     Object.assign(p,{x,y,z,vx:Math.cos(a)*q*v+(dx||0)*vel*.5,vy:Math.sin(a)*q*v+(dy||0)*vel*.5,vz:e*v});p.t=p.d=azar(.22,.6);p.c.set(c)}}
-function llama(x,y,z,k,t,humo){
+/* cada raza arde con su color: Virel, Karkon, Salmar y Aurenn. Una raza nueva sin color usa el fuego normal */
+const FUEGOS=[[0xfff0ff,0xff8ae8,0xa63cf0,0x2a0a50],[0xfff0d8,0xff8a3c,0xe02a1a,0x4a0c08],[0xf0ffff,0x7fe6ff,0x2a86e0,0x082448],[0xfffbe0,0xffd24a,0xd08a12,0x4a2e06]].map(p=>p.map(c=>new THREE.Color(c)));
+const fuegoDe=()=>FUEGOS[(s.lv||0)-1]||FUEGO;
+/* trozos de casco que salen despedidos y chocan */
+function trozos(x,y,z,n,k,colores){
+  for(let i=0;i<n;i++){const j=FR.findIndex(p=>p.t<=0);if(j<0)break;const p=FR[j],a=azar(0,6.283),v=azar(3,8)*(.7+k*.3);
+    Object.assign(p,{x,y,z,vx:Math.cos(a)*v,vy:Math.sin(a)*v,vz:azar(-3,6),rx:azar(0,6),ry:azar(0,6),gx:azar(-9,9),gy:azar(-9,9),k:azar(.5,1.2)*Math.sqrt(k)});p.t=p.d=azar(1.1,2.1);
+    frM.setColorAt(j,colores[i%colores.length])}
+  frM.instanceColor.needsUpdate=true}
+function brasas(x,y,z,n,k,pal){
+  for(let i=0;i<n;i++){const a=azar(0,6.283),e=azar(-1,1),q=Math.sqrt(1-e*e),v=azar(3,11)*(.6+k*.35);brasa(x,y,z,Math.cos(a)*q*v,Math.sin(a)*q*v,e*v,azar(.7,2),azar(.1,.24),pal[i%3?2:1])}}
+function llama(x,y,z,k,t,humo,pal){
   const p=libre(FU,p=>p.humo===!!humo);if(!p)return;
-  Object.assign(p,{x,y,z,vx:azar(-1,1)*k,vy:azar(-1,1)*k+(humo?1.2:0),vz:azar(-1,1)*k,k});p.t=p.d=t;p.sp.material.rotation=azar(0,6.283)}
+  Object.assign(p,{x,y,z,vx:azar(-1,1)*k,vy:azar(-1,1)*k+(humo?1.2:0),vz:azar(-1,1)*k,k,pal:pal||FUEGO});p.t=p.d=t;p.sp.material.rotation=azar(0,6.283)}
 function luz(x,y,z,i){if(i>luzI.intensity){luzI.position.set(x,y,z+2);luzI.intensity=i}}
 function temblar(v){if(!menosMov.matches)IMP.temblor=Math.max(IMP.temblor,v)}
-function explosion(x,y,z,k,colores){
-  const n=calidad==='baja'?.5:1;
-  for(let i=0;i<(3+3*k)*n;i++)llama(x+azar(-.6,.6)*k,y+azar(-.6,.6)*k,z+azar(-.3,.3)*k,k*azar(.8,1.5),azar(.35,.7));
-  for(let i=0;i<(1+k)*n;i++)llama(x+azar(-.5,.5)*k,y+azar(-.5,.5)*k,z-.4,k*azar(.8,1.2),azar(.8,1.4),true);
-  chispas(x,y,z,12+10*k|0,13+5*k,0xffc46a);
-  for(let i=0;i<(3+4*k)*n;i++){const j=FR.findIndex(p=>p.t<=0);if(j<0)break;const p=FR[j],a=azar(0,6.283),v=azar(3,8)*(.7+k*.3);
-    Object.assign(p,{x,y,z,vx:Math.cos(a)*v,vy:Math.sin(a)*v,vz:azar(-3,6),rx:azar(0,6),ry:azar(0,6),gx:azar(-9,9),gy:azar(-9,9),k:azar(.5,1.2)*Math.sqrt(k)});p.t=p.d=azar(1,1.9);
-    frM.setColorAt(j,colores[i%colores.length])}
-  for(let i=0;i<(16+14*k)*n;i++){const a=azar(0,6.283),e=azar(-1,1),q=Math.sqrt(1-e*e),v=azar(3,11)*(.6+k*.35);brasa(x,y,z,Math.cos(a)*q*v,Math.sin(a)*q*v,e*v,azar(.6,1.7),azar(.1,.24),i%3?0xff8a3c:0xffc27a)}
-  frM.instanceColor.needsUpdate=true;luz(x,y,z,1.6+k)}
+function explosion(x,y,z,k,colores,pal){
+  pal=pal||FUEGO;const n=calidad==='baja'?.5:1;
+  for(let i=0;i<(4+3*k)*n;i++)llama(x+azar(-.6,.6)*k,y+azar(-.6,.6)*k,z+azar(-.3,.3)*k,k*azar(1,1.8),azar(.5,1),false,pal);
+  for(let i=0;i<(1+k)*n;i++)llama(x+azar(-.5,.5)*k,y+azar(-.5,.5)*k,z-.4,k*azar(.9,1.4),azar(1,1.8),true);
+  chispas(x,y,z,14+12*k|0,14+6*k,pal[1]);trozos(x,y,z,(4+4*k)*n,k,colores);brasas(x,y,z,(20+18*k)*n,k,pal);
+  luzI.color.copy(pal[1]);luz(x,y,z,2+k*1.2)}
 const coloresDe=g=>{const r=[];g.traverse(o=>{if(o.isMesh&&o.material.color&&o.material!==mDest)r.push(o.material.color)});return r.length?r:[frC]};
 /* acierto en una enemiga, en el punto (x,y) */
 function golpe(f,x,y){
@@ -582,24 +590,33 @@ function golpe(f,x,y){
 function quitarDestello(f){if(f.dest)for(const[o,m]of f.dest)o.material=m;f.dest=null}
 /* destrucción: los jefes caen con explosiones en cadena */
 function estallar(f){
-  quitarDestello(f);const col=coloresDe(f.mod);
-  if(!f.boss){const k=.6+f.r*.28;burst(f.x,f.y,f.z,k*.75);explosion(f.x,f.y,f.z,k,col);temblar(.06*k);return}
+  quitarDestello(f);const col=coloresDe(f.mod),pal=fuegoDe();
+  if(!f.boss){const k=.85+f.r*.34;burst(f.x,f.y,f.z,k*.8,pal[2],pal[1],.45);explosion(f.x,f.y,f.z,k,col,pal);temblar(.07*k);return}
   const m=new THREE.Group(),c=f.mod.clone();m.position.set(f.x,f.y,f.z);m.rotation.copy(f.tilt.rotation);m.add(c);sc.add(m);IMP.restos.push({m,t:1.5});
   const{x,y,z,r}=f;
-  for(let i=0;i<7;i++)IMP.cola.push({t:i*.19,f:()=>{const a=azar(0,6.283),q=azar(.2,.75)*r;explosion(x+Math.cos(a)*q,m.position.y+Math.sin(a)*q,z+1,.9,col);temblar(.12)}});
-  IMP.cola.push({t:1.45,f:()=>{burst(x,m.position.y,z,2.2);explosion(x,m.position.y,z,3.4,col);temblar(.34)}})}
+  for(let i=0;i<7;i++)IMP.cola.push({t:i*.19,f:()=>{const a=azar(0,6.283),q=azar(.2,.75)*r;explosion(x+Math.cos(a)*q,m.position.y+Math.sin(a)*q,z+1,1.2,col,pal);temblar(.14)}});
+  /* estallido final: tres ondas, lluvia de brasas y réplicas alrededor */
+  IMP.cola.push({t:1.45,f:()=>{const Y=m.position.y;burst(x,Y,z,3.6,0xffffff,pal[1],.7);explosion(x,Y,z,4,col,pal);brasas(x,Y,z,calidad==='baja'?60:150,5,pal);trozos(x,Y,z,18,2.4,col);luz(x,Y,z,8);temblar(.45);
+    for(let i=1;i<3;i++)IMP.cola.push({t:i*.16,f:()=>burst(x,Y,z,3.6+i*2,pal[2],pal[i],1)});
+    for(let i=0;i<5;i++)IMP.cola.push({t:.3+i*.13,f:()=>{const a=i*1.26+azar(0,.6);explosion(x+Math.cos(a)*r*1.1,Y+Math.sin(a)*r*.9,z+1,1,col,pal)}})}})}
+const CASCO=[0xe6ebf0,0x8496aa,0xe03c14].map(c=>new THREE.Color(c));
 /* golpe en la nave del jugador; (dx,dy) apunta hacia donde vino */
 function golpeNave(dx,dy){
   if(IMP.t-(IMP.ultimo??-9)<.12)return;IMP.ultimo=IMP.t;
   const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;
-  chispas(s.x+dx,s.y+dy*.6,-.6,14,10,0xff9a5a,dx,dy);luz(s.x+dx,s.y,0,1.5);temblar(.16);
+  const X=s.x+dx*1.2,Y=s.y+dy*.6;chispas(X,Y,-.6,26,13,0xffb070,dx,dy);brasas(X,Y,.3,26,.8,FUEGO);trozos(X,Y,.4,4,.7,CASCO);
+  for(let i=0;i<3;i++)llama(X+azar(-.3,.3),Y+azar(-.3,.3),.6,azar(.5,.9),azar(.3,.55));llama(X,Y,.4,.7,1.1,true);
+  luzI.color.copy(FUEGO[1]);luz(X,Y,0,3);temblar(.26);
+  /* la nave sale empujada y vuelve; solo se ve, no cambia dónde está */
+  if(!menosMov.matches){IMP.ex.v-=dx*9;IMP.ey.v-=dy*7}
   giro.z.v+=(Math.abs(dx)<.05?(Math.random()<.5?-1:1):dx)*3.6;giro.x.v-=dy*2}
 function ondaEscudo(){burb.userData.t=.45;burb.visible=true;chispas(s.x,s.y,0,16,9,0x7dffb0);luz(s.x,s.y,0,1);temblar(.06)}
 function impactos(dt){
   if(IMP.de!==s){ /* partida nueva */
-    if(IMP.de){for(const a of[CH,FR,FU])for(const p of a)p.t=0;brA.vida.array.fill(0);brA.vida.needsUpdate=true;brHasta=0;IMP.cola.length=0;IMP.restos.forEach(r=>sc.remove(r.m));IMP.restos.length=0;IMP.temblor=luzI.intensity=burb.userData.t=0}
+    if(IMP.de){for(const a of[CH,FR,FU])for(const p of a)p.t=0;brA.vida.array.fill(0);brA.vida.needsUpdate=true;brHasta=0;IMP.cola.length=0;IMP.restos.forEach(r=>sc.remove(r.m));IMP.restos.length=0;IMP.ex.p=IMP.ex.v=IMP.ey.p=IMP.ey.v=0;IMP.temblor=luzI.intensity=burb.userData.t=0}
     IMP.de=s}
   IMP.t+=dt;
+  for(const e of[IMP.ex,IMP.ey])if(e.p||e.v){e.v+=(-170*e.p-13*e.v)*dt;e.p+=e.v*dt;if(Math.abs(e.p)+Math.abs(e.v)<.002)e.p=e.v=0}
   for(let i=IMP.cola.length-1;i>=0;i--){const q=IMP.cola[i];if((q.t-=dt)<=0){IMP.cola.splice(i,1);q.f()}}
   for(let i=IMP.restos.length-1;i>=0;i--){const r=IMP.restos[i];r.t-=dt;r.m.position.y-=dt*1.6;r.m.rotation.z+=dt*.22;if(r.t<=0){sc.remove(r.m);IMP.restos.splice(i,1)}}
   const roce=Math.exp(-2.2*dt);
@@ -617,7 +634,7 @@ function impactos(dt){
     p.t-=dt;const k=Math.max(0,p.t/p.d),e=1-k;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.sp.visible=k>0;p.sp.position.set(p.x,p.y,p.z);
     p.sp.scale.setScalar(p.k*(p.humo?1.2+e*2.4:.9+Math.sqrt(e)*1.9));
     if(p.humo)p.sp.material.opacity=.6*k*Math.min(1,e*5);
-    else{const q=Math.min(2.999,e*3),i=q|0;p.sp.material.color.copy(FUEGO[i]).lerp(FUEGO[i+1],q-i);p.sp.material.opacity=Math.min(1,k*1.6)}}
+    else{const q=Math.min(2.999,e*3),i=q|0;p.sp.material.color.copy(p.pal[i]).lerp(p.pal[i+1],q-i);p.sp.material.opacity=Math.min(1,k*1.6)}}
   luzI.intensity=luzI.intensity<.02?0:luzI.intensity*Math.exp(-9*dt);
   IMP.temblor=IMP.temblor<.004?0:IMP.temblor*Math.exp(-6*dt);
   if(burb.visible){const t=burb.userData.t-=dt,k=Math.max(0,t/.45);burb.visible=k>0;burb.position.set(s.x,s.y,0);burb.scale.setScalar(1+.28*(1-k));burb.material.uniforms.o.value=k}}
@@ -1019,7 +1036,7 @@ s.cool-=dt;
   for(const b of s.eb){P0.x=b.m.position.x;P0.y=b.m.position.y;P0.z=b.m.position.z;b.m.position.x+=b.vx*dt;b.m.position.y+=b.vy*dt;b.m.position.z+=b.vz*dt;if(seg(P0,b.m.position,sp,1.5)){b.dead=1;suena(s.shield?'escudo':'golpe');if(s.shield)ondaEscudo();else golpeNave(-b.vx,-b.vy);if(s.shield){s.shield=false;s.hurt=Math.min(1,s.hurt+.2);s.shake=Math.max(s.shake,.3)}else{s.hp-=5;s.laser=false;s.hurt=Math.min(1,s.hurt+.3);s.shake=Math.max(s.shake,.45)}}}
   s.eb=s.eb.filter(b=>{if(!b.dead&&b.m.position.z<20&&Math.abs(b.m.position.x)<45)return true;dsp(b.m);sc.remove(b.m);return false});
   s.foes=s.foes.filter(f=>{if(f.hp>0&&f.z<16)return true;if(f.hp<=0&&f.z<16){suena(f.boss?'jefe':'explosion');estallar(f);if(Math.random()<.2)pupSpawn(f.x,f.y,f.z);}dsp(f.m);sc.remove(f.m);return false});
-  s.bm.forEach(o=>{o.t-=dt;const k=Math.max(0,o.t/.34),e=1-k;o.halo.scale.setScalar((2.2+e*5.2)*o.k);o.halo.material.opacity=k*.95;o.ring.scale.setScalar((.7+e*4)*o.k);o.ring.material.opacity=k*.85});
+  s.bm.forEach(o=>{o.t-=dt;const k=Math.max(0,o.t/o.d),e=1-k;o.halo.scale.setScalar((2.2+e*5.2)*o.k);o.halo.material.opacity=k*.95;o.ring.scale.setScalar((.7+e*4)*o.k);o.ring.material.opacity=k*.85});
   s.bm=s.bm.filter(o=>{if(o.t>0)return true;dsp(o.m);sc.remove(o.m);return false});
   if(s.hp<=0){s.hp=0;burst(s.x,s.y,0,1.8);explosion(s.x,s.y,0,1.8,coloresDe(ship));temblar(.3);end(false)}
 }
@@ -1139,7 +1156,7 @@ function frame(n){
   const dt=cl((n-last)/1000,0,.05);last=n;
   if(!document.hidden&&!pausado){
     upd(dt);sonidoTic();
-    ship.visible=!s.over||s.won;const turbulence=s.shake;ship.position.set(s.x+Math.sin(s.t*71)*turbulence*.22,s.y+Math.cos(s.t*59)*turbulence*.16,0);girarNave(dt);ship.rotation.set(giro.x.p+Math.cos(s.t*67)*turbulence*.07,giro.y.p,giro.z.p+Math.sin(s.t*83)*turbulence*.09);pf.scale.x=Math.max(0,s.hp/100)*2.4;
+    ship.visible=!s.over||s.won;const turbulence=s.shake;ship.position.set(s.x+Math.sin(s.t*71)*turbulence*.22+IMP.ex.p,s.y+Math.cos(s.t*59)*turbulence*.16+IMP.ey.p,0);girarNave(dt);ship.rotation.set(giro.x.p+Math.cos(s.t*67)*turbulence*.07,giro.y.p,giro.z.p+Math.sin(s.t*83)*turbulence*.09);pf.scale.x=Math.max(0,s.hp/100)*2.4;
     const ab=bajada();ship.position.z=-16*ab*ab;ship.scale.setScalar(1-.45*ab);pf.visible=s.landing==null;
     updateDebris(dt);
     const th=Math.min(1,Math.hypot(s.vx,s.vy)/17),fl=performance.now()/1000;
