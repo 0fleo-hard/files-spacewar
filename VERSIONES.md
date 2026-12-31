@@ -26,6 +26,7 @@ de esta lista y se anota en su versión.
   Se quitan las estelas de velocidad.
 - Menos naranja: color de cine con sombras frías; el fondo se retoca una sola vez, al cargar.
 - Naves con materiales PBR (pintura, metal, cristal y luces), juntas entre placas y oclusión ambiental.
+- Naves más metálicas, con texturas libres (CC0) de acero cepillado, escamas y acero arañado. Ver `LICENCIAS.md`.
 - Sombras suaves entre naves y luz volumétrica del sol, que las naves cortan a su paso.
 - Desenfoque de movimiento en los momentos rápidos; respeta «movimiento reducido».
 - Pinzas de la Tenaza y del Cangrejo con cinemática inversa: buscan a tu nave. Pinzas y cola de la Raya se mueven con retraso, como si pesaran.

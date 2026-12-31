@@ -40,3 +40,20 @@ test('la escena tiene menos naranja', () => {
   const calidez = h => ((h >> 16 & 255) - (h & 255)) / 255;
   assert.ok(calidez(+html.match(/const dl=new THREE\.DirectionalLight\((0x[0-9a-f]{6})/)[1]) < .25); assert.match(html, /nar\*\.\d+/);
 });
+
+test('cada familia de naves lleva su metal, y las luces y cristales no', () => {
+  const de = g => mallas(g).map(o => o.material.userData.piel).filter(p => p != null), p = t => [...new Set(de(api.mkFoe(t)))];
+  assert.deepEqual([...new Set(de(api.mkShip()))], [0]);
+  for (const t of ['avispa', 'raya', 'tenaza', 'cangrejo']) assert.deepEqual(p(t), [1], t);
+  for (const t of ['martillo', 'vortice', 'catedral', 'corona']) assert.deepEqual(p(t), [2], t);
+  for (const o of mallas(api.mkFoe('avispa'))) if (o.material.emissive.getHex()) assert.equal(o.material.userData.piel, null);
+});
+test('las texturas van dentro del juego, pesan poco y consta su licencia', () => {
+  const l = JSON.parse(html.match(/window\.PIELES=(\[.*?\]);/)[1]); assert.equal(l.length, 3);
+  for (const u of l) assert.match(u.slice(0, 30), /^data:image\/webp;base64,/); assert.ok(l.join('').length < 400e3, 'peso ' + l.join('').length);
+  const lic = fs.readFileSync(path.join(__dirname, '..', 'LICENCIAS.md'), 'utf8'); for (const n of ['Metal009', 'MetalPlates006', 'Metal038', 'CC0']) assert.ok(lic.includes(n));
+});
+test('el código añadido a los materiales no usa nombres reservados por el motor', () => {
+  const d = html.slice(html.indexOf('const detalle='), html.indexOf('/* c color, e luz propia')); assert.ok(d.length > 200);
+  for (const [n] of THREE.ShaderChunk.cube_uv_reflection_fragment.matchAll(/(?<=#define )\w+/g)) assert.doesNotMatch(d, new RegExp('\\b' + n + '\\b'), n);
+});
