@@ -24,7 +24,7 @@ programa, pulsa **Más información** y **Ejecutar de todas formas**.
 | **Pausa** | P o Escape | Botón de arriba a la izquierda |
 | **Volver a jugar** | Enter o espacio | Toca la pantalla |
 
-En la pausa puedes quitar los efectos o la música.
+En el menú de inicio y en la pausa puedes empezar con un nuevo piloto, leer la historia y quitar los efectos o la música.
 
 ## Novedades
 

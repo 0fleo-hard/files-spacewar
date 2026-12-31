@@ -49,7 +49,7 @@ test('no superarlo lo deja como estaba', () => {
 test('cuenta al reiniciar, al pausar y al cerrar el juego', () => {
   const r = monta().baja('vortice'); r.nueva(100); assert.equal(r.alm.d.record, '500'); assert.equal(r.rotuloRecord(), 'Récord 500');
   r.baja('cangrejo'); r.pagehide(); assert.equal(r.alm.d.record, '1000');
-  assert.match(html, /function pausar\(\)\{\n  if\(s\.over\)return;\n  guardaRecord\(\);/);
+  assert.match(html, /function pausar\(\)\{\n  if\(s\.over\|\|portada\)return;\n  guardaRecord\(\);/);
 });
 test('datos rotos o sin permiso para guardar: el juego sigue', () => {
   for (const x of ['hola', '-5', 'NaN', '', 'Infinity']) assert.equal(monta(almacen({ record: x })).rotuloRecord(), '');

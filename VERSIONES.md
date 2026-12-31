@@ -22,6 +22,9 @@ de esta lista y se anota en su versión.
 
 ### En preparación
 
+- Menú de inicio, con el juego en movimiento detrás: Despegar, Nuevo piloto e Historia.
+- El mismo menú sale en la pausa, para continuar o empezar desde cero puntos.
+- La historia completa del juego se puede leer desde el menú.
 - Partículas del entorno y restos de las explosiones, más pequeños y redondos.
   Se quitan las estelas de velocidad.
 - Menos naranja: color de cine con sombras frías; el fondo se retoca una sola vez, al cargar.

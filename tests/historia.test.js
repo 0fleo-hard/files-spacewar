@@ -51,3 +51,7 @@ test('se puede añadir una raza sin tocar los textos ni el final de la partida',
   assert.match(lee(m, juego())[1], /Cinco razas lo defienden/); assert.match(m.final(true, 5), /Cinco razas menos/);
   assert.match(html, /if\(s\.lv>=BOSS\.length\)\{s\.landing=0;return\}/);
 });
+test('la Historia del menú cuenta el canon y nombra a cada raza y a su jefe', () => {
+  const { RAZAS, c } = new Function(bloque + ';return {RAZAS,c:cronica()}')(); assert.match(c, /año 3126/); assert.match(c, /cuatro razas que lo llaman hogar/);
+  for (const r of RAZAS) { assert.ok(c.includes('<h3>' + r.nombre + '</h3>')); assert.ok(c.includes(r.jefe.replace(/^El /, '')), r.jefe); } assert.doesNotMatch(c, /undefined/);
+});
