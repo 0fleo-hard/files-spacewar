@@ -20,6 +20,19 @@ de esta lista y se anota en su versión.
 
 ## Historial
 
+### En preparación
+
+- Partículas del entorno y restos de las explosiones, más pequeños y redondos.
+  Se quitan las estelas de velocidad.
+- Menos naranja: color de cine con sombras frías; el fondo se retoca una sola vez, al cargar.
+- Naves con materiales PBR (pintura, metal, cristal y luces), juntas entre placas y oclusión ambiental.
+- Sombras suaves entre naves y luz volumétrica del sol, que las naves cortan a su paso.
+- Desenfoque de movimiento en los momentos rápidos; respeta «movimiento reducido».
+- Pinzas de la Tenaza y del Cangrejo con cinemática inversa: buscan a tu nave. Pinzas y cola de la Raya se mueven con retraso, como si pesaran.
+- Los fragmentos de las explosiones chocan entre sí y con las naves, y dejan brasas.
+- Si el equipo va lento, primero se apagan sombras y desenfoque, y después baja la calidad general.
+- Arreglado: en equipos lentos la partida empezaba con el tiempo hacia atrás, con la pantalla en rojo y «Explosivo» activo.
+
 ### 1.6.0 — 30 de diciembre de 2026
 
 - Récord: se guarda en cada dispositivo y se ve al jugar y al terminar.

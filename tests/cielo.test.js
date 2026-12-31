@@ -6,19 +6,14 @@ const juego = html.split('\n').filter(l => l.length < 20000).join('\n');
 
 test('ningún punto se dibuja cuadrado: todos llevan textura redonda', () => {
   const ps = juego.match(/new THREE\.PointsMaterial\(\{[^}]*\}/g); assert.ok(ps.length >= 4);
-  for (const p of ps) assert.match(p, /map:GLOW/, p);
+  for (const p of ps) assert.match(p, /map:(GLOW|PUNTO)/, p);
 });
-test('las estrellas no crecen sin límite al pasar junto a la cámara', () => assert.match(juego, /gl_PointSize=min\(gl_PointSize,\d+\.\)/));
-test('cada estela va de la estrella hacia atrás y no crea objetos en cada cuadro', () => {
-  const b = juego.split('/* ESTELAS:inicio */')[1]?.split('/* ESTELAS:fin */')[0]; assert.ok(b);
-  let tic, geo; class G { constructor() { this.attributes = {}; geo = this; } setAttribute(k, v) { this.attributes[k] = v; } }
-  const THREE = { BufferGeometry: G, BufferAttribute: class { constructor(a) { this.array = a; } }, LineBasicMaterial: class {}, LineSegments: class {}, AdditiveBlending: 2 };
-  const SP = new Float32Array(1500).fill(1), SB = new Float32Array(360).fill(2);
-  new Function('THREE', 'SP', 'SB', 'sc', 'LOTES', b)(THREE, SP, SB, { add() {} }, { push(f) { tic = f; } });
-  const a = geo.attributes.position.array; SB[2] = -50; tic();
-  assert.equal(geo.attributes.position.array, a); assert.equal(geo.attributes.position.needsUpdate, true);
-  assert.deepEqual([a[0], a[1], a[2]], [2, 2, -50]); assert.deepEqual([a[3], a[4]], [2, 2]); assert.ok(a[5] < -50 && a[5] > -60);
-  assert.ok(a.every(Number.isFinite)); const c = geo.attributes.color.array; assert.ok(c[0] > 0); assert.deepEqual([c[3], c[4], c[5]], [0, 0, 0]);
+test('las estrellas no crecen sin límite al pasar junto a la cámara', () => assert.ok(+juego.match(/gl_PointSize=min\(gl_PointSize,(\d+)\.\)/)[1] <= 4));
+test('las partículas del entorno son pequeñas y redondas: ni rayitas, ni cubos', () => {
+  assert.doesNotMatch(juego, /ESTELAS:/);
+  const restos = juego.slice(juego.indexOf('const debris=['), juego.indexOf('function updateDebris')); assert.match(restos, /SPH\(1,8,6\)/); assert.doesNotMatch(restos, /BX\(/);
+  const [, a, b] = restos.match(/size=([\d.]+)\+Math\.random\(\)\*([\d.]+)/); assert.ok(+a + +b <= .2, 'radio máximo');
+  assert.match(juego, /frM=new THREE\.InstancedMesh\(new THREE\.SphereGeometry\(/);
 });
 test('un enemigo recién llegado se distingue: la bruma no lo deja negro', () => {
   const [, c, a, b] = juego.match(/sc\.fog=new THREE\.Fog\((0x[0-9a-f]{6}),(\d+),(\d+)\)/), lejos = 18 + 110;
