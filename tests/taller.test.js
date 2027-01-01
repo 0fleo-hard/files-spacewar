@@ -6,7 +6,7 @@ const reglas = html.split('/* REGLAS:inicio */')[1].split('/* REGLAS:fin */')[0]
 const PARTES = ['casco', 'alas', 'canones', 'motores', 'escudo', 'cabina'];
 function monta(o = {}) {
   const s = { hp: 100, shield: 0, chat: 0, av: {}, hab: {}, rec: {}, act: null, over: false, landing: null, ...o, mat: { al: 0, ur: 0, ...o.mat }, mej: { ...Object.fromEntries(PARTES.map(p => [p, 0])), ...o.mej } };
-  return Object.assign(new Function('s', reglas + ';return{danoChoque,blindaje,velocidad,cadencia,duracion,golpesEscudo,averia,hayQueReparar,repara,mejora,REPARAR,MEJORAR,HABS,ensambla,usaHab,avanzaHab}')(s), { s });
+  return Object.assign(new Function('s', reglas + ';return{danoChoque,blindaje,velocidad,cadencia,duracion,golpesEscudo,averia,hayQueReparar,repara,mejora,REPARAR,MEJORAR,HABS,ensambla,usaHab,avanzaHab,colocaHoyos,HOYO}')(s), { s });
 }
 const cerca = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, a + ' no es ' + b);
 
@@ -45,7 +45,7 @@ test('sin aluminio o uranio no se mejora ni se ensambla, y no se cobra nada', ()
   const t = monta({ chat: 500, mat: { al: 9, ur: 50 }, mej: { alas: 1 } }); assert.equal(t.mejora('alas'), false); assert.equal(t.ensambla(t.HABS[0]), false); assert.deepEqual([t.s.chat, t.s.mat], [500, { al: 9, ur: 50 }]);
 });
 test('una habilidad se ensambla una vez y solo entonces se puede usar', () => {
-  const t = monta({ chat: 500, mat: { al: 60, ur: 40 } }), [z, x] = t.HABS; assert.deepEqual([z.code, x.code], ['KeyZ', 'KeyX']);
+  const t = monta({ chat: 500, mat: { al: 60, ur: 40 } }), [z, x] = t.HABS; assert.deepEqual(t.HABS.map(h => h.code), ['KeyZ', 'KeyX', 'KeyC']);
   assert.equal(t.usaHab(z), false); assert.equal(t.ensambla(z), true); assert.equal(t.ensambla(z), false); assert.deepEqual([t.s.chat, t.s.mat], [380, { al: 35, ur: 32 }]); assert.equal(t.ensambla(x), true);
   assert.equal(t.usaHab(z), true); assert.equal(t.usaHab(x), false, 'una a la vez');
 });
@@ -62,5 +62,14 @@ test('X dura 4,5 segundos y su radio es el doble que el del rayo azul', () => {
 });
 
 test('los efectos de habilidades y explosiones se preparan al cargar, no en su primer uso', () => {
-  assert.match(html, /v=\[RELAM\.m,OSCURA\.g,frM,brP,burb\]/); assert.match(html, /ensaya\(\);await cede\(\);ensayaHab\(\);/); assert.match(html, /if\(m!==onda\)dsp\(m\)/);
+  assert.match(html, /v=\[RELAM\.m,OSCURA\.g,HOYOS\.g,frM,brP,burb\]/); assert.match(html, /ensaya\(\);await cede\(\);ensayaHab\(\);/); assert.match(html, /if\(m!==onda\)dsp\(m\)/);
+});
+
+test('C abre hasta 6 agujeros separados, cerca de los enemigos, y dura 4,5 segundos', () => {
+  const t = monta({ hab: { agujeros: true } }), foes = Array.from({ length: 12 }, (_, i) => ({ hp: 9, r: 1.5, vz: 20, x: -11 + (i % 4) * 7, y: (i % 3) * 3, z: -20 - i * 6 }));
+  const h = t.colocaHoyos(foes); assert.equal(h.length, 6);
+  for (const o of h) { assert.ok(foes.some(f => Math.hypot(f.x - o.x, f.y - o.y, f.z - o.z) < t.HOYO.radio), 'alcanza a un enemigo'); assert.ok(h.every(p => p === o || Math.hypot(p.x - o.x, p.y - o.y, p.z - o.z) > t.HOYO.radio)); }
+  assert.equal(t.colocaHoyos([]).length, 3, 'sin enemigos se abren delante');
+  t.usaHab(t.HABS[2]); let d = 0; while (t.s.act && d < 9) { t.avanzaHab(.01); d += .01; } assert.ok(Math.abs(d - 4.5) < .03); assert.equal(t.s.rec.agujeros, 25);
+  assert.ok(t.HOYO.dano * 4.5 < 1, 'daño leve: un enemigo entero sobrevive a un agujero');
 });

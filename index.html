@@ -124,7 +124,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;back
 #pa.taller #paM #paB>div{grid-column:1/-1;gap:8px}
 #pa.taller #paH{place-self:center;grid-column:1/-1;grid-row:1/-1;z-index:2}
 .ac small,.he small{display:block;font-size:10.5px;line-height:1.1;font-weight:600}.ac button,.he{line-height:1.15}
-#paHa{display:flex;gap:10px;justify-content:center}
+#paHa{display:flex;gap:8px;justify-content:center}
 .hb{display:grid;grid-template-columns:auto auto;gap:6px;padding:6px;border-radius:3px;border:1px solid rgba(203,213,225,.3);background:rgba(30,24,54,.86)}.hb.on{border-color:#a78bfa}
 .hb button{min-height:36px;padding:3px 10px;font:inherit;font-size:13.5px;font-weight:700;white-space:nowrap;color:#f8fbff;cursor:pointer;touch-action:manipulation;border-radius:3px;border:0;background:none}
 .hv b{display:inline-block;min-width:22px;margin-right:7px;padding:2px 0;text-align:center;border-radius:3px;background:#6d28d9}
@@ -152,7 +152,8 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;back
 @media (max-height:430px){#pa{padding:8px 20px}#paM{padding:12px 20px 14px}#paM b,#paH b{font-size:23px;margin-bottom:4px}#paL{margin-bottom:4px;font-size:13px}#paM button,#paH button{min-height:44px;margin-top:6px;padding:6px 14px}#paH{padding:12px 20px}#ov .card>p:last-child{display:none}#ov p.marcha{margin:0;font-size:15px}#ov{padding:8px;line-height:1.35}#ov .card{padding:12px 22px 10px}#ov .card small{margin-bottom:2px}#ov b{font-size:26px;margin-bottom:0}.stats{margin:8px 0 2px}.stats div{padding:5px 6px}#ov .rec,#ov .ant{margin-top:4px}#ov button{margin-top:8px;min-height:44px;padding:8px 30px}#ov p{margin-top:6px}}
 @media (max-width:340px){#sh small{display:none}}
 @media (max-width:899px){#paCh{font-size:12px}.tB #paDe{max-width:50%;font-size:12px}.hb{grid-template-columns:auto;gap:2px;padding:4px}.hb button{min-height:30px;font-size:12px;padding:2px 6px}}
-@media (orientation:portrait),(max-width:699px){#pa.tB #paHa{margin:8px 0 0}.hb{flex:1}#paCh{display:block;margin:2px 0 6px}#hab{bottom:calc(env(safe-area-inset-bottom,0px) + 118px)}}
+@media (orientation:portrait),(max-width:699px){#pa.tB #paHa{margin:8px 0 0}.hb{flex:1 1 0;min-width:0}.hb button{white-space:normal;line-height:1.15}.hb .he{min-width:0}#paCh{display:block;margin:2px 0 6px}#hab{bottom:calc(env(safe-area-inset-bottom,0px) + 118px)}}
+@media (max-height:440px){#hab{bottom:calc(env(safe-area-inset-bottom,0px) + 50px);gap:7px}#hab button{width:54px;height:54px}}
 @media (pointer:coarse){#hp{font-size:0}#hp::after{content:"Arrastra el dedo para mover · Disparo automático";font-size:11px}}
 @media (pointer:coarse) and (orientation:portrait){#hp::after{content:"Arrastra el dedo para mover · Mejor en horizontal"}}
 @media (prefers-reduced-motion:reduce){#hull.low #hullf{animation:none}#ov button{transition:none}}
@@ -166,7 +167,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;back
   <div id="bf"></div>
   <div id="hab"></div>
   <div id="hist" aria-live="polite"></div>
-  <div id="hp">Mover: flechas o WASD · Pausa: P · Habilidades: Z y X · Disparo láser automático (5/s) · En móvil: arrastra el dedo</div>
+  <div id="hp">Mover: flechas o WASD · Pausa: P · Habilidades: Z, X y C · Disparo láser automático (5/s) · En móvil: arrastra el dedo</div>
 </div>
 <div id="osc" aria-hidden="true"></div>
 <div id="dmg" aria-hidden="true"></div>
@@ -978,11 +979,20 @@ function mejora(p){const c=MEJORAR[s.mej[p]];if(!c||!paga(c))return false;s.mej[
 /* habilidades: se ensamblan en el taller y luego se recargan solas. Solo una a la vez */
 const HABS=[
   {id:'rayos',k:'Z',code:'KeyZ',n:'Relámpagos',coste:{ch:120,al:25,ur:8},espera:30,d:'tres descargas hacia delante, con 2 segundos entre ellas. No queda nadie con vida, ni en el fondo. Recarga: 30 segundos.'},
-  {id:'oscura',k:'X',code:'KeyX',n:'Materia oscura',coste:{ch:180,al:20,ur:15},espera:40,d:'un rayo negro con el doble de radio que el Rayo azul. Arrastra a los enemigos hacia él y los deshace. Recarga: 40 segundos.'}];
+  {id:'oscura',k:'X',code:'KeyX',n:'Rayo negro',coste:{ch:180,al:20,ur:15},espera:40,d:'un torrente espeso de materia oscura, cargado de rayos negros y con el doble de radio que el Rayo azul. Deshace lo que toca. Recarga: 40 segundos.'},
+  {id:'agujeros',k:'C',code:'KeyC',n:'Agujeros negros',coste:{ch:100,al:15,ur:10},espera:25,d:'pequeños agujeros negros, fijos junto a los enemigos. Los retienen y les hacen un daño leve y continuo durante 4,5 segundos. Recarga: 25 segundos.'}];
 function ensambla(h){if(s.hab[h.id]||!paga(h.coste))return false;s.hab[h.id]=true;s.rec[h.id]=0;return true}
 const listaHab=h=>!!s.hab[h.id]&&!s.act&&!(s.rec[h.id]>0)&&!s.over&&s.landing==null;
 function usaHab(h){if(!listaHab(h))return false;s.act={id:h.id,t:0,n:0};return true}
-const PAUSA_RAYO=2,DURA_OSCURA=4.5;
+const PAUSA_RAYO=2,DURA_OSCURA=4.5,DURA_HAB={rayos:2*PAUSA_RAYO+.7,oscura:DURA_OSCURA,agujeros:4.5};
+/* agujeros negros: junto a los enemigos más cercanos, separados entre sí. Sin enemigos a la vista se abren delante, a la espera */
+const HOYO={n:6,radio:4.5,dano:.15,jefe:.03,freno:.85};
+function colocaHoyos(foes){
+  const r=[];
+  for(const f of foes.filter(f=>f.hp>0&&f.z<-10&&f.z>-105).sort((a,b)=>b.z-a.z)){
+    const l=f.x>0?-1:1,h={x:f.x+l*1.5,y:f.y+1,z:f.z+(f.boss?f.r+1:f.vz*.15)};
+    if(r.length<HOYO.n&&r.every(o=>Math.hypot(o.x-h.x,o.y-h.y,o.z-h.z)>HOYO.radio))r.push(h)}
+  return r.length?r:[-8,0,8].map(x=>({x,y:x?2:-2,z:-48}))}
 const enOscura=()=>!!s.act&&s.act.id==='oscura';
 /* radio del rayo negro: el doble que el máximo del rayo azul (bw es su ancho), con un latido lento */
 const radioOscuro=t=>bw(.75)*(.87+.13*Math.cos(t*4.2))*Math.min(1,t/.45);
@@ -991,7 +1001,7 @@ function avanzaHab(dt){
   for(const k in s.rec)s.rec[k]=Math.max(0,s.rec[k]-dt);
   const a=s.act;if(!a)return 0;let n=0;a.t+=dt;
   if(a.id==='rayos')while(a.n<3&&a.t>=a.n*PAUSA_RAYO){a.n++;n++}
-  if(a.t>=(a.id==='rayos'?2*PAUSA_RAYO+.7:DURA_OSCURA)){s.act=null;s.rec[a.id]=HABS.find(h=>h.id===a.id).espera}
+  if(a.t>=DURA_HAB[a.id]){s.act=null;s.rec[a.id]=HABS.find(h=>h.id===a.id).espera}
   return n}
 /* REGLAS:fin */
 /* recursos a la deriva: cruzan el camino de la nave, que los atrae cuando pasan cerca */
@@ -1030,7 +1040,8 @@ const FX={
   escudo:[.25,t=>{tono(t,'sine',520,1180,.35,.2);tono(t+.03,'triangle',780,390,.5,.13);ruido(t,'bandpass',4200,1500,.3,.1,5)}],
   recurso:[.05,t=>{tono(t,'sine',880,1320,.12,.16);tono(t+.07,'triangle',1320,1980,.16,.12)}],
   relampago:[.5,t=>{ruido(t,'highpass',5200,700,.22,.55);ruido(t+.03,'lowpass',1500,55,1.5,.75);tono(t,'sawtooth',1900,70,.16,.22);tono(t+.04,'sine',82,26,1.3,.7)}],
-  oscura:[1,t=>{tono(t,'sine',58,27,4.4,.6,.35);for(const[f,g]of[[233,207],[247,196],[349,294],[370,277]])tono(t+.15,'sawtooth',f,g*.5,4,.035,1.1);ruido(t,'bandpass',900,120,4.2,.3,3,.9);tono(t+.6,'sine',740,311,3.2,.05,.9)}],
+  agujeros:[1,t=>{tono(t,'sine',150,38,1.1,.5,.05);tono(t+.2,'sine',46,40,4.2,.4,.5);ruido(t,'bandpass',260,70,4.2,.22,2.5,.5)}],
+  oscura:[1,t=>{for(let i=0;i<16;i++){const u=t+.05+i*.27+Math.random()*.12;ruido(u,'highpass',3600+Math.random()*2600,900,.07+Math.random()*.09,.2)}ruido(t,'lowpass',1300,60,1.3,.7);tono(t,'sine',58,27,4.4,.6,.35);for(const[f,g]of[[233,207],[247,196],[349,294],[370,277]])tono(t+.15,'sawtooth',f,g*.5,4,.035,1.1);ruido(t,'bandpass',900,120,4.2,.3,3,.9);tono(t+.6,'sine',740,311,3.2,.05,.9)}],
   mejora:[.1,t=>[523,659,784,1047].forEach((f,i)=>tono(t+i*.07,'triangle',f,f,.2,.2))],
   rayo:[1,t=>{ruido(t,'bandpass',300,1500,.9,.35,1.5,.25);[55,82.5,110].forEach(f=>tono(t,'sawtooth',f,f*1.5,2.4,.13,.3));tono(t,'sine',900,1500,2.2,.06,.4)}],
   alarma:[2,t=>{for(let i=0;i<3;i++){tono(t+i*.34,'square',620,620,.13,.09);tono(t+i*.34+.15,'square',466,466,.13,.09)}}],
@@ -1164,7 +1175,7 @@ ov.addEventListener('click',e=>{if(!['restartBtn','menuBtn'].includes(e.target.i
 
 function kill(f){const v=VALE[f.t]||10;s.score+=v;s.chat+=v/10;const k=++s.kills;if(k%5==0&&s.shots<7)s.shots++;if(k%30==0)s.beam=4.5;if(k%20==0)s.buff=duracion(10);if(k%50==0)s.laser=true}
 /* habilidades: teclas Z y X, o sus botones en pantalla */
-const lanzaHab=h=>{if(pausado||portada||!usaHab(h))return;if(h.id==='oscura')suena('oscura')};
+const lanzaHab=h=>{if(pausado||portada||!usaHab(h))return;if(h.id==='agujeros')s.act.hoyos=colocaHoyos(s.foes);if(h.id!=='rayos')suena(h.id)};
 addEventListener('keydown',e=>{const h=!e.repeat&&!e.ctrlKey&&!e.metaKey&&HABS.find(h=>h.code===e.code);if(h)lanzaHab(h)});
 $('hab').innerHTML=HABS.map((h,i)=>'<button type="button" id="hab'+i+'" tabindex="-1" hidden><i></i><b>'+h.k+'</b><span></span></button>').join('');
 HABS.forEach((h,i)=>{const b=$('hab'+i);b.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();lanzaHab(h)});b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('click',e=>{if(!e.detail)lanzaHab(h)})});
@@ -1206,11 +1217,18 @@ function descarga(){
 function habilidades(dt){
   for(let n=avanzaHab(dt);n>0;n--)descarga();
   for(const f of s.foes)if(f.cae>0&&(f.cae-=dt)<=0){if(f.hp<=0)continue;if(f.boss){f.hp-=f.max*.34;f.pop=.12;DMG_emit(f.x,f.y,f.z,1-f.hp/f.max)}else f.hp=0;if(f.hp<=0)kill(f)}
-  const a=s.act;if(!a||a.id!=='oscura')return;
+  const a=s.act;if(!a)return;
+  if(a.id==='agujeros'){
+    for(const f of s.foes){if(f.hp<=0)continue;
+      /* un solo agujero por enemigo: los daños no se suman */
+      const h=(a.hoyos||[]).find(h=>Math.hypot(f.x-h.x,f.y-h.y,f.z-h.z)<HOYO.radio+f.r);if(!h)continue;
+      if(!f.boss){const k=Math.min(1,dt*1.2);f.z-=f.vz*HOYO.freno*dt;f.x+=(h.x-f.x)*k;f.y0+=(h.y-f.y0)*k}
+      f.hp-=f.max*(f.boss?HOYO.jefe:HOYO.dano)*dt;f.pop=Math.max(f.pop,.03);DMG_emit(f.x,f.y,f.z,1-f.hp/f.max);if(f.hp<=0)kill(f)}
+    return}
+  if(a.id!=='oscura')return;
   const r=radioOscuro(a.t),l=Math.min(1,a.t/.3)*120;
   for(const f of s.foes){if(f.hp<=0||f.z>-1||f.z<-1.8-l)continue;
-    const k=Math.min(1,dt*1.5),d=Math.hypot(f.x-s.x,f.y-s.y);if(!f.boss){f.x+=(s.x-f.x)*k;f.y0+=(s.y-f.y0)*k}
-    if(d<r+f.r){if(f.boss){f.hp-=f.max*.23*dt;f.pop=.05;DMG_emit(f.x,f.y,f.z,1-f.hp/f.max)}else f.hp=0;if(f.hp<=0)kill(f)}}
+    if(Math.hypot(f.x-s.x,f.y-s.y)<r+f.r){OSCURA.alcanza(f);if(f.boss){f.hp-=f.max*.23*dt;f.pop=.05;DMG_emit(f.x,f.y,f.z,1-f.hp/f.max)}else f.hp=0;if(f.hp<=0)kill(f)}}
   for(const b of s.eb)if(Math.hypot(b.m.position.x-s.x,b.m.position.y-s.y)<r)b.dead=1;
   barreFondo(p=>p.z<-3&&Math.hypot(p.x-s.x,p.y-s.y)<r+.8,0);temblar(.1)}
 
@@ -1421,47 +1439,79 @@ function crearRayo(tramos,ramas,color){
       cinta({x:o[0],y:o[1],z:o[2]},{x:o[0]+Math.cos(an)*k,y:o[1]+Math.sin(an)*k,z:o[2]},amp*.5,w*.5)}
     g.attributes.position.needsUpdate=true;m.visible=true;m.material.opacity=1}}}
 const RAYO_N=crearRayo(7,1,0x9fe4ff);
-/* relámpagos de la habilidad Z: cintas quebradas que miran a la cámara, con el centro blanco y el borde azul */
-const RELAM=(()=>{
-  const B=22,N=14,g=new THREE.BufferGeometry(),p=new Float32Array(B*N*12),l=new Float32Array(B*N*4),ix=[];
+/* cintas quebradas que miran a la cámara: los relámpagos de Z y la electricidad negra de X */
+function crearCintas(B,N,ajustes,fragmentShader){
+  const g=new THREE.BufferGeometry(),p=new Float32Array(B*N*12),l=new Float32Array(B*N*4),ix=[];
   for(let i=0;i<B*N;i++){ix.push(i*4,i*4+1,i*4+2,i*4+2,i*4+1,i*4+3);l.set([-1,1,-1,1],i*4)}
   g.setIndex(ix);g.setAttribute('position',new THREE.BufferAttribute(p,3).setUsage(THREE.DynamicDrawUsage));g.setAttribute('borde',new THREE.BufferAttribute(l,1));
-  const m=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:{o:{value:0}},transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
-    vertexShader:'attribute float borde;varying float b;void main(){b=borde;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:'uniform float o;varying float b;void main(){float c=1.-abs(b);gl_FragColor=vec4((vec3(.16,.42,1.)*c*c*1.1+vec3(.9,.96,1.)*smoothstep(.66,.9,c))*o,1.);}'}));
-  m.frustumCulled=false;m.visible=false;m.renderOrder=4;sc.add(m);
-  const A=new THREE.Vector3(),P=new THREE.Vector3(),C=new THREE.Vector3(),L=new THREE.Vector3(),W=new THREE.Vector3();
-  let metas=[],t=9,sig=0,j=0;
-  const cinta=(a,b,amp,w)=>{const d=Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z),qx=quebrada(N+1,Math.random),qy=quebrada(N+1,Math.random),k=amp*Math.sqrt(d);let li=null;
-    for(let i=0;i<=N;i++){const u=i/N;P.set(a.x+(b.x-a.x)*u+qx[i]*k,a.y+(b.y-a.y)*u+qy[i]*k,a.z+(b.z-a.z)*u);
-      if(i){W.copy(P).sub(A);L.crossVectors(W,C.copy(cam.position).sub(P)).normalize();const r=w*(1+d*u/45);L.multiplyScalar(r);
-        const n=[P.x-L.x,P.y-L.y,P.z-L.z,P.x+L.x,P.y+L.y,P.z+L.z];p.set(li||[A.x-L.x,A.y-L.y,A.z-L.z,A.x+L.x,A.y+L.y,A.z+L.z],j*12);p.set(n,j*12+6);li=n;j++}
-      A.copy(P)}};
-  const traza=()=>{j=0;p.fill(0);const o={x:s.x,y:s.y,z:-3.4};
-    for(let i=0;i<5;i++)cinta(o,{x:s.x+azar(-5,5)*i,y:s.y+azar(-3,3)*i,z:-120},i?.34:.2,i?.36:.8);
-    for(const q of metas.slice(0,B-5))cinta(o,q,.22,.38);
-    g.attributes.position.needsUpdate=true};
+  const m=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:{o:{value:0}},transparent:true,depthWrite:false,side:THREE.DoubleSide,...ajustes,
+    vertexShader:'attribute float borde;varying float b;void main(){b=borde;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader}));
+  m.frustumCulled=false;m.visible=false;
+  const A=new THREE.Vector3(),P=new THREE.Vector3(),C=new THREE.Vector3(),L=new THREE.Vector3(),W=new THREE.Vector3();let j=0;
+  return{m,empieza(){j=0;p.fill(0)},acaba(){g.attributes.position.needsUpdate=true},
+    /* afila: la cinta acaba en punta; si no, se ensancha con la distancia para verse igual a lo lejos */
+    cinta(a,b,amp,w,afila){if(j>=B*N)return;const d=Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z),qx=quebrada(N+1,Math.random),qy=quebrada(N+1,Math.random),k=amp*Math.sqrt(d);let li=null;
+      for(let i=0;i<=N;i++){const u=i/N;P.set(a.x+(b.x-a.x)*u+qx[i]*k,a.y+(b.y-a.y)*u+qy[i]*k,a.z+(b.z-a.z)*u);
+        if(i){W.copy(P).sub(A);L.crossVectors(W,C.copy(cam.position).sub(P)).normalize().multiplyScalar(w*(afila?1-u*.92:1+d*u/45));
+          const n=[P.x-L.x,P.y-L.y,P.z-L.z,P.x+L.x,P.y+L.y,P.z+L.z];p.set(li||[A.x-L.x,A.y-L.y,A.z-L.z,A.x+L.x,A.y+L.y,A.z+L.z],j*12);p.set(n,j*12+6);li=n;j++}
+        A.copy(P)}}}}
+/* relámpagos de la habilidad Z, con el centro blanco y el borde azul */
+const RELAM=(()=>{
+  const B=22,c=crearCintas(B,14,{blending:THREE.AdditiveBlending},'uniform float o;varying float b;void main(){float c=1.-abs(b);gl_FragColor=vec4((vec3(.16,.42,1.)*c*c*1.1+vec3(.9,.96,1.)*smoothstep(.66,.9,c))*o,1.);}'),m=c.m;
+  m.renderOrder=4;sc.add(m);let metas=[],t=9,sig=0;
+  const traza=()=>{c.empieza();const o={x:s.x,y:s.y,z:-3.4};
+    for(let i=0;i<5;i++)c.cinta(o,{x:s.x+azar(-5,5)*i,y:s.y+azar(-3,3)*i,z:-120},i?.34:.2,i?.36:.8);
+    for(const q of metas.slice(0,B-5))c.cinta(o,q,.22,.38);
+    c.acaba()};
   return{m,lanza(q){metas=q.map(f=>({x:f.x,y:f.y,z:f.z}));t=0;sig=0},
     /* se apaga poco a poco, sin parpadear */
     tic(dt){t+=dt;const o=Math.max(0,1-t/.62);m.visible=o>0;if(!m.visible)return;if((sig-=dt)<=0){sig=.06;traza()}m.material.uniforms.o.value=o*o}}})();
-/* materia oscura de la habilidad X: un agujero negro en la proa y un rayo que no refleja luz, solo su borde violeta */
+/* lo negro tapa lo que hay detrás en vez de sumarle luz */
+const TAPA={transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor},
+  RUIDO2='float h(vec2 p){return fract(sin(dot(p,vec2(12.99,78.23)))*43758.55);}float r(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}';
+const matNegro=(u,vertexShader,fragmentShader)=>new THREE.ShaderMaterial({uniforms:u,...TAPA,vertexShader,fragmentShader:'uniform float t,o;'+RUIDO2+fragmentShader});
+/* habilidad X: torrente negro y espeso, de borde dentado, que suelta rayos negros con el filo violeta */
 const OSCURA=(()=>{
-  const g=new THREE.Group(),u={t:enT,o:{value:0}},R3='float h(vec2 p){return fract(sin(dot(p,vec2(12.99,78.23)))*43758.55);}float r(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}';
-  const mat=(vertexShader,fragmentShader)=>new THREE.ShaderMaterial({uniforms:u,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,vertexShader,fragmentShader:'uniform float t,o;'+R3+fragmentShader});
-  const tubo=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,30,1,true).rotateX(-Math.PI/2).translate(0,0,-.5),mat(
-    'varying vec3 q,n,e;void main(){q=position;vec4 w=modelViewMatrix*vec4(position,1.);n=normalMatrix*vec3(position.xy,0.);e=-w.xyz;gl_Position=projectionMatrix*w;}',
-    'varying vec3 q,n,e;void main(){float a=atan(q.y,q.x)/6.28318,f=1.-abs(dot(normalize(n),normalize(e))),v=r(vec2(abs(a)*18.,q.z*26.+t*9.)),w=r(vec2(abs(a)*40.+3.,q.z*9.+t*5.));vec3 c=vec3(.3,.05,.62)*pow(f,3.)*1.3+vec3(.34,.1,.7)*smoothstep(.72,.95,v*.6+w*.4);float k=smoothstep(0.,.12,1.+q.z);gl_FragColor=vec4(c*o*k,.96*o*k);}'));
-  const boca=new THREE.Mesh(new THREE.PlaneGeometry(2,2),mat(
+  const g=new THREE.Group(),c=new THREE.Group(),u={t:enT,o:{value:0}};
+  /* el chorro: la superficie se eriza y las vetas corren hacia delante */
+  const tubo=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,44,36,true).rotateX(-Math.PI/2).translate(0,0,-.5),matNegro(u,
+    'uniform float t;'+RUIDO2+'varying vec3 q,n,e;void main(){q=position;float a=atan(q.y,q.x),z=q.z*34.+t*13.,k=r(vec2(cos(a)*3.+5.,sin(a)*3.+z)),j=r(vec2(a*7.,z*2.3+floor(t*20.)*3.7));vec3 p=position;p.xy*=.84+.2*k+.16*j*j;vec4 w=modelViewMatrix*vec4(p,1.);n=normalMatrix*vec3(position.xy,0.);e=-w.xyz;gl_Position=projectionMatrix*w;}',
+    'varying vec3 q,n,e;void main(){vec2 d=normalize(q.xy);float z=q.z*30.+t*15.,f=1.-abs(dot(normalize(n),normalize(e))),x=r(vec2(d.x*6.+z*.35,d.y*6.+z)),y=r(vec2(d.y*13.-z*.5,d.x*13.+z*1.7)),w=abs(x*.65+y*.35-.5);float filo=smoothstep(.03,.0,w),halo=smoothstep(.13,.0,w);vec3 c=vec3(.2,.04,.44)*halo*.55+vec3(.74,.58,1.)*filo*.8+vec3(.2,.03,.4)*pow(f,5.)*.5;gl_FragColor=vec4(c*o,.985*o);}'));
+  const fin=new THREE.Mesh(new THREE.CircleGeometry(1.02,24),matNegro(u,'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}','void main(){gl_FragColor=vec4(0.,0.,0.,o);}'));fin.position.z=-.995;tubo.add(fin);
+  /* la boca: corona de púas que cambia a saltos, como una descarga */
+  const boca=new THREE.Mesh(new THREE.PlaneGeometry(2,2),matNegro(u,
+    'varying vec2 v;void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    'varying vec2 v;void main(){float d=length(v);if(d>1.)discard;vec2 a=v/max(d,.001);float s=floor(t*16.)*5.3,x=r(a*5.+s),y=r(a*15.-s),z=r(a*3.+t*2.),R=.5+.1*z+.34*x*y+.14*y*y,k=smoothstep(R+.015,R-.015,d),dentro=smoothstep(.36,.47,d),filo=exp(-pow((d-R)*34.,2.)),halo=exp(-pow((d-R)*9.,2.))*.34;vec3 c=vec3(.8,.66,1.)*filo*.9+vec3(.34,.08,.72)*halo;float q=smoothstep(1.,.9,d);gl_FragColor=vec4(c*o*q*dentro,max(k*dentro,filo*.8)*o*q);}'));
+  const e=crearCintas(30,11,TAPA,'uniform float o;varying float b;void main(){float c=1.-abs(b),f=smoothstep(.0,.3,c)*smoothstep(.62,.34,c);gl_FragColor=vec4((vec3(.5,.24,1.)*f*.75+vec3(.85,.75,1.)*pow(f,4.)*.5)*o,smoothstep(.0,.36,c)*o);}');
+  tubo.frustumCulled=fin.frustumCulled=boca.frustumCulled=false;tubo.renderOrder=3;fin.renderOrder=2;boca.renderOrder=4;e.m.renderOrder=5;e.m.visible=true;c.add(tubo,boca);g.add(c,e.m);g.visible=false;sc.add(g);
+  let sig=0,tocados=[];
+  const traza=r=>{e.empieza();const en=(a,l,z)=>({x:s.x+Math.cos(a)*l,y:s.y+Math.sin(a)*l,z});
+    /* hacia los enemigos alcanzados */
+    for(const q of tocados.slice(-8))e.cinta({x:s.x,y:s.y,z:Math.min(-4,q.z+6)},q,.3,.5);
+    /* descargas que escapan de la boca, cada una con su rama */
+    for(let i=0;i<8;i++){const a=i*.785+azar(-.35,.35),l=r*azar(1.5,2.5),f=en(a,l,azar(-9,-3)),m=en(a+azar(-.12,.12),r*1.15,-4);e.cinta(en(a,r*.55,-2.9),f,.42,.34,true);if(i%2)e.cinta(m,en(a+azar(.3,.6)*(i%4-2),l*.85,azar(-10,-4)),.4,.2,true)}
+    /* y las que recorren el chorro por fuera */
+    for(let i=0;i<8;i++){const a=azar(0,6.283),z=azar(-50,-4);e.cinta(en(a,r*1.02,z),en(a+azar(-.9,.9),r*1.15,z-azar(14,40)),.34,.3)}
+    e.acaba()};
+  return{g,alcanza(f){tocados.push({x:f.x,y:f.y,z:f.z,h:s.t+.3})},
+    tic(dt){const a=s.act,si=enOscura()&&!s.over&&s.landing==null;g.visible=si;let v=0;
+      if(si){const r=radioOscuro(a.t);v=Math.min(1,a.t/.2,(DURA_OSCURA-a.t)/.45);u.o.value=e.m.material.uniforms.o.value=v;c.position.set(s.x,s.y,-2.8);tubo.scale.set(r,r,125*Math.min(1,a.t/.3));boca.scale.setScalar(r*1.75);
+        tocados=tocados.filter(q=>q.h>s.t);if((sig-=dt)<=0){sig=menosMov.matches?.16:.055;traza(r)}}
+      else tocados.length=0;
+      sombra(v)}}})();
+/* habilidad C: pequeños agujeros negros, quietos donde se abrieron */
+const HOYOS=(()=>{
+  const g=new THREE.Group(),u={t:enT,o:{value:0}},G2=new THREE.PlaneGeometry(2,2),mt=matNegro(u,
     'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     /* fuera del horizonte, hebras que caen en espiral; dentro, nada */
-    'varying vec2 u;void main(){float d=length(u),a=atan(u.y,u.x),R=.52;if(d>1.)discard;float s=a*3.+log(d+.02)*5.+t*3.2,z=r(vec2(cos(s),sin(s))*2.2+d*3.+t*.6),y=r(vec2(cos(a),sin(a))*7.+vec2(d*5.+t*1.9));float fuera=smoothstep(R,R+.05,d)*smoothstep(1.,R+.04,d),hebra=smoothstep(.38,.85,z*.65+y*.35);vec3 c=vec3(.42,.1,.86)*hebra*fuera*1.2+vec3(.86,.72,1.)*exp(-pow((d-R-.015)*46.,2.))*.95;float al=max(1.-smoothstep(R-.02,R+.02,d),fuera*(.35+.5*hebra));gl_FragColor=vec4(c*o,al*o);}'));
-  tubo.frustumCulled=boca.frustumCulled=false;tubo.renderOrder=3;boca.renderOrder=4;g.add(tubo,boca);g.visible=false;sc.add(g);
-  return{g,tic(){const a=s.act,si=!!a&&a.id==='oscura'&&!s.over&&s.landing==null;g.visible=si;let v=0;
-    if(si){const r=radioOscuro(a.t);v=Math.min(1,a.t/.35,(DURA_OSCURA-a.t)/.45);u.o.value=v;g.position.set(s.x,s.y,-2.8);tubo.scale.set(r,r,120*Math.min(1,a.t/.3));boca.scale.setScalar(r*1.95);boca.quaternion.copy(cam.quaternion)}
-    sombra(v)}}})();
+    'varying vec2 u;void main(){float d=length(u),a=atan(u.y,u.x),R=.52;if(d>1.)discard;float s=a*3.+log(d+.02)*5.+t*3.2,z=r(vec2(cos(s),sin(s))*2.2+d*3.+t*.6),y=r(vec2(cos(a),sin(a))*7.+vec2(d*5.+t*1.9));float fuera=smoothstep(R,R+.05,d)*smoothstep(1.,R+.04,d),hebra=smoothstep(.38,.85,z*.65+y*.35);vec3 c=vec3(.42,.1,.86)*hebra*fuera*1.2+vec3(.86,.72,1.)*exp(-pow((d-R-.015)*46.,2.))*.95;float al=max(1.-smoothstep(R-.02,R+.02,d),fuera*(.35+.5*hebra));gl_FragColor=vec4(c*o,al*o);}');
+  for(let i=0;i<HOYO.n;i++){const m=new THREE.Mesh(G2,mt);m.renderOrder=3;g.add(m)}g.visible=false;sc.add(g);
+  return{g,tic(){const a=s.act,h=a&&a.id==='agujeros'&&!s.over&&s.landing==null&&a.hoyos;g.visible=!!h;if(!h)return;
+    const v=Math.min(1,a.t/.35,(DURA_HAB.agujeros-a.t)/.4);u.o.value=Math.max(0,v);
+    g.children.forEach((m,i)=>{const p=h[i];m.visible=!!p;if(!p)return;m.position.set(p.x,p.y,p.z);m.scale.setScalar(Math.max(.01,3.5*v*(1+.05*Math.sin(a.t*5+i*2))));m.quaternion.copy(cam.quaternion);m.rotateZ(i*1.3)})}}})();
 /* la escena se apaga por los bordes mientras dura la materia oscura */
 function sombra(v){v=Math.round(v*20)/20;if(ui.osc!==v){ui.osc=v;elOsc.style.opacity=v;elOsc.style.visibility=v?'visible':'hidden'}}
-function vistaHab(dt){RELAM.tic(dt);OSCURA.tic()}
+function vistaHab(dt){RELAM.tic(dt);OSCURA.tic(dt);HOYOS.tic()}
 /* lluvia: cientos de gotas en una sola orden de dibujo; las mueve la tarjeta gráfica.
    Vienen de frente, en la misma dirección que las partículas del espacio, y dejan libre el camino de la nave */
 const LLUVIA=(()=>{const n=420,g=new THREE.InstancedBufferGeometry(),b=new THREE.PlaneGeometry(1,1),q=new Float32Array(n*4).map(Math.random);
@@ -1616,7 +1666,7 @@ function hiperTaller(k,dt){const v=hiperK(k),u=HIPER.material.uniforms,l=LLUVIA.
   TQ.set(0,0,-12).project(cam);u.z.value=TQ.z;TQ.set(cam.position.x,cam.position.y-2,-2000).project(cam);u.c.value.set(TQ.x,TQ.y);
   LLUVIA.visible=v>.02;l.o.value=v;l.l.value=1+6*v;l.av.value=(l.av.value+dt*130*v)%7400;l.c.value.set(cam.position.x,cam.position.y);uCL.lluvia.value=Math.max(CL.lluvia,v)}
 /* la batalla se esconde mientras la nave está en el transbordador */
-function escondeBatalla(si){for(const f of s.foes)f.m.visible=!si;for(const p of pups)p.m.visible=!si;for(const r of recu)r.m.visible=!si;for(const b of s.bm)b.m.visible=!si;if(si){borrM.visible=borr.listo=false;borr.f=0;LZ.forEach(m=>m.visible=false);ARC.forEach(l=>l.visible=false);PL.visible=PORTAL.visible=LLUVIA.visible=RAYO_N.m.visible=solGlow.visible=burb.visible=RELAM.m.visible=OSCURA.g.visible=false;sombra(0)}}
+function escondeBatalla(si){for(const f of s.foes)f.m.visible=!si;for(const p of pups)p.m.visible=!si;for(const r of recu)r.m.visible=!si;for(const b of s.bm)b.m.visible=!si;if(si){borrM.visible=borr.listo=false;borr.f=0;LZ.forEach(m=>m.visible=false);ARC.forEach(l=>l.visible=false);PL.visible=PORTAL.visible=LLUVIA.visible=RAYO_N.m.visible=solGlow.visible=burb.visible=RELAM.m.visible=OSCURA.g.visible=HOYOS.g.visible=false;sombra(0)}}
 /* entra: la nave aterriza y después se llama a fin. Con ya=true (cambio de ventana) o movimiento reducido, sin animación */
 function atracar(fin,ya){
   if(!TAL.on)TAL.o={x:ship.position.x,y:ship.position.y,z:ship.position.z,rx:ship.rotation.x,ry:ship.rotation.y,rz:ship.rotation.z,e:ship.scale.x,z0:bgP.position.z,sol:dl.intensity,borde:rim.intensity};
@@ -1911,7 +1961,7 @@ async function montaTaller(){
   /* las habilidades, los recursos y las explosiones también: si no, su primer uso congelaría la partida.
      La onda de muestra no se destruye, para que la gráfica no olvide su programa entre una explosión y otra */
   const onda=new THREE.Mesh(RING,new THREE.MeshBasicMaterial({map:ONDA_T,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));onda.position.z=-20;
-  const ensayaHab=()=>{const r=Object.keys(RECURSOS).map(mkRecurso),v=[RELAM.m,OSCURA.g,frM,brP,burb];r.push(onda);for(const m of r){m.position.z=-20;sc.add(m)}for(const m of v)m.visible=true;ensaya();for(const m of v)m.visible=false;for(const m of r){if(m!==onda)dsp(m);sc.remove(m)}};
+  const ensayaHab=()=>{const r=Object.keys(RECURSOS).map(mkRecurso),v=[RELAM.m,OSCURA.g,HOYOS.g,frM,brP,burb];r.push(onda);for(const m of r){m.position.z=-20;sc.add(m)}for(const m of v)m.visible=true;ensaya();for(const m of v)m.visible=false;for(const m of r){if(m!==onda)dsp(m);sc.remove(m)}};
   const g=await crearModelo(THREE,{juego:true,cede,nave:async(nave,tren)=>{
     await prepara(nave,tren);nave.position.y=-.84;ship.add(nave,tren);for(const o of NAVE_S)o.visible=false;ensaya();await cede();ensayaHab();
     DETALLE.nave=nave;DETALLE.tren=tren;ponTren(0);naveLista()}});
