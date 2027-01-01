@@ -584,7 +584,7 @@ const FUEGO_T=(()=>{const c=document.createElement('canvas');c.width=c.height=12
 /* IMPACTOS:inicio */
 /* Chispas, fuego, fragmentos y sacudidas. Solo visual: no cambia vida, choques ni puntos.
    Todo sale de reservas fijas; durante la partida no se crean objetos, salvo los restos de un jefe. */
-const IMP={ex:{p:0,v:0},ey:{p:0,v:0},temblor:0,t:0,cola:[],restos:[],de:null,vivos:()=>[CH,FR,FU].reduce((n,a)=>n+a.filter(p=>p.t>0).length,0)+IMP.cola.length+IMP.restos.length};
+const IMP={ex:{p:0,v:0},ey:{p:0,v:0},temblor:0,t:0,cola:[],restos:[],de:null,vivos:()=>[CH,FR,FU,LA].reduce((n,a)=>n+a.filter(p=>p.t>0).length,0)+IMP.cola.length+IMP.restos.length};
 const azar=(a,b)=>a+Math.random()*(b-a),V0=()=>({x:0,y:0,z:0,vx:0,vy:0,vz:0,t:0,d:1});
 /* chispas: trazos en una sola llamada de dibujo */
 const CH=Array.from({length:320},()=>Object.assign(V0(),{c:new THREE.Color()})),
@@ -603,6 +603,13 @@ const FR=Array.from({length:90},()=>Object.assign(V0(),{rx:0,ry:0,gx:0,gy:0,k:1}
   frM=new THREE.InstancedMesh(new THREE.SphereGeometry(.15,8,6),frMat,90),frO=new THREE.Object3D(),frC=new THREE.Color(0xffffff);
 frMat.onBeforeCompile=pelicula;frM.frustumCulled=false;
 frO.scale.setScalar(0);frO.updateMatrix();for(let i=0;i<90;i++){frM.setMatrixAt(i,frO.matrix);frM.setColorAt(i,frC)}sc.add(frM);
+/* láminas: lo que se desprende de la nave del jugador. Chapas planas, dobladas e irregulares, nunca esferas */
+const LA=Array.from({length:96},()=>Object.assign(V0(),{rx:0,ry:0,rz:0,gx:0,gy:0,gz:0,a:1,b:1})),
+  laG=(()=>{const g=new THREE.BufferGeometry(),p=[[-.5,-.22,0],[-.12,-.5,.09],[.5,-.3,0],[.3,.16,-.07],[.42,.5,.05],[-.34,.36,.1]];
+    g.setAttribute('position',new THREE.BufferAttribute(new Float32Array([0,1,3, 1,2,3, 0,3,5, 3,4,5].flatMap(i=>p[i])),3));g.computeVertexNormals();return g})(),
+  laMat=new THREE.MeshStandardMaterial({metalness:.75,roughness:.3,side:THREE.DoubleSide}),laM=new THREE.InstancedMesh(laG,laMat,96);
+laMat.onBeforeCompile=pelicula;laM.frustumCulled=false;laM.visible=false;
+frO.scale.setScalar(0);frO.updateMatrix();for(let i=0;i<96;i++){laM.setMatrixAt(i,frO.matrix);laM.setColorAt(i,frC)}sc.add(laM);
 /* CUERPOS:inicio */
 /* choque entre dos esferas rígidas (w = 1/masa; 0 no se mueve): rebote, roce que las hace girar y separación */
 function rebote(a,b,ra,rb,wa,wb){
@@ -650,10 +657,11 @@ const burb=new THREE.Mesh(new THREE.SphereGeometry(2.7,28,18),new THREE.ShaderMa
   fragmentShader:'uniform float o;varying float b;void main(){gl_FragColor=vec4(vec3(.37,1.,.62)*(b*1.5+.05)*o,1.);}'}));
 burb.visible=false;burb.userData.t=0;sc.add(burb);
 const libre=(a,ok)=>a.find(p=>p.t<=0&&(!ok||ok(p)));
-function chispas(x,y,z,n,vel,c,dx,dy){
+/* fina: solo el trazo, sin la cabeza redonda */
+function chispas(x,y,z,n,vel,c,dx,dy,fina){
   if(calidad==='baja')n>>=1;
   for(let i=0;i<n;i++){const p=libre(CH);if(!p)return;const a=azar(0,6.283),e=azar(-.6,1),v=vel*azar(.4,1),q=Math.sqrt(1-Math.min(1,e*e));
-    Object.assign(p,{x,y,z,vx:Math.cos(a)*q*v+(dx||0)*vel*.5,vy:Math.sin(a)*q*v+(dy||0)*vel*.5,vz:e*v});p.t=p.d=azar(.22,.6);p.c.set(c)}}
+    Object.assign(p,{x,y,z,vx:Math.cos(a)*q*v+(dx||0)*vel*.5,vy:Math.sin(a)*q*v+(dy||0)*vel*.5,vz:e*v,fina:!!fina,l:fina?azar(.03,.13):.075});p.t=p.d=azar(.22,.6);p.c.set(c)}}
 /* cada raza arde con su color: Virel, Karkon, Salmar y Aurenn. Una raza nueva sin color usa el fuego normal */
 const FUEGOS=[[0xfff0ff,0xff8ae8,0xa63cf0,0x2a0a50],[0xfff0d8,0xff8a3c,0xe02a1a,0x4a0c08],[0xf0ffff,0x7fe6ff,0x2a86e0,0x082448],[0xfffbe0,0xffd24a,0xd08a12,0x4a2e06]].map(p=>p.map(c=>new THREE.Color(c)));
 const fuegoDe=()=>FUEGOS[(s.lv||0)-1]||FUEGO;
@@ -663,6 +671,13 @@ function trozos(x,y,z,n,k,colores){
     Object.assign(p,{x,y,z,vx:Math.cos(a)*v,vy:Math.sin(a)*v,vz:azar(-3,6),rx:azar(0,6),ry:azar(0,6),gx:azar(-9,9),gy:azar(-9,9),k:azar(.5,1.2)*Math.sqrt(k)});p.t=p.d=azar(1.1,2.1);
     frM.setColorAt(j,colores[i%colores.length])}
   frM.instanceColor.needsUpdate=true}
+/* salen en abanico hacia el lado del golpe (dx,dy), girando; casi todas menores que una esfera de las de antes */
+function laminas(x,y,z,n,dx,dy){
+  if(calidad==='baja')n=Math.ceil(n*.6);
+  for(let i=0;i<n;i++){const j=LA.findIndex(p=>p.t<=0);if(j<0)break;const a=Math.atan2(dy,dx)+azar(-1.15,1.15),v=azar(3,12),t=.07+.24*Math.pow(Math.random(),1.8);
+    Object.assign(LA[j],{x:x+azar(-.5,.5),y:y+azar(-.3,.3),z:z+azar(-.4,.4),vx:Math.cos(a)*v,vy:Math.sin(a)*v,vz:azar(-2,6),rx:azar(0,6),ry:azar(0,6),rz:azar(0,6),gx:azar(-16,16),gy:azar(-16,16),gz:azar(-9,9),a:t*azar(.9,1.5),b:t*azar(.25,.9)});LA[j].t=LA[j].d=azar(.7,1.7);
+    laM.setColorAt(j,CASCO[i%7===0?2:i%3?0:1])}
+  laM.instanceColor.needsUpdate=true}
 function brasas(x,y,z,n,k,pal){
   for(let i=0;i<n;i++){const a=azar(0,6.283),e=azar(-1,1),q=Math.sqrt(1-e*e),v=azar(3,11)*(.6+k*.35);brasa(x,y,z,Math.cos(a)*q*v,Math.sin(a)*q*v,e*v,azar(.7,2),azar(.1,.24),pal[i%3?2:1])}}
 function llama(x,y,z,k,t,humo,pal){
@@ -701,7 +716,7 @@ const CASCO=[0xe6ebf0,0x8496aa,0xe03c14].map(c=>new THREE.Color(c));
 function golpeNave(dx,dy){
   if(IMP.t-(IMP.ultimo??-9)<.12)return;IMP.ultimo=IMP.t;
   const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;
-  const X=s.x+dx*1.2,Y=s.y+dy*.6;chispas(X,Y,-.6,26,13,0xffb070,dx,dy);brasas(X,Y,.3,26,.8,FUEGO);trozos(X,Y,.4,4,.7,CASCO);
+  const X=s.x+dx*1.2,Y=s.y+dy*.6;chispas(X,Y,-.6,20,13,0xffb070,dx,dy,true);laminas(X,Y,.4,26,dx,dy);
   for(let i=0;i<3;i++)llama(X+azar(-.3,.3),Y+azar(-.3,.3),.6,azar(.5,.9),azar(.3,.55));llama(X,Y,.4,.7,1.1,true);
   luzI.color.copy(FUEGO[1]);luz(X,Y,0,3);temblar(.26);
   /* la nave sale empujada y vuelve; solo se ve, no cambia dónde está */
@@ -710,7 +725,7 @@ function golpeNave(dx,dy){
 function ondaEscudo(){burb.userData.t=.45;burb.visible=true;chispas(s.x,s.y,0,16,9,0x7dffb0);luz(s.x,s.y,0,1);temblar(.06)}
 function impactos(dt){
   if(IMP.de!==s){ /* partida nueva */
-    if(IMP.de){for(const a of[CH,FR,FU])for(const p of a)p.t=0;brA.vida.array.fill(0);brA.vida.needsUpdate=true;brHasta=0;IMP.cola.length=0;IMP.restos.forEach(r=>sc.remove(r.m));IMP.restos.length=0;IMP.ex.p=IMP.ex.v=IMP.ey.p=IMP.ey.v=0;IMP.temblor=luzI.intensity=burb.userData.t=0}
+    if(IMP.de){for(const a of[CH,FR,FU,LA])for(const p of a)p.t=0;brA.vida.array.fill(0);brA.vida.needsUpdate=true;brHasta=0;IMP.cola.length=0;IMP.restos.forEach(r=>sc.remove(r.m));IMP.restos.length=0;IMP.ex.p=IMP.ex.v=IMP.ey.p=IMP.ey.v=0;IMP.temblor=luzI.intensity=burb.userData.t=0}
     IMP.de=s}
   IMP.t+=dt;
   for(const e of[IMP.ex,IMP.ey])if(e.p||e.v){e.v+=(-170*e.p-13*e.v)*dt;e.p+=e.v*dt;if(Math.abs(e.p)+Math.abs(e.v)<.002)e.p=e.v=0}
@@ -719,14 +734,18 @@ function impactos(dt){
   const roce=Math.exp(-2.2*dt);
   CH.forEach((p,i)=>{const j=i*6;if(p.t<=0){if(chC[j]||chC[j+1]||chC[j+2]){chC.fill(0,j,j+6);chK.fill(0,i*3,i*3+3)}return}
     p.t-=dt;p.vx*=roce;p.vy=p.vy*roce-3*dt;p.vz*=roce;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;
-    const k=Math.max(0,p.t/p.d),l=.075;chP[j]=p.x;chP[j+1]=p.y;chP[j+2]=p.z;chP[j+3]=p.x-p.vx*l;chP[j+4]=p.y-p.vy*l;chP[j+5]=p.z-p.vz*l;
-    chC[j]=p.c.r*k;chC[j+1]=p.c.g*k;chC[j+2]=p.c.b*k;chC[j+3]=chC[j+4]=chC[j+5]=0;for(let q=0;q<3;q++){chQ[i*3+q]=chP[j+q];chK[i*3+q]=chC[j+q]}});
+    const k=Math.max(0,p.t/p.d),l=p.l;chP[j]=p.x;chP[j+1]=p.y;chP[j+2]=p.z;chP[j+3]=p.x-p.vx*l;chP[j+4]=p.y-p.vy*l;chP[j+5]=p.z-p.vz*l;
+    chC[j]=p.c.r*k;chC[j+1]=p.c.g*k;chC[j+2]=p.c.b*k;chC[j+3]=chC[j+4]=chC[j+5]=0;for(let q=0;q<3;q++){chQ[i*3+q]=chP[j+q];chK[i*3+q]=p.fina?0:chC[j+q]}});
   chH.attributes.position.needsUpdate=chH.attributes.color.needsUpdate=true;
   chG.attributes.position.needsUpdate=chG.attributes.color.needsUpdate=true;
   brM.uniforms.t.value=IMP.t;brP.visible=IMP.t<brHasta;cuerpos();
   FR.forEach((p,i)=>{if(p.t<=0&&!p.v)return;p.t-=dt;if(p.t>.25&&Math.random()<dt*(calidad==='baja'?9:22))brasa(p.x,p.y,p.z,p.vx*.25,p.vy*.25,p.vz*.25,azar(.3,.7),azar(.09,.17),0xff7a2e);p.v=p.t>0;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.rx+=p.gx*dt;p.ry+=p.gy*dt;
     frO.position.set(p.x,p.y,p.z);frO.rotation.set(p.rx,p.ry,0);frO.scale.setScalar(p.v?p.k*Math.min(1,p.t/p.d*2.5):0);frO.updateMatrix();frM.setMatrixAt(i,frO.matrix)});
   frM.instanceMatrix.needsUpdate=true;frM.visible=FR.some(p=>p.v);
+  let hay=false;
+  LA.forEach((p,i)=>{if(p.t<=0&&!p.v)return;p.t-=dt;p.v=p.t>0;hay=hay||p.v;const f=Math.exp(-1.1*dt);p.vx*=f;p.vy*=f;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.rx+=p.gx*dt;p.ry+=p.gy*dt;p.rz+=p.gz*dt;
+    const k=p.v?Math.min(1,p.t/p.d*3):0;frO.position.set(p.x,p.y,p.z);frO.rotation.set(p.rx,p.ry,p.rz);frO.scale.set(p.a*k,p.b*k,p.a*k);frO.updateMatrix();laM.setMatrixAt(i,frO.matrix)});
+  if(hay||laM.visible)laM.instanceMatrix.needsUpdate=true;laM.visible=hay;
   for(const p of FU){if(p.t<=0){p.sp.visible=false;continue}
     p.t-=dt;const k=Math.max(0,p.t/p.d),e=1-k;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.sp.visible=k>0;p.sp.position.set(p.x,p.y,p.z);
     p.sp.scale.setScalar(p.k*(p.humo?1.2+e*2.4:.9+Math.sqrt(e)*1.9));
@@ -845,6 +864,131 @@ function updateDebris(dt){
     if(d.position.z>14){d.position.z=-125-Math.random()*20;d.position.x=(Math.random()-.5)*105;d.position.y=(Math.random()-.5)*62}
   }
 }
+/* RESTOS:inicio */
+/* cementerio orbital: satélites, motores, antenas y trozos de naves a la deriva. Cada resto es una sola malla y todos comparten material.
+   Son decorado: pasan por fuera de la zona de juego y no chocan con nada */
+const RESTOS=(()=>{
+  let sem=7;const al=()=>{sem=sem+0x6D2B79F5|0;let t=Math.imul(sem^sem>>>15,1|sem);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},en=(a,b)=>a+(b-a)*al();
+  const ruido=(x,y,z)=>Math.sin(x*2.1+y*1.3)*Math.cos(y*1.7-z*2.3)+.5*Math.sin(z*4.1+x*3.3-y*2.9);
+  const BLANCO=0xc9d0d6,ACERO=0x7d8790,OSCURO=0x30363d,ORO=0xa9803a,NARANJA=0xa8532a,CELDA=0x14306e;
+  /* quita triángulos según un ruido: deja agujeros y bordes desgarrados */
+  const rasga=(geo,f,k,fuera)=>{const g=geo.index?geo.toNonIndexed():geo,p=g.attributes.position.array,q=[],o=[en(0,9),en(0,9),en(0,9)];
+    for(let i=0;i<p.length;i+=9){const x=(p[i]+p[i+3]+p[i+6])/3,y=(p[i+1]+p[i+4]+p[i+7])/3,z=(p[i+2]+p[i+5]+p[i+8])/3;
+      if(ruido(x*k+o[0],y*k+o[1],z*k+o[2])+(fuera?fuera(x,y,z):0)<f)for(let j=0;j<9;j++)q.push(p[i+j])}
+    const r=new THREE.BufferGeometry();r.setAttribute('position',new THREE.BufferAttribute(new Float32Array(q),3));return r};
+  /* dobla la chapa */
+  const abolla=(geo,a,k)=>{const p=geo.attributes.position,o=en(0,9);for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),n=a*ruido(x*k+o,y*k,z*k-o);p.setXYZ(i,x+n*.5,y+n,z+n*.6)}return geo};
+  const caja=(w,h,d,n)=>new THREE.BoxGeometry(w,h,d,n||1,n||1,n||1),tubo=(a,b,h,n)=>new THREE.CylinderGeometry(a,b,h,n||8),
+    casco=(r,h,a,nr,nh)=>new THREE.CylinderGeometry(r,r,h,nr||22,nh||12,true,0,a),aro=(r,t,a,n)=>new THREE.TorusGeometry(r,t,5,n||18,a||6.2832);
+  /* junta las piezas de un resto en una malla; tipo: 0 metal, 1 célula solar */
+  const arma=crear=>{const pos=[],nor=[],col=[],tip=[],luces=[],c=new THREE.Color(),m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler();
+    const pon=(geo,color,x,y,z,rx,ry,rz,tipo)=>{const g=geo.index?geo.toNonIndexed():geo;g.applyMatrix4(m.compose(new THREE.Vector3(x||0,y||0,z||0),q.setFromEuler(e.set(rx||0,ry||0,rz||0)),new THREE.Vector3(1,1,1)));g.computeVertexNormals();c.set(color);
+      const p=g.attributes.position.array,n=g.attributes.normal.array;for(let i=0;i<p.length;i++){pos.push(p[i]);nor.push(n[i])}for(let i=0;i<p.length/3;i++){col.push(c.r,c.g,c.b);tip.push(tipo||0)}};
+    crear(pon,(x,y,z)=>luces.push([x,y,z]));
+    const g=new THREE.BufferGeometry();for(const[k,a,t]of[['position',pos,3],['normal',nor,3],['color',col,3],['tipo',tip,1]])g.setAttribute(k,new THREE.BufferAttribute(new Float32Array(a),t));
+    g.computeBoundingSphere();SH_G.add(g);return{g,luces,r:g.boundingSphere.radius}};
+  const viga=(pon,l,x,y,z,rx,ry,rz,c)=>{/* celosía de cuatro largueros y diagonales */
+    const o=new THREE.Object3D(),h=new THREE.Object3D();o.position.set(x,y,z);o.rotation.set(rx||0,ry||0,rz||0);o.add(h);
+    const p=(g,a,b,d,rx2,rz2)=>{h.position.set(a,b,d);h.rotation.set(rx2||0,0,rz2||0);o.updateMatrixWorld(true);pon(g.applyMatrix4(h.matrixWorld),c||ACERO)};
+    for(const a of[-.16,.16])for(const d of[-.16,.16])p(caja(.05,l*en(.82,1),.05),a,0,d);
+    for(let i=0;i<l/.45-1;i++)p(caja(.035,.52,.035),i%2?.16:-.16,-l/2+.3+i*.45,0,i%2?.65:-.65),p(caja(.035,.52,.035),0,-l/2+.3+i*.45,i%2?.16:-.16,0,i%2?.65:-.65)};
+  const placaSolar=(pon,w,h,x,y,z,rx,ry,rz,f)=>{/* marco torcido y células que faltan */
+    pon(abolla(rasga(new THREE.PlaneGeometry(w,h,14,7),f,1.5),.12,.9),CELDA,x,y,z,rx,ry,rz,1);
+    const o=new THREE.Object3D(),h2=new THREE.Object3D();o.position.set(x,y,z);o.rotation.set(rx||0,ry||0,rz||0);o.add(h2);
+    for(const[a,b,c,d]of[[0,h/2,w,.07],[0,-h/2,w*.8,.07],[-w/2,0,.07,h],[w*.17,0,.05,h],[-w*.17,0,.05,h]]){h2.position.set(a,b,0);o.updateMatrixWorld(true);pon(caja(c,d,.07).applyMatrix4(h2.matrixWorld),BLANCO)}};
+  const tobera=(pon,r,x,y,z,rx,ry,rz)=>{pon(rasga(new THREE.LatheGeometry([[.34,0],[.4,.18],[.62,.6],[.84,1.1],[1,1.7]].map(p=>new THREE.Vector2(p[0]*r,p[1]*r)),16),.95,1.3/r,(a,b)=>b>1.2*r?.35:-.5),OSCURO,x,y,z,rx,ry,rz)};
+  const HAZ=[
+    /* satélite con un ala entera y la otra arrancada */
+    (pon,luz)=>{pon(abolla(rasga(caja(1.8,2.2,1.8,6),.85,1.1),.1,1.2),ORO);pon(caja(1.45,1.8,1.45),OSCURO);pon(tubo(.5,.62,.5,12),BLANCO,0,1.3,0);
+      pon(tubo(.07,.07,1.6),ACERO,-1.6,0,0,0,0,1.57);placaSolar(pon,4.2,1.7,-4.3,0,0,.25,0,0,.95);
+      pon(tubo(.07,.07,1),ACERO,1.3,-.1,0,0,0,1.25);placaSolar(pon,2,1.6,2.9,-.7,.3,.9,.5,-.5,.45);
+      pon(abolla(rasga(new THREE.SphereGeometry(1,16,7,0,6.2832,0,1.05),.8,1.6),.06,2),BLANCO,.3,-1.5,.5,2.7,0,.3);pon(tubo(.03,.03,1.1),ACERO,.4,-1.9,.6,.3,0,.3);luz(.9,1.15,.9);luz(-6.3,.9,.2)},
+    /* panel solar suelto */
+    (pon,luz)=>{placaSolar(pon,5,2.3,0,0,0,0,0,0,.7);pon(tubo(.09,.09,2.2),ACERO,-3.3,-.1,0,0,0,1.45);pon(caja(.5,.5,.4),OSCURO,-4.4,-.2,0,.3,.4,0);luz(2.5,1.15,.1)},
+    /* turbina abandonada */
+    (pon,luz)=>{pon(rasga(casco(1.15,2.6,6.2832,20,9),.75,1.1),BLANCO,0,.3,0);pon(tubo(.45,.6,3,10),OSCURO,0,.2,0);tobera(pon,1.15,0,-.9,0,3.1416);
+      for(const y of[1.55,.7,-.8])pon(aro(1.17,.09),ACERO,0,y,0,1.5708);
+      for(let i=0;i<13;i++)if(al()<.75)pon(caja(.62,.05,.24),ACERO,Math.cos(i*.483)*.78,1.5+en(-.05,.05),Math.sin(i*.483)*.78,.5,-i*.483,en(-.2,.2));
+      for(let i=0;i<4;i++)pon(tubo(.06,.06,en(1.2,2.2),6),NARANJA,Math.cos(i*1.6)*.72,-.2,Math.sin(i*1.6)*.72,en(-.15,.15),0,en(-.15,.15));luz(1.2,1.5,0)},
+    /* antena doblada en su torre */
+    (pon,luz)=>{pon(abolla(rasga(new THREE.SphereGeometry(2,20,8,0,6.2832,0,.95),.72,.8),.14,1),BLANCO,0,-.4,0);for(let i=0;i<3;i++)pon(tubo(.04,.04,2),ACERO,Math.cos(i*2.1)*.5,1.9,Math.sin(i*2.1)*.5,Math.sin(i*2.1)*-.5,0,Math.cos(i*2.1)*.5);
+      pon(caja(.3,.35,.3),OSCURO,0,2.75,0);viga(pon,2.6,.1,-.2,0,0,0,.1);viga(pon,2,.9,-2.1,.2,.2,0,.9);luz(0,3,0);luz(1.8,-2.8,.3)},
+    /* fragmento de fuselaje con las costillas al aire */
+    (pon,luz)=>{pon(abolla(rasga(casco(2,5,3.5,24,16),.55,.7,(x,y)=>Math.abs(y)>1.9?.55:0),.1,.8),BLANCO,0,0,0,0,0,1.5708);for(let i=0;i<6;i++)pon(aro(1.92,.07,en(2.2,3.6),14),OSCURO,-2.3+i*.92,0,0,0,1.5708,en(-.2,.2));
+      for(let i=0;i<4;i++)pon(caja(en(3,4.8),.08,.08),ACERO,en(-.3,.3),Math.cos(i*.8+.4)*1.9,Math.sin(i*.8+.4)*1.9,en(-.05,.05));pon(rasga(caja(3.6,.08,2.2,7),.6,1.1),NARANJA,0,-.3,.4);for(let i=0;i<4;i++)pon(tubo(.04,.04,en(.8,1.8),5),OSCURO,en(-2.4,2.4),en(-.8,.6),en(-.5,.8),en(-1,1),0,en(-1,1));luz(2.2,1.9,0);luz(-2.2,-.4,1.9)},
+    /* enjambre de esquirlas */
+    (pon,luz)=>{for(let i=0;i<26;i++){const t=en(.18,.75),a=en(0,6.28),d=en(.4,4.2);pon(abolla(rasga(new THREE.PlaneGeometry(t,t*en(.5,1.3),3,3),.9,4),t*.3,3),[BLANCO,ACERO,OSCURO,ORO,NARANJA][i%5],Math.cos(a)*d,en(-1.6,1.6),Math.sin(a)*d,en(0,6),en(0,6),en(0,6))}
+      viga(pon,1.5,1,.4,0,.6,0,.9);luz(1,.5,.2)},
+    /* sección de una nave grande: cubiertas partidas */
+    (pon,luz)=>{pon(abolla(rasga(caja(7,2.6,3.2,11),.62,.55,x=>x>2.4?.6:0),.12,.5),BLANCO);for(const y of[-.75,.1,.95])pon(rasga(caja(6.6,.1,2.9,9),.75,.8,x=>x>2.6?.35:0),OSCURO,.3,y,0);
+      for(let i=0;i<7;i++)pon(caja(.1,2.5,.1),ACERO,-3+i,0,1.5),pon(caja(.1,2.5,.1),ACERO,-3+i,0,-1.5);pon(caja(5,.28,.06),0x0a0e14,-.9,.5,1.66);
+      for(const z of[-.85,.85])tobera(pon,.75,-3.4,-.1,z,0,0,1.5708);viga(pon,3,4.2,.5,.4,0,0,1.3);viga(pon,2.2,3.9,-.8,-.7,.4,0,1.9);luz(-2.6,1.4,1.5);luz(3.2,1.3,-1.4)}];
+  const GRANDES=[
+    /* nave gigantesca partida en dos */
+    (pon,luz)=>{const mitad=(x,rz,l,d)=>{pon(abolla(rasga(new THREE.CylinderGeometry(3.4,4.2,l,10,16,true),.72,.33,(a,b)=>b*d>l*.36?.75:0),.16,.4),BLANCO,x,0,0,0,0,1.5708+rz);pon(new THREE.CylinderGeometry(2.3,2.9,l*.9,8,1),OSCURO,x,0,0,0,0,1.5708+rz);
+        for(let i=0;i<7;i++)pon(aro(3.75,.16,en(4,6.28),16),ACERO,x+(i-3)*l/7.5,(i-3)*l/7.5*rz,0,0,1.5708,0)};
+      mitad(-11,.06,17,-1);mitad(10,-.16,15,1);pon(abolla(rasga(caja(5,3.4,3.2,8),.85,.5),.1,.5),BLANCO,-13,5,0);pon(caja(2.6,1.5,2.2),OSCURO,-13.5,7.3,0);pon(caja(4.4,.35,3.3),0x0a0e14,-13,5.6,0);
+      for(const[y,z]of[[1.7,0],[-1.2,1.9],[-1.2,-1.9]])tobera(pon,1.9,-19,y,z,0,0,1.5708);for(const d of[-1,1]){pon(rasga(caja(8,.35,6,9),.7,.4),ACERO,-10,0,d*6);viga(pon,5,0,d*1.4,d,.2,0,1.2+d*.3)}
+      luz(-13.5,8.4,0);luz(-10,.5,8.8);luz(-10,.5,-8.8);luz(16,3.6,0)},
+    /* estación espacial en ruinas */
+    (pon,luz)=>{pon(abolla(rasga(new THREE.TorusGeometry(10,1.35,9,64,4.9),.95,.35),.16,.4),BLANCO);pon(aro(10,.75,4.5,40),OSCURO);for(let i=0;i<18;i++)pon(aro(1.42,.09,6.2832,10),ACERO,Math.cos(i*.27)*10,Math.sin(i*.27)*10,0,0,-1.5708,0),0;
+      pon(rasga(new THREE.CylinderGeometry(2.1,2.1,8,14,9,true),.9,.5),BLANCO,0,0,0,1.5708);pon(tubo(1.5,1.5,8.6,10),OSCURO,0,0,0,1.5708);
+      for(const[a,l]of[[.3,7.2],[1.9,7.2],[3.5,7.2],[5.2,3.4]])pon(tubo(.42,.42,l,7),ACERO,Math.cos(a)*(2+l/2),Math.sin(a)*(2+l/2),0,0,0,a-1.5708);
+      viga(pon,7,0,0,6.6,1.5708);placaSolar(pon,9,3.6,6,0,8,.3,.2,.1,.75);placaSolar(pon,7,3.6,-5.4,0,8.4,-.5,0,-.2,.3);luz(0,0,10.4);luz(Math.cos(.05)*10,1,1.5);luz(Math.cos(4.7)*10,-10,1.5)}];
+  /* metal envejecido: óxido, quemaduras y juntas sobre la textura de placas; las células solares llevan su rejilla */
+  const mat=new THREE.MeshStandardMaterial({vertexColors:true,metalness:.9,roughness:.5,side:THREE.DoubleSide});SH_M.add(mat);mCache.set('restos',mat);
+  mat.onBeforeCompile=sh=>{pelicula(sh);sh.uniforms.uPiel=PIELES[1];
+    sh.vertexShader='attribute float tipo;varying float vTi;varying vec3 vPo,vNo;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvTi=tipo;vPo=position;vNo=normal;');
+    sh.fragmentShader=`uniform sampler2D uPiel;varying float vTi;varying vec3 vPo,vNo;
+float hR(vec3 p){return fract(sin(dot(p,vec3(12.99,78.23,37.72)))*43758.55);}
+float rR(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hR(i),hR(i+vec3(1,0,0)),f.x),mix(hR(i+vec3(0,1,0)),hR(i+vec3(1,1,0)),f.x),f.y),mix(mix(hR(i+vec3(0,0,1)),hR(i+vec3(1,0,1)),f.x),mix(hR(i+vec3(0,1,1)),hR(i+vec3(1,1,1)),f.x),f.y),f.z);}
+`+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+vec3 ejR=abs(vNo);vec2 uR=ejR.y>=max(ejR.x,ejR.z)?vPo.zx:ejR.x>ejR.z?vPo.zy:vPo.xy;
+vec3 piR=texture2D(uPiel,uR*.3).rgb; /* el grano fino sale de la textura: más barato que calcularlo */
+float oxi=rR(vPo*1.7)*.72+texture2D(uPiel,uR*.83).g*.3,quem=smoothstep(.52,.8,rR(vPo*.55+7.)),metR=1.,rugR=1.;
+if(vTi>.5){vec2 ce=abs(fract(uR*3.2)-.5);float li=smoothstep(.44,.48,max(ce.x,ce.y));diffuseColor.rgb=mix(diffuseColor.rgb*(.7+.6*hR(vec3(floor(uR*3.2),1.))),vec3(.45,.5,.56),li*.7);metR=.75;rugR=.5;}
+else{vec2 ju=abs(fract(uR*vec2(.8,1.15))-.5);diffuseColor.rgb*=piR.r*1.9*(1.-.45*smoothstep(.47,.495,max(ju.x,ju.y)));
+float k=smoothstep(.5,.68,oxi);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.2,.085,.035)*(.5+1.1*piR.g),k*.85);metR=1.-.75*k;rugR=piR.g*2.*(1.+.5*k);}
+diffuseColor.rgb*=1.-.72*quem;if(!gl_FrontFacing)diffuseColor.rgb*=.38;`)
+      .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(roughness*rugR+.25*quem,.12,1.);').replace('#include <metalnessmap_fragment>','float metalnessFactor=metalness*metR*(1.-.5*quem);')};
+  const MODELOS=HAZ.map(arma),MONSTRUOS=GRANDES.map(arma),g=new THREE.Group();sc.add(g);
+  const nuevo=(mo,grande,i)=>{const m=new THREE.Mesh(mo.g,mat),e=grande?[1.25,1.35][i]:en(1,1.5);m.scale.setScalar(e);g.add(m);return{m,mo,grande,r:mo.r*e,i,w:[en(-.12,.12),en(-.12,.12),en(-.1,.1)],fase:en(0,6)}};
+  const lista=[...[0,4,2,6,1,5,3].map((k,i)=>nuevo(MODELOS[k],false,i)),...MONSTRUOS.map((k,i)=>nuevo(k,true,i))];
+  const medio=z=>{const h=(18-z)*Math.tan(cam.fov*Math.PI/360);return{h,w:h*cam.aspect}};
+  /* siempre por fuera del pasillo de juego: a los lados en horizontal; por encima o por debajo en vertical */
+  const coloca=(o,primera)=>{const{m,r}=o;
+    if(o.grande){m.position.z=o.i?-138:-122;const q=medio(m.position.z),l=o.i?1:-1;m.position.x=l*Math.max(r+16,q.w*en(.42,.62));m.position.y=q.w>70?en(4,16):en(24,38)*(o.i?1:-.9);o.v=[-l*en(.5,.8),0,0];m.rotation.set(en(-.5,.5),en(-.6,.6),en(-.4,.4));o.w=[.012,.018*l,.008];return}
+    const z=primera?-150+o.i*23:-165,q=medio(-35),l=o.i%2?1:-1;
+    /* la deriva siempre los aleja del pasillo */
+    const ancho=q.w>XR+14;if(ancho){m.position.set(l*(XR+r+en(4,Math.max(6,q.w*.62-XR))),en(-.6,.62)*q.h,z)}else m.position.set(en(-.8,.8)*q.w,l*(YR+r+en(4,11)),z);
+    o.v=[ancho?l*en(0,.3):en(-.3,.3),ancho?en(-.2,.2):l*en(0,.2),en(5,8)];m.rotation.set(en(0,6),en(0,6),en(0,6))};
+  /* luces de posición que aún funcionan: rojas y azules, con un pulso lento; y polvo metálico que centellea */
+  const faros=lista.flatMap(o=>o.mo.luces.map((p,i)=>({o,p:new THREE.Vector3(...p),c:(o.i+i)%2}))),NF=faros.length,NP=150,N=NF+NP,pg=new THREE.BufferGeometry(),pa=new Float32Array(N*3),da=new Float32Array(N*4);
+  faros.forEach((f,i)=>da.set([f.c?.16:1,f.c?.42:.1,f.c?1:.07,en(0,6.28)],i*4));
+  for(let i=NF;i<N;i++){pa.set([en(-58,58),en(-32,32),en(0,150)],i*3);da.set([.78,.8,.85,-en(.1,6.28)],i*4)}
+  pg.setAttribute('position',new THREE.BufferAttribute(pa,3).setUsage(THREE.DynamicDrawUsage));pg.setAttribute('dato',new THREE.BufferAttribute(da,4));
+  const pu={t:{value:0},alto:{value:720},map:{value:GLOW}},puntos=new THREE.Points(pg,new THREE.ShaderMaterial({uniforms:pu,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+    vertexShader:`attribute vec4 dato;uniform float t,alto;varying vec4 c;void main(){vec3 p=position;float k,l;
+if(dato.w>=0.){k=.12+.88*pow(.5+.5*sin(t*3.+dato.w),5.);l=1.5+.9*k;}else{p.z=mod(p.z+t*6.,150.)-138.;p.x+=sin(t*.2-dato.w*3.)*1.5;k=.18+.82*pow(.5+.5*sin(t*1.7+dato.w*5.),10.);l=.16;}
+vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;float d=max(.1,-m.z);gl_PointSize=clamp(l*projectionMatrix[1][1]*alto*.5/d,1.5,64.);c=vec4(dato.rgb*k*(1.-.6*smoothstep(70.,190.,d)),1.);}`,
+    fragmentShader:'uniform sampler2D map;varying vec4 c;void main(){float a=texture2D(map,gl_PointCoord).a;gl_FragColor=vec4((c.rgb*a+vec3(.8)*c.rgb*smoothstep(.75,1.,a)),1.);}'}));
+  puntos.frustumCulled=false;puntos.onBeforeRender=r=>{pu.alto.value=r.domElement.height};g.add(puntos);
+  const V=new THREE.Vector3();let chispa=2,forma=0;
+  return{g,lista,MODELOS,MONSTRUOS,coloca,
+    tic(dt){pu.t.value=(pu.t.value+dt)%3000;const baja=calidad==='baja';
+      /* se reparten al conocer la pantalla, y otra vez si se gira el móvil */
+      const fo=cam.aspect>1?1:2;if(forma!==fo){forma=fo;for(const o of lista)coloca(o,true)}
+      lista.forEach((o,i)=>{const p=o.m.position,lento=menosMov.matches?.3:1;p.x+=o.v[0]*dt;p.y+=o.v[1]*dt;p.z+=o.v[2]*dt;o.m.rotation.x+=o.w[0]*dt*lento;o.m.rotation.y+=o.w[1]*dt*lento;o.m.rotation.z+=o.w[2]*dt*lento;
+        /* en los equipos lentos flotan menos restos */
+        o.m.visible=!baja||o.grande||i%2===0;
+        if(o.grande){if(Math.abs(p.x)<o.r+14){o.v[0]=-o.v[0];p.x+=o.v[0]*dt*2}if(Math.abs(p.x)>medio(p.z).w*.75+o.r)o.v[0]=-Math.sign(p.x)*Math.abs(o.v[0])}
+        else if(p.z>18+o.r)coloca(o)});
+      faros.forEach((f,i)=>{if(!f.o.m.visible){V.set(0,0,400)}else{f.o.m.updateMatrix();V.copy(f.p).applyMatrix4(f.o.m.matrix)}pa[i*3]=V.x;pa[i*3+1]=V.y;pa[i*3+2]=V.z});pg.attributes.position.needsUpdate=true;
+      /* cortocircuitos: de vez en cuando salta una lluvia de chispas de un resto cercano */
+      if((chispa-=dt)<=0){chispa=azar(1.2,3);const o=lista.find(o=>!o.grande&&o.m.visible&&o.m.position.z>-60&&o.m.position.z<-6);if(o&&!baja){const p=o.m.position;for(let i=0;i<7;i++)brasa(p.x+azar(-1,1),p.y+azar(-1,1),p.z+1,azar(-4,4),azar(-3,4),azar(-2,5),azar(.4,1),azar(.07,.14),0xffb45a)}}},
+    /* las naves de fondo rodean los restos */
+    esquiva(p){for(const o of lista){if(o.grande||!o.m.visible)continue;const q=o.m.position,x=p.x-q.x,y=p.y-q.y,z=p.z-q.z,R=o.r+2.2,d=Math.sqrt(x*x+y*y+z*z);if(d>=R)continue;const l=Math.hypot(x,y)||.01,k=Math.sqrt(Math.max(.01,R*R-z*z));p.x=q.x+(l<.02?1:x/l)*k;p.y=q.y+y/l*k}}}})();
+/* RESTOS:fin */
 /* fondo: imagen del espacio en un plano lejano (fog:false para que no lo coma la niebla) */
 let bgAsp=4/3;
 const bgP=new THREE.Mesh(new THREE.PlaneGeometry(1,1,48,36),new THREE.MeshBasicMaterial({fog:false,depthWrite:false,color:0xc4c4cc}));
@@ -1666,7 +1810,7 @@ function hiperTaller(k,dt){const v=hiperK(k),u=HIPER.material.uniforms,l=LLUVIA.
   TQ.set(0,0,-12).project(cam);u.z.value=TQ.z;TQ.set(cam.position.x,cam.position.y-2,-2000).project(cam);u.c.value.set(TQ.x,TQ.y);
   LLUVIA.visible=v>.02;l.o.value=v;l.l.value=1+6*v;l.av.value=(l.av.value+dt*130*v)%7400;l.c.value.set(cam.position.x,cam.position.y);uCL.lluvia.value=Math.max(CL.lluvia,v)}
 /* la batalla se esconde mientras la nave está en el transbordador */
-function escondeBatalla(si){for(const f of s.foes)f.m.visible=!si;for(const p of pups)p.m.visible=!si;for(const r of recu)r.m.visible=!si;for(const b of s.bm)b.m.visible=!si;if(si){borrM.visible=borr.listo=false;borr.f=0;LZ.forEach(m=>m.visible=false);ARC.forEach(l=>l.visible=false);PL.visible=PORTAL.visible=LLUVIA.visible=RAYO_N.m.visible=solGlow.visible=burb.visible=RELAM.m.visible=OSCURA.g.visible=HOYOS.g.visible=false;sombra(0)}}
+function escondeBatalla(si){RESTOS.g.visible=!si;for(const f of s.foes)f.m.visible=!si;for(const p of pups)p.m.visible=!si;for(const r of recu)r.m.visible=!si;for(const b of s.bm)b.m.visible=!si;if(si){borrM.visible=borr.listo=false;borr.f=0;LZ.forEach(m=>m.visible=false);ARC.forEach(l=>l.visible=false);PL.visible=PORTAL.visible=LLUVIA.visible=RAYO_N.m.visible=solGlow.visible=burb.visible=RELAM.m.visible=OSCURA.g.visible=HOYOS.g.visible=false;sombra(0)}}
 /* entra: la nave aterriza y después se llama a fin. Con ya=true (cambio de ventana) o movimiento reducido, sin animación */
 function atracar(fin,ya){
   if(!TAL.on)TAL.o={x:ship.position.x,y:ship.position.y,z:ship.position.z,rx:ship.rotation.x,ry:ship.rotation.y,rz:ship.rotation.z,e:ship.scale.x,z0:bgP.position.z,sol:dl.intensity,borde:rim.intensity};
@@ -1961,7 +2105,7 @@ async function montaTaller(){
   /* las habilidades, los recursos y las explosiones también: si no, su primer uso congelaría la partida.
      La onda de muestra no se destruye, para que la gráfica no olvide su programa entre una explosión y otra */
   const onda=new THREE.Mesh(RING,new THREE.MeshBasicMaterial({map:ONDA_T,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));onda.position.z=-20;
-  const ensayaHab=()=>{const r=Object.keys(RECURSOS).map(mkRecurso),v=[RELAM.m,OSCURA.g,HOYOS.g,frM,brP,burb];r.push(onda);for(const m of r){m.position.z=-20;sc.add(m)}for(const m of v)m.visible=true;ensaya();for(const m of v)m.visible=false;for(const m of r){if(m!==onda)dsp(m);sc.remove(m)}};
+  const ensayaHab=()=>{const r=Object.keys(RECURSOS).map(mkRecurso),v=[RELAM.m,OSCURA.g,HOYOS.g,frM,laM,brP,burb];r.push(onda);for(const m of r){m.position.z=-20;sc.add(m)}for(const m of v)m.visible=true;ensaya();for(const m of v)m.visible=false;for(const m of r){if(m!==onda)dsp(m);sc.remove(m)}};
   const g=await crearModelo(THREE,{juego:true,cede,nave:async(nave,tren)=>{
     await prepara(nave,tren);nave.position.y=-.84;ship.add(nave,tren);for(const o of NAVE_S)o.visible=false;ensaya();await cede();ensayaHab();
     DETALLE.nave=nave;DETALLE.tren=tren;ponTren(0);naveLista()}});
@@ -1989,7 +2133,7 @@ function frame(n){
     ship.visible=!s.over||s.won;const turbulence=s.shake;ship.position.set(s.x+Math.sin(s.t*71)*turbulence*.22+IMP.ex.p,s.y+Math.cos(s.t*59)*turbulence*.16+IMP.ey.p,0);girarNave(dt);ship.rotation.set(giro.x.p+Math.cos(s.t*67)*turbulence*.07,giro.y.p,giro.z.p+Math.sin(s.t*83)*turbulence*.09);pf.scale.x=Math.max(0,s.hp/100)*2.4;
     const ab=bajada();ship.position.z=-38*ab*ab;ship.scale.setScalar(1-.3*ab);pf.visible=s.landing==null&&!portada;
     if(s.over)DOMA.t=9;domar(real);
-    updateDebris(dt);
+    updateDebris(dt);RESTOS.tic(dt);
     const th=Math.min(1,Math.hypot(s.vx,s.vy)/17),fl=performance.now()/1000;
     flames.forEach((f,i)=>{const inner=i%2===1,w=inner?.6:1,len=(1.15+th*1.05)*(1+.14*Math.sin(fl*42+i*2.3))*1.2*(inner?.55:1);f.scale.set(w*(1+.1*Math.sin(fl*33+i)),len,w);
       /* la llama se queda atrás cuando la nave se mueve */
@@ -2418,7 +2562,7 @@ function place(f, dt) {
   f.t += dt;
   f.ships.forEach((p, i) => {
     if (p.dead) return;
-    vuela(f, p, f.ships[1 - i], dt); if (enTaller()) rodea(p);
+    vuela(f, p, f.ships[1 - i], dt); if (enTaller()) rodea(p); else RESTOS.esquiva(p);
     p.g.position.set(p.x, p.y, p.z);
     /* el modelo tiene la proa en -z y el techo en +y */
     EJE_Y.copy(p.u); EJE_Z.copy(p.n).negate(); EJE_X.crossVectors(EJE_Y, EJE_Z);

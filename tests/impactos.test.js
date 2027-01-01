@@ -10,7 +10,7 @@ function mundo(reducido) {
   const sc = new THREE.Scene(), giro = { z: { p: 0, v: 0 }, y: { p: 0, v: 0 }, x: { p: 0, v: 0 } };
   const s = { x: 0, y: 0, hp: 100, foes: [] };
   const api = new Function('THREE', 'Q', 'sc', 's', 'giro', 'GLOW', 'DMG_SMOKE_T', 'FUEGO_T', 'burst', 'menosMov', 'calidad',
-    trozo('MODELOS') + trozo('IMPACTOS') + ';return {mkFoe,golpe,golpeNave,ondaEscudo,estallar,impactos,IMP,FU,FUEGO,FUEGOS,fuegoDe}')(
+    trozo('MODELOS') + trozo('IMPACTOS') + ';return {LA,FR,CH,brG,laG,mkFoe,golpe,golpeNave,ondaEscudo,estallar,impactos,IMP,FU,FUEGO,FUEGOS,fuegoDe}')(
     THREE, Math.PI / 2, sc, s, giro, new THREE.Texture(), new THREE.Texture(), new THREE.Texture(), () => {}, { matches: !!reducido }, 'alta');
   return { sc, s, giro, ...api };
 }
@@ -70,4 +70,11 @@ test('la nave recibe el empujón y vuelve a su sitio', () => {
   assert.ok(min < -.15 && min > -.8, String(min)); corre(w, 1); assert.equal(w.IMP.ex.p, 0);
   const lento = mundo(); lento.golpeNave(1, 1); for (let i = 0; i < 60; i++) { lento.impactos(.05); assert.ok(Math.abs(lento.IMP.ex.p) < 1, 'estable a 20 cuadros'); }
   const r = mundo(true); r.golpeNave(1, 0); corre(r, .1); assert.equal(r.IMP.ex.p, 0, 'movimiento reducido');
+});
+
+test('un golpe en la nave suelta láminas planas y trazos, sin esferas', () => {
+  const w = mundo(); w.golpeNave(1, 0); const v = w.LA.filter(p => p.t > 0);
+  assert.ok(v.length > 12); assert.equal(w.FR.filter(p => p.t > 0).length, 0); assert.ok(w.CH.filter(p => p.t > 0).every(p => p.fina)); assert.ok(w.brG.attributes.vida.array.every(x => x === 0), 'sin brasas redondas');
+  assert.ok(v.every(p => p.a <= .47 && p.b < p.a)); assert.ok(v.filter(p => p.a < .25).length > v.length / 2, 'la mayoría, más pequeñas'); assert.ok(v.reduce((n, p) => n + p.vx, 0) > 0, 'hacia el lado del golpe');
+  corre(w, 2); assert.equal(w.LA.filter(p => p.t > 0).length, 0);
 });

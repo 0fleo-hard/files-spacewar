@@ -44,6 +44,10 @@ de esta lista y se anota en su versión.
 - Habilidades que se ensamblan en el taller: Z, tres relámpagos que no dejan a nadie
   con vida por delante; X, un torrente negro cargado de electricidad, con el doble de
   radio que el rayo azul; C, pequeños agujeros negros que retienen y desgastan.
+- Cementerio orbital: satélites rotos, paneles, turbinas, antenas, fuselajes, una nave
+  gigantesca partida en dos y una estación en ruinas, con metal oxidado, luces rojas y
+  azules, chispas y polvo metálico. Son decorado: no chocan con la nave.
+- Los golpes arrancan de la nave láminas de metal y chispas finas, en vez de esferas.
 - Al salir de la pausa no hay cuenta atrás: salto en hipervelocidad y la nave se coloca
   poco a poco, domando la velocidad.
 - Averías: chocar sin escudo estropea una parte al azar hasta que la repares.
