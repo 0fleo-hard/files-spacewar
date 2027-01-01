@@ -22,7 +22,7 @@ for (const [t, p] of Object.entries(RIVALES)) test(t + ' da ' + p + ' puntos y u
   const r = monta().baja(t); assert.equal(r.s().score, p); assert.equal(r.s().kills, 1);
 });
 test('todas las bajas dicen qué enemigo era', () => {
-  assert.equal(html.match(/\bkill\(\)/g), null); assert.equal(html.match(/<=0\)kill\([fg]\)/g).length, 4);
+  assert.equal(html.match(/\bkill\(\)/g), null); assert.equal(html.match(/<=0\)kill\([fg]\)/g).length, 6);
 });
 test('las mejoras por bajas no cambian', () => {
   const r = monta(); for (let i = 0; i < 5; i++) r.baja('avispa'); assert.equal(r.s().shots, 2);

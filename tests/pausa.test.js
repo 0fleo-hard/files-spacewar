@@ -9,9 +9,9 @@ function monta(s = { over: false }, enMenu = false) {
   const $ = i => el[i] ??= { id: i, style: {}, textContent: '', attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, focus() { r.foco = i; }, blur() {}, addEventListener(t, f) { this[t] = f; } };
   const doc = { hidden: false, activeElement: $('nada'), addEventListener(t, f) { oye[t] = f; } };
   const api = new Function('$', 'document', 'addEventListener', 's', 'reset', 'clearInput', 'silencia', 'duerme', 'ajusta', 'SON', 'R', 'sc', 'cam', 'setTimeout', 'clearTimeout', 'guardaRecord', 'cronica', 'contada', 'isBtn', 'menosMov', 'XR', 'cl', 'innerWidth', 'innerHeight', 'atracar', 'zarpar', 'cierraTaller', 'pintaTaller', 'PIEZAS', 'TAL',
-    bloque + ';return {pausar,continuar,paseo,ve:()=>pausado,enPortada:()=>portada,contada:()=>contada}')($, doc, (t, f) => { oye[t] = f; }, s, () => r.reinicios++, () => r.limpias++, v => { r.mudo = v; }, v => { r.dormido = v; }, k => { r.SON[k] = !r.SON[k]; },
+    bloque + ';return {pausar,paseo,ve:()=>pausado,enPortada:()=>portada,contada:()=>contada}')($, doc, (t, f) => { oye[t] = f; }, s, () => r.reinicios++, () => r.limpias++, v => { r.mudo = v; }, v => { r.dormido = v; }, k => { r.SON[k] = !r.SON[k]; },
     r.SON = { fx: true, mus: true }, { render() { r.dibujos++; } }, 0, 0, f => espera.push(f), () => { espera.length = 0; }, () => {}, () => 'canon', true, e => !!e.boton, { matches: false }, 9, (v, a, b) => Math.max(a, Math.min(b, v)), 1280, 720,
-    (f, ya) => { r.sinAnimar = ya; f(); }, f => { r.despegues = (r.despegues || 0) + 1; f(); }, () => { r.cortes = (r.cortes || 0) + 1; }, () => {}, [1, 2], { on: false });
+    (f, ya) => { espera.length = 0; r.sinAnimar = ya; f(); }, f => { r.despegues = (r.despegues || 0) + 1; espera.push(f); }, () => { r.cortes = (r.cortes || 0) + 1; }, () => {}, [1, 2], { on: false });
   r.tecla = (code, repeat = false) => oye.keydown({ code, repeat, preventDefault: () => r.frenadas++ });
   r.tiempo = () => { const f = espera.shift(); if (f) f(); return !!f; };
   r.listo = () => { while (r.tiempo()); };
@@ -21,9 +21,9 @@ function monta(s = { over: false }, enMenu = false) {
 test('existe el bloque PAUSA y el juego se detiene con él', () => {
   assert.ok(bloque); assert.match(html, /if\(!document\.hidden&&!pausado\)\{\n\s*upd\(dt\)/);
 });
-for (const k of ['KeyP', 'Escape']) test(k + ' pausa y continúa con cuenta atrás', () => {
+for (const k of ['KeyP', 'Escape']) test(k + ' pausa y, al continuar, el control vuelve cuando acaba el despegue', () => {
   const p = monta(); p.tecla(k); assert.equal(p.ve(), true); assert.equal(p.mudo, true); assert.equal(p.limpias, 1); assert.equal(p.foco, 'paCont');
-  p.tecla(k); assert.equal(p.ve(), true, 'espera a la cuenta atrás'); assert.equal(p.el.paN.textContent, 3);
+  p.tecla(k); assert.equal(p.ve(), true, 'espera al despegue'); assert.doesNotMatch(html, /id="paN"/);
   p.listo(); assert.equal(p.ve(), false); assert.equal(p.mudo, false);
 });
 test('mantener la tecla pulsada no abre y cierra sin parar', () => {
@@ -32,10 +32,10 @@ test('mantener la tecla pulsada no abre y cierra sin parar', () => {
 test('seguir con espacio pulsado al pausar no cierra el menú', () => {
   const p = monta(); p.tecla('KeyP'); p.tecla('Space', true); assert.equal(p.frenadas, 1);
 });
-test('cambiar de ventana o de aplicación pausa, y también corta la cuenta atrás', () => {
+test('cambiar de ventana o de aplicación pausa, y también corta el despegue', () => {
   let p = monta(); p.oye.blur(); assert.equal(p.ve(), true);
   p = monta(); p.doc.hidden = true; p.oye.visibilitychange(); assert.equal(p.ve(), true);
-  p.continuar(); p.tiempo(); p.oye.blur(); p.listo(); assert.equal(p.ve(), true);
+  p.tecla('KeyP'); p.oye.blur(); p.listo(); assert.equal(p.ve(), true);
 });
 test('con la partida terminada no hay pausa, pero sí silencio fuera de la app', () => {
   const p = monta({ over: true }); p.tecla('KeyP'); assert.equal(p.ve(), false);
@@ -85,4 +85,8 @@ test('detrás del menú la nave se mueve, pero no hay enemigos ni puntos', () =>
 test('pausar aterriza en el transbordador y abre el taller; cambiar de ventana lo abre sin animación', () => {
   const p = monta(); p.tecla('KeyP'); assert.equal(p.sinAnimar, false); assert.match(p.el.pa.className, /taller tB/); p.el.paCont.click(); assert.equal(p.despegues, 1); p.listo(); assert.equal(p.ve(), false);
   p.oye.blur(); assert.equal(p.sinAnimar, true); p.el.paRe.click(); assert.equal(p.cortes, 1);
+});
+
+test('pulsar P durante el despegue vuelve al taller', () => {
+  const p = monta(); p.tecla('KeyP'); p.tecla('KeyP'); p.tecla('KeyP'); p.listo(); assert.equal(p.ve(), true);
 });

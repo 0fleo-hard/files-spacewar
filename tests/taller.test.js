@@ -5,8 +5,8 @@ const html = fs.readFileSync(path.join(__dirname, '..', process.env.JUEGO || '',
 const reglas = html.split('/* REGLAS:inicio */')[1].split('/* REGLAS:fin */')[0];
 const PARTES = ['casco', 'alas', 'canones', 'motores', 'escudo', 'cabina'];
 function monta(o = {}) {
-  const s = { hp: 100, shield: 0, chat: 0, av: {}, ...o, mej: { ...Object.fromEntries(PARTES.map(p => [p, 0])), ...o.mej } };
-  return Object.assign(new Function('s', reglas + ';return{danoChoque,blindaje,velocidad,cadencia,duracion,golpesEscudo,averia,hayQueReparar,repara,mejora,REPARAR,MEJORAR}')(s), { s });
+  const s = { hp: 100, shield: 0, chat: 0, av: {}, hab: {}, rec: {}, act: null, over: false, landing: null, ...o, mat: { al: 0, ur: 0, ...o.mat }, mej: { ...Object.fromEntries(PARTES.map(p => [p, 0])), ...o.mej } };
+  return Object.assign(new Function('s', reglas + ';return{danoChoque,blindaje,velocidad,cadencia,duracion,golpesEscudo,averia,hayQueReparar,repara,mejora,REPARAR,MEJORAR,HABS,ensambla,usaHab,avanzaHab}')(s), { s });
 }
 const cerca = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, a + ' no es ' + b);
 
@@ -27,9 +27,9 @@ test('reparar cobra, arregla y no cobra si no hace falta o no alcanza', () => {
   assert.equal(t.repara('alas'), true); assert.deepEqual([t.s.av.alas, t.s.chat], [false, 35]); assert.equal(t.repara('motores'), false);
   assert.equal(t.repara('escudo'), true); assert.deepEqual([t.s.shield, t.s.chat], [1, 15]); t.s.shield = 0; assert.equal(t.repara('escudo'), false); assert.equal(t.s.chat, 15);
 });
-test('mejorar cuesta 50, 100 y 150, y se para en el nivel 3', () => {
-  const t = monta({ chat: 310 }); for (const q of [260, 160, 10]) { assert.equal(t.mejora('alas'), true); assert.equal(t.s.chat, q); }
-  t.s.chat = 999; assert.equal(t.mejora('alas'), false); assert.deepEqual([t.s.mej.alas, t.s.chat], [3, 999]);
+test('mejorar cuesta 50, 100 y 150 más aluminio y uranio, y se para en el nivel 3', () => {
+  const t = monta({ chat: 310, mat: { al: 20, ur: 5 } }); for (const q of [260, 160, 10]) { assert.equal(t.mejora('alas'), true); assert.equal(t.s.chat, q); }
+  assert.deepEqual(t.s.mat, { al: 0, ur: 0 }); t.s.chat = 999; assert.equal(t.mejora('alas'), false); assert.deepEqual([t.s.mej.alas, t.s.chat], [3, 999]);
 });
 test('chocar avería partes distintas, hasta cuatro', () => {
   const t = monta(), q = new Set(); for (let i = 0; i < 4; i++) q.add(t.averia()); assert.equal(q.size, 4); assert.equal(t.averia(), null);
@@ -39,4 +39,28 @@ test('el escudo gasta un golpe cada vez y el enemigo que choca con él se destru
 });
 test('una partida nueva empieza sin chatarra, averías ni mejoras', () => {
   assert.match(html, /shield:0,chat:0,av:\{\},mej:\{casco:0,alas:0,canones:0,motores:0,escudo:0,cabina:0\}/);
+});
+
+test('sin aluminio o uranio no se mejora ni se ensambla, y no se cobra nada', () => {
+  const t = monta({ chat: 500, mat: { al: 9, ur: 50 }, mej: { alas: 1 } }); assert.equal(t.mejora('alas'), false); assert.equal(t.ensambla(t.HABS[0]), false); assert.deepEqual([t.s.chat, t.s.mat], [500, { al: 9, ur: 50 }]);
+});
+test('una habilidad se ensambla una vez y solo entonces se puede usar', () => {
+  const t = monta({ chat: 500, mat: { al: 60, ur: 40 } }), [z, x] = t.HABS; assert.deepEqual([z.code, x.code], ['KeyZ', 'KeyX']);
+  assert.equal(t.usaHab(z), false); assert.equal(t.ensambla(z), true); assert.equal(t.ensambla(z), false); assert.deepEqual([t.s.chat, t.s.mat], [380, { al: 35, ur: 32 }]); assert.equal(t.ensambla(x), true);
+  assert.equal(t.usaHab(z), true); assert.equal(t.usaHab(x), false, 'una a la vez');
+});
+test('Z lanza tres descargas separadas 2 segundos y luego se recarga', () => {
+  const t = monta({ hab: { rayos: true } }), cuando = []; t.usaHab(t.HABS[0]);
+  for (let i = 1; i <= 600; i++) for (let n = t.avanzaHab(.01); n > 0; n--) cuando.push(i / 100);
+  assert.equal(cuando.length, 3); cerca(cuando[0], .01); assert.ok(Math.abs(cuando[1] - 2) < .02 && Math.abs(cuando[2] - 4) < .02, cuando.join());
+  assert.equal(t.s.act, null); assert.equal(t.usaHab(t.HABS[0]), false); for (let i = 0; i < 300; i++) t.avanzaHab(.1); assert.equal(t.usaHab(t.HABS[0]), true);
+});
+test('X dura 4,5 segundos y su radio es el doble que el del rayo azul', () => {
+  const t = monta({ hab: { oscura: true } }); t.usaHab(t.HABS[1]); let d = 0; while (t.s.act && d < 9) { t.avanzaHab(.01); d += .01; } assert.ok(Math.abs(d - 4.5) < .03);
+  const bw = new Function(html.match(/^const bw=.*$/m)[0] + 'return bw')(), radio = new Function('bw', html.match(/^const radioOscuro=.*$/m)[0] + 'return radioOscuro')(bw);
+  let azul = 0, negro = 0; for (let e = 0; e < 4.5; e += .005) { azul = Math.max(azul, bw(e) / 2); negro = Math.max(negro, radio(e)); } assert.ok(Math.abs(negro / azul - 2) < .02, negro / azul + ' veces');
+});
+
+test('los efectos de habilidades y explosiones se preparan al cargar, no en su primer uso', () => {
+  assert.match(html, /v=\[RELAM\.m,OSCURA\.g,frM,brP,burb\]/); assert.match(html, /ensaya\(\);await cede\(\);ensayaHab\(\);/); assert.match(html, /if\(m!==onda\)dsp\(m\)/);
 });

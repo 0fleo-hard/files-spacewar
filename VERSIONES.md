@@ -37,6 +37,14 @@ de esta lista y se anota en su versión.
 - Taller de mantenimiento: la nave en el centro y una línea a cada parte. Cada parte se
   repara y se mejora hasta 3 niveles.
 - Chatarra: la sueltan los enemigos y paga el taller. Los puntos no se gastan.
+- La nave de la partida es ya la misma que la del taller, con el tren recogido en vuelo.
+  Los propulsores echan fuego: azul en la tobera y naranja en la punta.
+- Materiales: chatarra, aluminio y uranio a la deriva. La nave los atrae al pasar cerca
+  y los jefes sueltan más. Pagan las mejoras y las habilidades.
+- Habilidades que se ensamblan en el taller: Z, tres relámpagos que no dejan a nadie
+  con vida por delante; X, un rayo de materia oscura con el doble de radio.
+- Al salir de la pausa no hay cuenta atrás: salto en hipervelocidad y la nave se coloca
+  poco a poco, domando la velocidad.
 - Averías: chocar sin escudo estropea una parte al azar hasta que la repares.
 - Arreglado: el escudo no protegía de los choques; el golpe llegaba un instante después.
 - La plataforma y la nave posada tienen modelo detallado: torre con radar, focos de

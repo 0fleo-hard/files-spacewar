@@ -27,14 +27,14 @@ test('el taller usa solo el plano y tiene seis partes', () => {
 
 test('el modelo detallado no bloquea ni rompe la pausa si falta o falla', () => {
   const b = html.slice(html.indexOf('/* se monta a trozos'), html.indexOf('/* MODELO3D:fin */'));
-  const crea = new Function('NODRIZA', 'BALIZAS', 'FAROLAS', 'NAVE_S', 'setTimeout', 'console', b + 'return{DETALLE,ponDetalle,cambiaNave}');
+  const crea = new Function('NODRIZA', 'BALIZAS', 'FAROLAS', 'NAVE_S', 'setTimeout', 'console', b + 'return{DETALLE,ponDetalle,ponTren}');
   const vieja = { visible: true }, casco = { visible: true }; let arranca;
   const t = crea({ children: [vieja] }, {}, [], [casco], f => { arranca = f; }, console);
   assert.equal(typeof arranca, 'function');
-  t.ponDetalle(); t.cambiaNave(true); assert.equal(vieja.visible, true); assert.equal(casco.visible, true);
-  t.DETALLE.base = { visible: false }; t.DETALLE.nave = { visible: false };
-  t.ponDetalle(); t.cambiaNave(true); assert.deepEqual([vieja.visible, casco.visible, t.DETALLE.base.visible, t.DETALLE.nave.visible], [false, false, true, true]);
-  t.cambiaNave(false); assert.deepEqual([casco.visible, t.DETALLE.nave.visible], [true, false]);
+  t.ponDetalle(); t.ponTren(1); assert.equal(vieja.visible, true); assert.equal(casco.visible, true);
+  t.DETALLE.base = { visible: false }; t.DETALLE.tren = { scale: {}, position: {} };
+  t.ponDetalle(); assert.deepEqual([vieja.visible, t.DETALLE.base.visible], [false, true]);
+  t.ponTren(0); assert.equal(t.DETALLE.tren.visible, false); t.ponTren(1); assert.equal(t.DETALLE.tren.visible, true); assert.ok(Math.abs(t.DETALLE.tren.position.y + .84) < 1e-9);
   assert.match(b, /montaTaller\(\)\.catch/);
 });
 
@@ -74,8 +74,17 @@ test('la foto de la órbita se pone y se quita sin perder el fondo del juego', (
 });
 test('las imágenes de las partes no se ocultan en pantallas bajas', () => assert.doesNotMatch(html, /\.cu\{display:none/));
 
-test('la entrada y la salida del taller son cortas, y la nave posada se queda quieta', () => {
+test('la entrada dura poco, la salida unos 2,6 segundos, y la nave posada se queda quieta', () => {
   const avance = new Function(html.match(/^const avance=.*$/m)[0] + 'return avance')();
   const dura = (dir, k) => { let t = 0; while (k >= 0 && k <= 1 && t < 20) { k += avance(dir, k, .01); t += .01; } return t; };
-  assert.equal(avance(0, 1, .05), 0); assert.ok(dura(1, 0) < 2.8); assert.ok(dura(-1, 1) < 1.1);
+  assert.equal(avance(0, 1, .05), 0); assert.ok(dura(1, 0) < 2.8); const sale = dura(-1, 1); assert.ok(sale > 2.3 && sale < 2.9, 'sale en ' + sale);
+});
+
+test('la partida y la pausa usan la misma nave, y Despegar espera a que esté montada', () => {
+  assert.match(html, /for\(const o of NAVE_S\)o\.visible=false/); assert.doesNotMatch(html, /cambiaNave/); assert.match(html, /function despegar\(\)\{if\(faltaNave\(\)\)/); assert.match(html, /DETALLE\.fallo=true;[^\n]*naveLista\(\)/);
+});
+
+test('al volver, la nave doma la velocidad: se balancea cada vez menos y acaba en su sitio', () => {
+  const vaiven = new Function(html.match(/^const vaiven=.*$/m)[0] + 'return vaiven')(), tope = (a, b) => { let m = 0; for (let t = a; t < b; t += .02) m = Math.max(m, Math.abs(vaiven(t).x)); return m; };
+  assert.ok(Math.abs(vaiven(0).x) < 1e-9 && Math.abs(vaiven(0).z) < 1e-9); assert.ok(tope(0, 1) > 2 * tope(1.2, 2.2)); assert.ok(tope(1.2, 2.2) > 2 * tope(2.4, 3.4)); assert.ok(tope(3.6, 5) < .01); assert.equal(vaiven(4).x, 0);
 });
