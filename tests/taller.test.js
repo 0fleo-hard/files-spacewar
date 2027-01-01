@@ -70,7 +70,7 @@ test('X dura 4,5 segundos y su radio es el doble que el del rayo azul', () => {
 });
 
 test('los efectos de habilidades y explosiones se preparan al cargar, no en su primer uso', () => {
-  assert.match(html, /v=\[RELAM\.m,OSCURA\.g,HOYOS\.g,frM,laM,brP,burb\]/); assert.match(html, /ensaya\(\);await cede\(\);ensayaHab\(\);/); assert.match(html, /if\(m!==onda\)dsp\(m\)/); assert.match(html, /m\.isInstancedMesh&&!m\.visible&&!v\.includes\(m\)/, 'los disparos también');
+  assert.match(html, /v=\[RELAM\.m,OSCURA\.g,HOYOS\.g,PORTAL,HIPER,DESTELLO,frM,laM,brP,burb\]/); assert.match(html, /ensaya\(\);await cede\(\);ensayaHab\(\);/); assert.match(html, /if\(m!==onda\)dsp\(m\)/); assert.match(html, /m\.isInstancedMesh&&!m\.visible&&!v\.includes\(m\)/, 'los disparos también');
 });
 
 test('C abre hasta 6 agujeros separados, cerca de los enemigos, y dura 4,5 segundos', () => {

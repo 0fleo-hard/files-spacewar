@@ -29,6 +29,8 @@ de esta lista y se anota en su versión.
   temblor de cámara más natural.
 - El final ya no es un planeta: «Universo conquistado», y la nave cruza un portal
   al siguiente universo.
+- La nave llega al portal en hipervelocidad, atraviesa una zona de turbulencia y entra con
+  un destello; ahí termina la partida. La hipervelocidad es la transición entre escenarios.
 - Al pausar, la tormenta acelera hasta la hipervelocidad, todo se oscurece y de ahí
   sale un transbordador, en órbita sobre ciudades encendidas, donde la nave se posa. Un toque, Espacio o Intro
   salta la entrada.

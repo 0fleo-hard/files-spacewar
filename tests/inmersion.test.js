@@ -88,3 +88,17 @@ test('al volver, la nave doma la velocidad: se balancea cada vez menos y acaba e
   const vaiven = new Function(html.match(/^const vaiven=.*$/m)[0] + 'return vaiven')(), tope = (a, b) => { let m = 0; for (let t = a; t < b; t += .02) m = Math.max(m, Math.abs(vaiven(t).x)); return m; };
   assert.ok(Math.abs(vaiven(0).x) < 1e-9 && Math.abs(vaiven(0).z) < 1e-9); assert.ok(tope(0, 1) > 2 * tope(1.2, 2.2)); assert.ok(tope(1.2, 2.2) > 2 * tope(2.4, 3.4)); assert.ok(tope(3.6, 5) < .01); assert.equal(vaiven(4).x, 0);
 });
+
+test('el cruce del portal va en orden: salto, portal, turbulencia, entrada y destello', () => {
+  const cl = (v, a, b) => Math.max(a, Math.min(b, v)), suave = v => { v = cl(v, 0, 1); return v * v * (3 - 2 * v); };
+  const cruce = new Function('cl', 'suave', html.match(/^const cruce=.*$/m)[0] + 'return cruce')(cl, suave), fin = +html.match(/ATERRIZAJE=(\d+)/)[1];
+  for (const t of [null, 0]) assert.deepEqual(cruce(t), { v: 0, p: 0, u: 0, e: 0, d: 0 });
+  const llega = (k, m) => { let t = 0; while (t < fin && cruce(t)[k] < m) t += .05; return t; };
+  const orden = [llega('v', .6), llega('p', .2), llega('u', .9), llega('e', .1), llega('d', .9)];
+  assert.deepEqual([...orden].sort((a, b) => a - b), orden); assert.ok(orden[4] < fin);
+  assert.ok(cruce(7.4).u < .01, 'la turbulencia acaba antes de entrar'); assert.ok(cruce(fin).e === 1 && cruce(fin).d === 1);
+});
+
+test('la hipervelocidad es una sola y la usan el taller y el portal', () => {
+  assert.equal(html.match(/function hipervelocidad\(/g).length, 1); assert.equal(html.match(/[^ ]hipervelocidad\(v,dt/g).length, 2); assert.doesNotMatch(html, /hiperTaller/);
+});
