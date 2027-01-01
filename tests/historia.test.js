@@ -25,7 +25,7 @@ test('al caer cada jefe se dice qué raza ha sido exterminada, cuántas quedan y
     assert.ok(f[0].startsWith(m.RAZAS[lv - 2].nombre + ', exterminados')); assert.match(f[0], lv === 4 ? /Queda 1 raza\b/ : new RegExp('Quedan ' + (5 - lv) + ' razas'));
     assert.ok(f[1].startsWith(m.RAZAS[lv - 1].nombre));
   }
-  s.landing = 0; assert.match(lee(m, s)[0], /, exterminados \| El planeta es nuestro\./);
+  s.landing = 0; assert.match(lee(m, s)[0], /, exterminados \| Este universo es nuestro\./);
 });
 test('el jefe se presenta por su nombre y las oleadas no interrumpen', () => {
   const m = monta(), s = juego(); lee(m, s); s.level = 5; assert.deepEqual(lee(m, s), []);
@@ -37,7 +37,7 @@ test('los textos aparecen y se van con suavidad, y se detienen con la pausa', ()
 });
 test('los finales cuentan la conquista o la resistencia', () => {
   const m = monta(), g = m.final(true, 4), p = m.final(false, 2);
-  assert.match(g, /Planeta conquistado/); assert.match(g, /Siguiente universo…/); assert.match(p, /Nave destruida/); assert.match(p, /Han resistido… por ahora/); assert.ok(p.includes(m.RAZAS[1].nombre));
+  assert.match(g, /Universo conquistado/); assert.match(g, /Siguiente universo…/); assert.match(p, /Nave destruida/); assert.match(p, /Han resistido… por ahora/); assert.ok(p.includes(m.RAZAS[1].nombre));
 });
 test('el texto va abajo, sin caja y sin tapar los toques', () => {
   const css = html.match(/^#hist\{.*$/m)[0]; assert.match(css, /bottom:/); assert.doesNotMatch(css, /background|pointer-events:auto|top:/); assert.match(html, /<div id="hist" aria-live="polite"><\/div>/);

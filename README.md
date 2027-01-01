@@ -1,7 +1,7 @@
 # Guerra Espacial 3D
 
 Esta vez los invasores somos nosotros. Año 3126: la humanidad ya no explora,
-conquista. Cuatro razas defienden este planeta. Acaba con todas y aterriza.
+conquista. Cuatro razas defienden este universo. Acaba con todas y cruza el portal al siguiente.
 
 ## Descargar y jugar
 

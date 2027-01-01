@@ -8,9 +8,10 @@ function monta(s = { over: false }, enMenu = false) {
   const oye = {}, el = {}, espera = [], r = { s, reinicios: 0, limpias: 0, dibujos: 0, mudo: null, frenadas: 0 };
   const $ = i => el[i] ??= { id: i, style: {}, textContent: '', attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, focus() { r.foco = i; }, blur() {}, addEventListener(t, f) { this[t] = f; } };
   const doc = { hidden: false, activeElement: $('nada'), addEventListener(t, f) { oye[t] = f; } };
-  const api = new Function('$', 'document', 'addEventListener', 's', 'reset', 'clearInput', 'silencia', 'duerme', 'ajusta', 'SON', 'R', 'sc', 'cam', 'setTimeout', 'clearTimeout', 'guardaRecord', 'cronica', 'contada', 'isBtn', 'menosMov', 'XR', 'cl', 'innerWidth', 'innerHeight',
+  const api = new Function('$', 'document', 'addEventListener', 's', 'reset', 'clearInput', 'silencia', 'duerme', 'ajusta', 'SON', 'R', 'sc', 'cam', 'setTimeout', 'clearTimeout', 'guardaRecord', 'cronica', 'contada', 'isBtn', 'menosMov', 'XR', 'cl', 'innerWidth', 'innerHeight', 'atracar', 'zarpar', 'cierraTaller', 'pintaTaller', 'PLANTILLAS', 'plantilla', 'PIEZAS', 'TAL',
     bloque + ';return {pausar,continuar,paseo,ve:()=>pausado,enPortada:()=>portada,contada:()=>contada}')($, doc, (t, f) => { oye[t] = f; }, s, () => r.reinicios++, () => r.limpias++, v => { r.mudo = v; }, v => { r.dormido = v; }, k => { r.SON[k] = !r.SON[k]; },
-    r.SON = { fx: true, mus: true }, { render() { r.dibujos++; } }, 0, 0, f => espera.push(f), () => { espera.length = 0; }, () => {}, () => 'canon', true, e => !!e.boton, { matches: false }, 9, (v, a, b) => Math.max(a, Math.min(b, v)), 1280, 720);
+    r.SON = { fx: true, mus: true }, { render() { r.dibujos++; } }, 0, 0, f => espera.push(f), () => { espera.length = 0; }, () => {}, () => 'canon', true, e => !!e.boton, { matches: false }, 9, (v, a, b) => Math.max(a, Math.min(b, v)), 1280, 720,
+    (f, ya) => { r.sinAnimar = ya; f(); }, f => { r.despegues = (r.despegues || 0) + 1; f(); }, () => { r.cortes = (r.cortes || 0) + 1; }, () => {}, ['tA'], 0, [1, 2], { on: false });
   r.tecla = (code, repeat = false) => oye.keydown({ code, repeat, preventDefault: () => r.frenadas++ });
   r.tiempo = () => { const f = espera.shift(); if (f) f(); return !!f; };
   r.listo = () => { while (r.tiempo()); };
@@ -80,4 +81,8 @@ test('Enter fuera de un botón despega; mantenido no', () => {
 test('detrás del menú la nave se mueve, pero no hay enemigos ni puntos', () => {
   const s = { over: false, t: 0, x: 0, y: 0, score: 0, hp: 100 }, p = monta(s, true); for (let i = 0; i < 600; i++) p.paseo(1 / 60);
   assert.ok(s.x > 3 && s.x < 9, 'a la derecha del menú: ' + s.x); assert.equal(s.score, 0); assert.equal(s.hp, 100); assert.match(html, /if\(portada\)return paseo\(dt\);\n\s*s\.t\+=dt;s\.buff/);
+});
+test('pausar aterriza en el transbordador y abre el taller; cambiar de ventana lo abre sin animación', () => {
+  const p = monta(); p.tecla('KeyP'); assert.equal(p.sinAnimar, false); assert.match(p.el.pa.className, /taller tA/); p.el.paCont.click(); assert.equal(p.despegues, 1); p.listo(); assert.equal(p.ve(), false);
+  p.oye.blur(); assert.equal(p.sinAnimar, true); p.el.paRe.click(); assert.equal(p.cortes, 1);
 });

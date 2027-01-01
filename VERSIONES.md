@@ -20,6 +20,20 @@ de esta lista y se anota en su versión.
 
 ## Historial
 
+### En preparación
+
+- Cada raza se defiende con su propio cielo: de día, tormenta en la costa, anochecer
+  y noche cerrada. Con lluvia, el casco se moja y salpica; de noche, la nave
+  enciende sus focos.
+- Rayos, ondas de choque que deforman la imagen, gotas en la cabina, destellos
+  alargados y un temblor de cámara más natural.
+- El final ya no es un planeta: «Universo conquistado», y la nave cruza un portal
+  al siguiente universo.
+- Al pausar, la nave aterriza en un transbordador y se abre el taller de
+  mantenimiento. Hay tres plantillas a prueba (A, B y C); reparar y mejorar
+  todavía no hace nada.
+- Botón «Menú de inicio» al ganar o perder.
+
 ### 1.7.0 — 31 de diciembre de 2026
 
 - Menú de inicio, con el juego en movimiento detrás: Despegar, Nuevo piloto e Historia.

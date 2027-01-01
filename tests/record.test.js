@@ -28,7 +28,7 @@ test('las mejoras por bajas no cambian', () => {
   const r = monta(); for (let i = 0; i < 5; i++) r.baja('avispa'); assert.equal(r.s().shots, 2);
 });
 test('aterrizar suma según la vida; perder no', () => {
-  let r = monta(almacen(), 85.4); r.end(true); assert.equal(r.s().score, 854); assert.match(r.ov.innerHTML, /Aterrizaje: \+854/);
+  let r = monta(almacen(), 85.4); r.end(true); assert.equal(r.s().score, 854); assert.match(r.ov.innerHTML, /Nave intacta: \+854/);
   r = monta(almacen(), 0); r.end(false); assert.equal(r.s().score, 0); assert.doesNotMatch(r.ov.innerHTML, /cord|Aterrizaje/);
 });
 test('primera partida: sin récord hasta terminar, y sin decir que es nuevo', () => {
@@ -49,7 +49,7 @@ test('no superarlo lo deja como estaba', () => {
 test('cuenta al reiniciar, al pausar y al cerrar el juego', () => {
   const r = monta().baja('vortice'); r.nueva(100); assert.equal(r.alm.d.record, '500'); assert.equal(r.rotuloRecord(), 'Récord 500');
   r.baja('cangrejo'); r.pagehide(); assert.equal(r.alm.d.record, '1000');
-  assert.match(html, /function pausar\(\)\{\n  if\(s\.over\|\|portada\)return;\n  guardaRecord\(\);/);
+  assert.match(html, /function pausar\(ya\)\{\n  if\(s\.over\|\|portada\)return;\n  guardaRecord\(\);/);
 });
 test('datos rotos o sin permiso para guardar: el juego sigue', () => {
   for (const x of ['hola', '-5', 'NaN', '', 'Infinity']) assert.equal(monta(almacen({ record: x })).rotuloRecord(), '');
