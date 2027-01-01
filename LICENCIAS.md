@@ -16,3 +16,11 @@ La foto que se ve detrás del taller, la Tierra de noche desde la Estación Espa
 [foto en Unsplash](https://unsplash.com/photos/Q1p7bh3SHj8), con la [licencia de Unsplash](https://unsplash.com/license).
 Permite usarla y modificarla gratis, también en un juego de pago. Citar al autor no es obligatorio, pero se agradece.
 No se puede vender la foto sola. Comprobado el 1 de enero de 2027. En el juego va recortada, reducida y algo más clara.
+
+## Datos de los minerales
+
+Las fichas de la uraninita y la pechblenda resumen datos públicos; el texto es propio y los iconos
+están dibujados en el código. Fuentes: [Handbook of Mineralogy](https://www.handbookofmineralogy.org/pdfs/uraninite.pdf),
+[Webmineral](https://www.webmineral.com/data/Uraninite.shtml), [Wikipedia](https://en.wikipedia.org/wiki/Uraninite)
+y, para el proceso, la [NRC](https://www.nrc.gov/materials/uranium-recovery/extraction-methods/conventional-mills).
+En la realidad los asteroides solo llevan trazas de uranio: las vetas son ficción del juego.

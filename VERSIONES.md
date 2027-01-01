@@ -53,6 +53,10 @@ de esta lista y se anota en su versión.
 - Las instrucciones salen solo en el menú de inicio y dejan libre la pantalla de juego.
 - Cada lanzamiento gasta recursos. Repetir la misma en un nivel la encarece un 25 %, y
   optimizarla en el taller la abarata un 25 %. Algunos enemigos sueltan uranio.
+- Rocas de asteroide a la deriva y un inventario de materiales en la pausa, con 13 ranuras;
+  la última se abre pagando y trae otras 13. Cada roca se examina, se le extraen la
+  uraninita y la pechblenda, y las dos se procesan para obtener uranio. Con fichas de
+  datos reales.
 - Cementerio orbital: satélites rotos, paneles, turbinas, antenas, cápsulas, tanques,
   contenedores, fuselajes con franjas rojas y brasas aún encendidas, una nave
   gigantesca partida en dos y una estación en ruinas, con metal oxidado, luces rojas y
