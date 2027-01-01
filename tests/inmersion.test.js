@@ -15,7 +15,7 @@ test('la imagen final se abandona solo con la calidad ya baja y de forma sosteni
 });
 
 test('al acabar se puede volver al menú de inicio, y el final habla del universo', () => {
-  assert.match(html, /id="menuBtn">Menú de inicio</); assert.match(html, /reset\(\);if\(m\)abrePortada\(\)/);
+  assert.match(html, /id="menuBtn">Menú de inicio</); assert.match(html, /reset\(\);if\(m\)\{abrePortada\(\);pintaSeguir\(\)\}/);
   assert.match(html, /Universo conquistado/); assert.doesNotMatch(html, /Planeta conquistado/i);
 });
 

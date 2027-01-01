@@ -53,6 +53,8 @@ de esta lista y se anota en su versión.
 - Las instrucciones salen solo en el menú de inicio y dejan libre la pantalla de juego.
 - Cada lanzamiento gasta recursos. Repetir la misma en un nivel la encarece un 25 %, y
   optimizarla en el taller la abarata un 25 %. Algunos enemigos sueltan uranio.
+- «Guardar partida» en la pausa y «Continuar exterminio» en el menú de inicio: se recupera
+  todo, también los daños, los materiales y los enemigos que quedaban en pie.
 - Rocas de asteroide a la deriva y un inventario de materiales en la pausa, con 13 ranuras;
   la última se abre pagando y trae otras 13. Cada roca se examina, se le extraen la
   uraninita y la pechblenda, y las dos se procesan para obtener uranio. Con fichas de

@@ -9,7 +9,7 @@ const almacen = (d = {}) => ({ d, getItem: k => k in d ? d[k] : null, setItem(k,
 /* el código real del récord, de las bajas y del final de partida */
 function monta(alm = almacen(), hp = 100) {
   const ov = { style: {} }, r = { ov, alm };
-  const api = new Function('localStorage', 'ov', 'suena', 'performance', '$', 'addEventListener', 'let s=null;' + bloque + ';' + html.split('/* HISTORIA:inicio */')[1].split('/* HISTORIA:fin */')[0] + ';' + html.split('/* REGLAS:inicio */')[1].split('/* REGLAS:fin */')[0] + ';' + linea('kill') + ';' + linea('end') +
+  const api = new Function('localStorage', 'ov', 'suena', 'performance', '$', 'addEventListener', 'let s=null;const cierraPartida=()=>{};' + bloque + ';' + html.split('/* HISTORIA:inicio */')[1].split('/* HISTORIA:fin */')[0] + ';' + html.split('/* REGLAS:inicio */')[1].split('/* REGLAS:fin */')[0] + ';' + linea('kill') + ';' + linea('end') +
     ';return {kill,end,guardaRecord,rotuloRecord,miles,nueva(hp){guardaRecord();s={score:0,kills:0,shots:1,lv:1,hp,chat:0,av:{},mej:{cabina:0}};empiezaRecord()},s:()=>s}')(
     alm, ov, () => {}, { now: () => 0 }, () => ({ focus() {} }), (t, f) => { r[t] = f; });
   Object.assign(r, api); r.nueva(hp); r.baja = t => { r.kill({ t }); return r; };
