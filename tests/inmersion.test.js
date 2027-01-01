@@ -19,10 +19,10 @@ test('al acabar se puede volver al menú de inicio, y el final habla del univers
   assert.match(html, /Universo conquistado/); assert.doesNotMatch(html, /Planeta conquistado/i);
 });
 
-test('el taller usa solo el plano y tiene seis partes; las que no existen aún dicen «Por definir»', () => {
+test('el taller usa solo el plano y tiene seis partes', () => {
   assert.ok(html.includes('#pa.tB{')); assert.doesNotMatch(html, /#pa\.t[AC]\{|id="paS"|ponPlantilla/);
-  const b = html.slice(html.indexOf('const PIEZAS=['), html.indexOf('const TAL={'));
-  assert.equal(b.match(/id:'/g).length, 6); assert.equal(b.match(/v:\(\)/g).length, 3); assert.match(html, /'Por definir'/);
+  const b = html.slice(html.indexOf('const RETRATOS='), html.indexOf('const TAL={'));
+  assert.equal(b.match(/id:'/g).length, 6); assert.equal(b.match(/[,{]d:'/g).length, 6); assert.equal(b.match(/data:image\/webp/g).length, 6);
 });
 
 test('el modelo detallado no bloquea ni rompe la pausa si falta o falla', () => {
@@ -47,5 +47,20 @@ test('la foto de la plataforma se suelta al moverse, al despegar y al cerrar el 
   foto(9, 9); assert.equal(fotos, 0); foto(9, 9); foto(9, 9); assert.equal(fotos, 1);
   cam.matrixWorld.elements[0] = 5; foto(9, 9); assert.deepEqual([FOTO.puesta, FOTO.m.visible, capa.n], [false, false, 0]); foto(9, 9); assert.equal(fotos, 2);
   TAL.dir = -1; foto(9, 9); foto(9, 9); assert.deepEqual([FOTO.puesta, capa.n, fotos], [false, 0, 2]);
-  assert.match(html, /function cierraTaller\(\)\{if\(!TAL\.on\)return;sueltaFoto\(\)/);
+  assert.match(html, /function cierraTaller\(\)\{if\(!TAL\.on\)return;HIPER\.visible=false;sueltaFoto\(\)/);
+});
+
+test('ya no hay ondas de gota de agua en la pantalla ni en el casco', () => {
+  assert.doesNotMatch(html, /ONDAS|mCompone|uMojT|[^a-zA-Z]onda\(/);
+});
+
+test('la lluvia avanza como las partículas del espacio, sin caer, y no hay relámpagos', () => {
+  const b = html.slice(html.indexOf('const LLUVIA='), html.indexOf('/* focos de la nave'));
+  assert.match(b, /vec3\(d\+c,mod\(sem\.z\*74\.\+\(t\*/); assert.match(b, /d=\(sem\.xy-\.5\)/); assert.doesNotMatch(html, /RAYO_C|uRayo|trueno/);
+});
+
+test('la entrada en hipervelocidad empieza y termina apagada, y el taller se ve limpio', () => {
+  const linea = html.match(/^const hiperK=.*$/m)[0], cl = (v, a, b) => Math.max(a, Math.min(b, v)), suave = v => { v = cl(v, 0, 1); return v * v * (3 - 2 * v); };
+  const k = new Function('suave', linea + 'return hiperK')(suave);
+  assert.equal(k(0), 0); assert.ok(k(.35) > .99); assert.equal(k(.63), 0); assert.equal(k(1), 0);
 });

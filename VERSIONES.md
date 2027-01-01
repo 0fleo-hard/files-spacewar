@@ -25,13 +25,18 @@ de esta lista y se anota en su versión.
 - Cada raza se defiende con su propio cielo: de día, tormenta en la costa, anochecer
   y noche cerrada. Con lluvia, el casco se moja y salpica; de noche, la nave
   enciende sus focos.
-- Rayos, ondas de choque que deforman la imagen, gotas en la cabina, destellos
-  alargados y un temblor de cámara más natural.
+- La lluvia viene de frente, en la dirección del espacio. Destellos alargados y un
+  temblor de cámara más natural.
 - El final ya no es un planeta: «Universo conquistado», y la nave cruza un portal
   al siguiente universo.
-- Al pausar, la nave aterriza en un transbordador y se abre el taller de
-  mantenimiento: la nave en el centro y una línea a cada parte. Reparar y mejorar
-  todavía no hace nada.
+- Al pausar, la tormenta acelera hasta la hipervelocidad, todo se oscurece y de ahí
+  sale un transbordador donde la nave se posa despacio. Un toque, Espacio o Intro
+  salta la entrada.
+- Taller de mantenimiento: la nave en el centro y una línea a cada parte. Cada parte se
+  repara y se mejora hasta 3 niveles.
+- Chatarra: la sueltan los enemigos y paga el taller. Los puntos no se gastan.
+- Averías: chocar sin escudo estropea una parte al azar hasta que la repares.
+- Arreglado: el escudo no protegía de los choques; el golpe llegaba un instante después.
 - La plataforma y la nave posada tienen modelo detallado: torre con radar, focos de
   celosía, turbinas, tren de aterrizaje, mangueras, cajas y señales en la pista. Se
   prepara en el menú; si no da tiempo, sale la plataforma sencilla.

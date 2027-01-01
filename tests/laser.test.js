@@ -18,7 +18,7 @@ test('el efecto se inserta en el material y no usa nombres del motor', () => {
 });
 test('todos los láseres llevan textura y el daño no cambia', () => {
   assert.match(html, /plasma\(mBeam,1/); assert.match(html, /capa\(plasma\(/); assert.match(html, /plasma\(m, 0/);
-  assert.match(html, /f\.hp-=60\*dt/); assert.match(html, /else\{s\.hp-=5;/); assert.match(html, /g\.hp-=10;/);
+  assert.match(html, /f\.hp-=60\*dt/); assert.match(html, /else\{s\.hp-=blindaje\(5\);/); assert.match(html, /g\.hp-=10;/);
 });
 test('los disparos se estiran al volar sin crecer sin límite', () => {
   const e = new Function(html.match(/const estira=.*;/)[0] + 'return estira')(), m = { userData: {}, position: { z: -1.8 } };
