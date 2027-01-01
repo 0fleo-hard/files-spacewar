@@ -29,3 +29,8 @@ En el menú de inicio y en la pausa puedes empezar con un nuevo piloto, leer la 
 ## Novedades
 
 Los cambios de cada versión están en [VERSIONES.md](VERSIONES.md).
+
+## Licencia
+
+Puedes descargarlo y jugar gratis. El juego tiene todos los derechos reservados: no se puede copiar,
+modificar ni vender sin permiso ([LICENSE](LICENSE)). El material de terceros está en [LICENCIAS.md](LICENCIAS.md).

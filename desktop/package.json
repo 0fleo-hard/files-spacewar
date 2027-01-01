@@ -10,7 +10,7 @@
     "dist": "electron-builder"
   },
   "author": "0fleo-hard",
-  "license": "MIT",
+  "license": "UNLICENSED",
   "devDependencies": {
     "electron": "^28.0.0",
     "electron-builder": "^24.0.0"
@@ -18,7 +18,7 @@
   "build": {
     "appId": "com.0fleohard.guerraespacial3d",
     "productName": "Guerra Espacial 3D",
-    "copyright": "© 2026 0fleo-hard",
+    "copyright": "© 2026-2027 0fleo-hard y VanneCreates",
     "directories": {
       "app": "app",
       "buildResources": "resources",
@@ -28,6 +28,10 @@
       "index.html",
       "main.js",
       "preload.js"
+    ],
+    "extraFiles": [
+      { "from": "../LICENSE", "to": "LICENCIA.txt" },
+      { "from": "../LICENCIAS.md", "to": "LICENCIAS-DE-TERCEROS.txt" }
     ],
     "win": {
       "icon": "resources/icon.ico",

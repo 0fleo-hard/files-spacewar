@@ -6,12 +6,12 @@ const raiz = path.join(__dirname, '..'), en = (...p) => path.join(raiz, 'android
 const lee = (...p) => fs.readFileSync(en(...p), 'utf8');
 const conf = () => JSON.parse(lee('capacitor.config.json'));
 
-test('la aplicación solo lleva el juego', () => {
+test('la aplicación solo lleva el juego y sus licencias', () => {
   assert.equal(conf().webDir, 'www');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'www-'));
   try {
     execFileSync(process.execPath, [en('preparar.js'), dir]);
-    assert.deepEqual(fs.readdirSync(dir), ['index.html']);
+    assert.deepEqual(fs.readdirSync(dir).sort(), ['LICENCIAS.md', 'LICENSE', 'index.html']);
     assert.ok(fs.readFileSync(path.join(dir, 'index.html')).equals(fs.readFileSync(path.join(raiz, 'index.html'))));
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
