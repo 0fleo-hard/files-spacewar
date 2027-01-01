@@ -176,6 +176,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;back
 #paMa{display:none;box-sizing:border-box;width:min(100%,410px);max-height:100%;overflow:auto;padding:0 16px 14px;color:#f8fbff;border-radius:4px;background:rgba(24,29,39,.93);border:1px solid rgba(203,213,225,.34);box-shadow:0 18px 50px rgba(0,0,0,.4);scrollbar-width:thin}
 #pa.mat>*{display:none!important}#pa.taller.mat>#paMa{display:grid!important;place-self:center;grid-column:1/-1;grid-row:1/-1;grid-template:"t" auto "i" auto "f" auto "e" auto/minmax(0,1fr);gap:10px 14px}
 #pa.inicio #paMat,#pa.inicio #paGu{display:none}#pa.taller #paGu.ya{border-color:#4ade80;background:rgba(21,94,52,.85)}
+#mtip{position:fixed;z-index:9;box-sizing:border-box;width:max-content;max-width:min(250px,calc(100vw - 16px));padding:9px 12px 10px;border-radius:10px;border:1px solid #64748b;background:rgba(8,15,32,.96);color:#dbeafe;font-size:13px;font-weight:500;line-height:1.35;text-align:left;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.5)}#mtip[hidden]{display:none}#mtip b{display:flex;align-items:center;gap:6px;margin-bottom:3px;font-size:14.5px;color:#f8fbff}#mtip svg{width:20px;height:20px;flex:none;color:#dbeafe}#mtip.ch svg{color:#fcd34d}#mtip.ur svg{color:#7dff5a}#rcs div{pointer-events:auto}
 #paSeg{display:none;position:absolute;min-height:52px;padding:8px 22px;font:inherit;font-size:17px;font-weight:800;line-height:1.25;white-space:nowrap;color:#f8fbff;cursor:pointer;touch-action:manipulation;border-radius:3px;border:1px solid #fca5a5;background:rgba(153,27,27,.88);box-shadow:0 10px 30px rgba(0,0,0,.4)}#paSeg small{display:block;font-size:12.5px;font-weight:600;color:#fecaca}#paSeg:hover{background:#b91c1c}#pa.inicio #paSeg:not([hidden]){display:block}#pa.inicio #paH[style*="flex"]~#paSeg{display:none}
 /* en el móvil, abajo del todo: en vertical, bajo el menú y con su mismo ancho */
 @media (orientation:portrait){#pa.inicio.conSeg{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 86px)!important}#pa.inicio #paSeg{left:0!important;right:0;top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);margin:0 auto;width:min(calc(100% - 40px),400px)}}#paMat em{font-style:normal;margin-left:6px;padding:0 6px;border-radius:8px;background:#b45309}
@@ -1439,7 +1440,7 @@ const lanzaHab=h=>{if(pausado||portada)return;
   if(h.id==='agujeros')s.act.hoyos=colocaHoyos(s.foes);if(h.id!=='rayos')suena(h.id)};
 addEventListener('keydown',e=>{const h=!e.repeat&&!e.ctrlKey&&!e.metaKey&&HABS.find(h=>h.code===e.code);if(h)lanzaHab(h)});
 /* recursos reunidos: una ranura por cada uno de RECURSOS, en columna a la derecha */
-$('rcs').innerHTML=Object.entries(RECURSOS).map(([k,r])=>'<div id="r_'+k+'" class="'+k+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+r.ic+'</svg><b></b></div>').join('');
+$('rcs').innerHTML=Object.entries(RECURSOS).map(([k,r])=>'<div id="r_'+k+'" data-mt="'+k+'" class="'+k+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+r.ic+'</svg><b></b></div>').join('');
 $('hab').innerHTML=HABS.map((h,i)=>'<button type="button" id="hab'+i+'" tabindex="-1"><i></i><svg viewBox="0 0 24 24" aria-hidden="true">'+h.ic+'</svg><b>'+h.k+'</b><strong></strong><span></span></button>').join('');
 HABS.forEach((h,i)=>{const b=$('hab'+i);b.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();lanzaHab(h)});b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('click',e=>{if(!e.detail)lanzaHab(h)})});
 function spawn(t,r,hp,x,y,z,vz){const m=new THREE.Group(),tilt=new THREE.Group(),mod=mkFoe(t),[bg,bf]=mkBar(r);tilt.add(mod);m.add(tilt,bg);m.position.set(x,y,z);const bs=BOSS_NAMES.has(t);sc.add(m);s.foes.push({m,mod,tilt,px:x,gz:{p:0,v:0},gy:{p:0,v:0},bf,x,y,z,y0:y,r,amp:1.6+r*.5,cd:2.2+Math.random()*2,bn:0,hp,max:hp,vz,ph:Math.random()*6,pop:0,s0:bs?1:.93+Math.random()*.14,t,boss:bs})}
@@ -1897,11 +1898,11 @@ const SELLO=new THREE.Mesh(RING,new THREE.MeshBasicMaterial({map:ONDA_T,color:0x
 $('paP').innerHTML='<h2>Mantenimiento <span id="paCh" role="img"></span></h2><div id="paPz">'+PIEZAS.map((p,i)=>'<div class="pz" id="pz'+i+'"><button type="button" class="ve" id="ve'+i+'" data-i="'+i+'" aria-pressed="false"><span class="cu" aria-hidden="true" style="background-image:url('+RETRATOS[p.id]+')"></span><span class="nm">'+p.n+' <span class="nv" role="img"></span></span><span class="es"></span><i class="ba"><i></i></i></button><div class="ac"><button type="button" id="rep'+i+'" data-i="'+i+'" data-a="rep"></button><button type="button" id="mej'+i+'" data-i="'+i+'" data-a="mej"></button></div></div>').join('')+'</div><div id="paHa">'+HABS.map((h,i)=>'<div class="hb" id="hb'+i+'"><button type="button" class="hv" id="hv'+i+'" data-h="'+i+'" aria-pressed="false"><b>'+h.k+'</b>'+h.n+'</button><button type="button" class="he" id="he'+i+'" data-h="'+i+'" data-a="en"></button></div>').join('')+'</div><p id="paDe" aria-live="polite"></p>';
 $('paLi').innerHTML=PIEZAS.map(()=>'<path/><circle r="4"/>').join('');
 /* coste con iconos; en rojo, el recurso que no alcanza */
-const cuesta=c=>'<small>'+Object.keys(c).map(k=>'<em class="'+k+(tengo(k)<c[k]?' falta':'')+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+RECURSOS[k].ic+'</svg>'+c[k]+'</em>').join('')+'</small>';
+const cuesta=c=>'<small>'+Object.keys(c).map(k=>'<em data-mt="'+k+'" class="'+k+(tengo(k)<c[k]?' falta':'')+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+RECURSOS[k].ic+'</svg>'+c[k]+'</em>').join('')+'</small>';
 function pintaTaller(){
   $('paGu').textContent='Guardar partida';$('paGu').classList.remove('ya');
   {const n=s.inv.filter(o=>o.t==='roca').length;$('paMat').innerHTML='Materiales'+(n?'<em aria-label="'+n+(n>1?' rocas':' roca')+'">'+n+'</em>':'')}
-  $('paCh').innerHTML=Object.entries(RECURSOS).map(([k,r])=>'<i class="'+k+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+r.ic+'</svg>'+miles(tengo(k))+'</i>').join('');$('paCh').setAttribute('aria-label',enPalabras(Object.fromEntries(Object.keys(RECURSOS).map(k=>[k,tengo(k)]))));
+  $('paCh').innerHTML=Object.entries(RECURSOS).map(([k,r])=>'<i data-mt="'+k+'" class="'+k+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+r.ic+'</svg>'+miles(tengo(k))+'</i>').join('');$('paCh').setAttribute('aria-label',enPalabras(Object.fromEntries(Object.keys(RECURSOS).map(k=>[k,tengo(k)]))));
   HABS.forEach((h,i)=>{const b=$('he'+i),t=s.hab[h.id];$('hv'+i).setAttribute('aria-pressed',TAL.hab===i);$('hb'+i).classList.toggle('on',TAL.hab===i);b.innerHTML=t?'Optimizada':'Optimizar'+cuesta(h.taller);b.setAttribute('aria-label',t?h.n+' optimizada':'Optimizar '+h.n+' por '+enPalabras(h.taller));b.disabled=t||!alcanza(h.taller)});
   PIEZAS.forEach((p,i)=>{const b=$('pz'+i),on=i===TAL.sel,n=s.mej[p.id],c=MEJORAR[n],x=b.querySelector('.nv'),r=$('rep'+i),m=$('mej'+i),verbo=p.id==='escudo'?'Recargar':'Reparar';b.classList.toggle('on',on);$('ve'+i).setAttribute('aria-pressed',on);b.classList.toggle('rota',!!s.av[p.id]||p.id==='casco'&&s.hp<=35);
     b.querySelector('.es').textContent=p.v();b.querySelector('.ba i').style.transform='scaleX('+cl(p.k(),0,1)+')';x.textContent='●'.repeat(n)+'○'.repeat(3-n);x.setAttribute('aria-label','Nivel '+n+' de 3');
@@ -1925,13 +1926,13 @@ const ESTACION=[
   {id:'pro',n:'Procesar',ic:'<path d="M9.5 2.5h5M10.5 3v6L4.6 18.6A2 2 0 0 0 6.3 21.5h11.4a2 2 0 0 0 1.7-2.9L13.5 9V3" fill="none" stroke="#cbd5e1" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/><path d="M8.3 14.5h7.4l2.3 4.3a1 1 0 0 1-.9 1.4H6.9a1 1 0 0 1-.9-1.4z" fill="#7dff5a"/><circle cx="10.5" cy="17.5" r="1" fill="#eaffdf"/><circle cx="13.8" cy="16.3" r=".8" fill="#eaffdf"/>'}];
 const MA={sel:null,va:'',msg:{}},svgDe=ic=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+ic+'</svg>';
 const CANDADO='<rect x="5" y="10.5" width="14" height="10" rx="2" fill="#fcd34d"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" fill="none" stroke="#fcd34d" stroke-width="2"/><circle cx="12" cy="15" r="1.6" fill="#422006"/>';
-const vetaHtml=h=>'<div class="li">'+['ura','pec'].map(t=>'<span>'+svgDe(MINERAL[t].ic)+MINERAL[t].n+': '+h[t]+'</span>').join('')+'</div>';
+const vetaHtml=h=>'<div class="li">'+['ura','pec'].map(t=>'<span data-mt="'+t+'">'+svgDe(MINERAL[t].ic)+MINERAL[t].n+': '+h[t]+'</span>').join('')+'</div>';
 /* la roca elegida si sirve para esa estación; si no, la primera que sirva */
 const paraExa=()=>[MA.sel,...s.inv].find(o=>o&&o.t==='roca'&&!o.hay),paraExt=()=>[MA.sel,...s.inv].find(conVeta);
 $('pa').insertAdjacentHTML('beforeend','<section id="paMa" role="dialog" aria-modal="true" aria-labelledby="maT"><header><h2 id="maT">Materiales</h2><span id="maN"></span><button type="button" id="maV">Volver</button></header><div id="maI"></div><div id="maF" aria-live="polite"></div><ol id="maE"></ol></section>');
 function fichaMat(){
   const o=MA.sel;
-  if(o==='llave')return'<h3>Ranura 13, bloqueada</h3><p>Ábrela y tendrás 13 ranuras más: 26 en total.</p><div class="li">'+Object.keys(AMPLIAR).map(k=>'<span class="'+(tengo(k)<AMPLIAR[k]?'falta':'')+'">'+svgDe(RECURSOS[k].ic)+miles(tengo(k))+' / '+AMPLIAR[k]+'</span>').join('')+'</div><button type="button" id="maA" aria-label="Ampliar por '+enPalabras(AMPLIAR)+'"'+(alcanza(AMPLIAR)?'':' disabled')+'>Ampliar</button>';
+  if(o==='llave')return'<h3>Ranura 13, bloqueada</h3><p>Ábrela y tendrás 13 ranuras más: 26 en total.</p><div class="li">'+Object.keys(AMPLIAR).map(k=>'<span data-mt="'+k+'" class="'+(tengo(k)<AMPLIAR[k]?'falta':'')+'">'+svgDe(RECURSOS[k].ic)+miles(tengo(k))+' / '+AMPLIAR[k]+'</span>').join('')+'</div><button type="button" id="maA" aria-label="Ampliar por '+enPalabras(AMPLIAR)+'"'+(alcanza(AMPLIAR)?'':' disabled')+'>Ampliar</button>';
   if(!o)return s.inv.length?'<h3>Tus materiales</h3><p>Toca una ranura para ver qué guarda.</p>':'<h3>Aún no llevas nada</h3><p>Acércate a las rocas de asteroide que pasan a la deriva: la nave las recoge sola. Aquí las examinas, les sacas el mineral y lo conviertes en uranio.</p>';
   const m=MINERAL[o.t];
   return'<h3>'+m.n+'<i>'+m.f+'</i></h3>'+(o.t!=='roca'?'':!o.hay?'<p><strong>Sin examinar.</strong></p>':conVeta(o)?vetaHtml(o.hay):'<p><strong>Estéril: no trae uraninita ni pechblenda.</strong></p>')+'<p>'+m.d+'</p>'+(o.t==='roca'?'<button type="button" id="maD" aria-label="Tirar roca">Tirar</button>':'')}
@@ -1940,15 +1941,15 @@ function estacionMat(id){
   const n=tandas(),e=paraExt(),q=MA.msg[id]?MA.msg[id]:'';
   if(id==='exa'){const k=s.inv.filter(o=>o.t==='roca'&&!o.hay).length;return[q||(k?'Mira qué minerales trae la roca, y cuánto. Por examinar: '+k+'.':'No hay rocas por examinar.'),!k]}
   if(id==='ext')return[q||(e?cabeVeta()?'Saca los dos minerales de la roca:'+vetaHtml(e.hay):'No hay sitio para los minerales: tira una roca o amplía el inventario.':'Necesita una roca examinada que traiga mineral.'),!e||!cabeVeta()];
-  return[q||'<div class="li">'+['ura','pec'].map(t=>'<span class="'+(llevo(t)<PROCESO[t]?'falta':'')+'">'+svgDe(MINERAL[t].ic)+llevo(t)+' / '+PROCESO[t]+'</span>').join('')+'<span>→ '+svgDe(RECURSOS.ur.ic)+(n||1)*PROCESO.da+'</span></div><span class="ex">Se tritura, se disuelve y se purifica hasta dejar uranio de la más alta calidad.</span>',!n]}
+  return[q||'<div class="li">'+['ura','pec'].map(t=>'<span data-mt="'+t+'" class="'+(llevo(t)<PROCESO[t]?'falta':'')+'">'+svgDe(MINERAL[t].ic)+llevo(t)+' / '+PROCESO[t]+'</span>').join('')+'<span data-mt="ur">→ '+svgDe(RECURSOS.ur.ic)+(n||1)*PROCESO.da+'</span></div><span class="ex">Se tritura, se disuelve y se purifica hasta dejar uranio de la más alta calidad.</span>',!n]}
 function pintaMat(){
   const foco=document.activeElement?.id,total=s.amp?CAJAS*2:CAJAS;if(MA.sel&&MA.sel!=='llave'&&!s.inv.includes(MA.sel)||MA.sel==='llave'&&s.amp)MA.sel=null;
-  $('maN').innerHTML=s.inv.length+' de '+huecos()+' ranuras<span class="ur" role="img" aria-label="'+tengo('ur')+' de uranio">'+svgDe(RECURSOS.ur.ic)+miles(tengo('ur'))+'</span>';
+  $('maN').innerHTML=s.inv.length+' de '+huecos()+' ranuras<span data-mt="ur" class="ur" role="img" aria-label="'+tengo('ur')+' de uranio">'+svgDe(RECURSOS.ur.ic)+miles(tengo('ur'))+'</span>';
   $('maI').innerHTML=Array.from({length:total},(_,i)=>{
     if(i>=huecos())return'<button type="button" class="cj bloq'+(MA.sel==='llave'?' on':'')+'" id="cj'+i+'" data-c="llave" aria-label="Ranura 13, bloqueada">'+svgDe(CANDADO)+'</button>';
     const o=s.inv[i];if(!o)return'<button type="button" class="cj" id="cj'+i+'" disabled aria-label="Ranura '+(i+1)+', vacía"></button>';
     const r=o.t==='roca',v=conVeta(o),e=!r?o.n:!o.hay?'sin examinar':v?'con mineral':'estéril';
-    return'<button type="button" class="cj'+(MA.sel===o?' on':'')+'" id="cj'+i+'" data-c="'+i+'" aria-pressed="'+(MA.sel===o)+'" aria-label="'+MINERAL[o.t].n+', '+e+'">'+svgDe(MINERAL[o.t].ic)+'<b class="'+(!r?'':!o.hay?'du':v?'si':'no')+'">'+(!r?miles(o.n):!o.hay?'?':v?'✓':'✕')+'</b></button>'}).join('');
+    return'<button type="button" class="cj'+(MA.sel===o?' on':'')+'" id="cj'+i+'" data-c="'+i+'" data-mt="'+o.t+'" aria-pressed="'+(MA.sel===o)+'" aria-label="'+MINERAL[o.t].n+', '+e+'">'+svgDe(MINERAL[o.t].ic)+'<b class="'+(!r?'':!o.hay?'du':v?'si':'no')+'">'+(!r?miles(o.n):!o.hay?'?':v?'✓':'✕')+'</b></button>'}).join('');
   $('maF').innerHTML=fichaMat();
   $('maE').innerHTML=ESTACION.map((e,i)=>{const[t,no]=estacionMat(e.id);return'<li class="et"><h3>'+svgDe(e.ic)+(i+1)+'. '+e.n+'</h3><button type="button" id="ma_'+e.id+'" data-e="'+e.id+'"'+(no||MA.va?' disabled':'')+'>'+e.n+'</button><div aria-live="polite">'+t+'</div></li>'}).join('');
   if(foco&&$('paMa').contains($(foco))&&!$(foco).disabled)$(foco).focus();else if(PA.classList.contains('mat')&&!$('paMa').contains(document.activeElement))$('maV').focus()}
@@ -1972,6 +1973,30 @@ addEventListener('keydown',e=>{if(!PA.classList.contains('mat')||PA.style.displa
   const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.code];if(e.code==='Escape'){e.preventDefault();materiales(false)}
   else if(d){e.preventDefault();const b=[...$('paMa').querySelectorAll('button:not(:disabled)')],i=b.indexOf(document.activeElement);b[(i+d+b.length)%b.length].focus()}},true);
 /* MATERIALES:fin */
+/* FICHA:inicio */
+/* recuadro al pasar el ratón sobre un material (todo lo que lleve data-mt): en la partida, el taller, los costes y el inventario */
+const QUE_ES={
+  ch:'Restos de naves destruidas. Con ella se repara, se mejora la nave y se lanzan habilidades.',
+  al:'Metal ligero y resistente. Hace falta para las mejoras avanzadas y las habilidades.',
+  ur:'Combustible nuclear muy escaso. Alimenta las mejoras más potentes y las habilidades.',
+  roca:'Fragmento de un asteroide. Examínala: puede esconder uraninita y pechblenda.',
+  ura:'Mineral negro, pesado y radiactivo. Se procesa junto a la pechblenda para obtener uranio.',
+  pec:'Uraninita impura, en masas redondeadas. Se procesa junto a la uraninita para obtener uranio.'};
+document.body.insertAdjacentHTML('beforeend','<div id="mtip" role="tooltip" hidden></div>');
+let deMt=null;
+function fichaRaton(e){
+  const t=$('mtip'),b=e&&e.pointerType==='mouse'&&e.target.closest?e.target.closest('[data-mt]'):null;
+  if(!b){deMt=null;t.hidden=true;return}
+  if(b===deMt)return;deMt=b;
+  const k=b.dataset.mt,m=RECURSOS[k]||MINERAL[k],n=m.n[0].toUpperCase()+m.n.slice(1);
+  t.className=k;t.innerHTML='<b>'+svgDe(m.ic)+n+'</b>'+QUE_ES[k];t.hidden=false;
+  /* en la partida, a la izquierda del material; en los menús, debajo, o encima si no cabe */
+  const r=b.getBoundingClientRect(),w=t.offsetWidth,h=t.offsetHeight,lado=!!b.closest('#rcs');
+  const x=lado?r.left-w-10:r.left+r.width/2-w/2,y=lado?r.top+r.height/2-h/2:r.bottom+8+h>innerHeight-8?r.top-h-8:r.bottom+8;
+  t.style.left=Math.max(8,Math.min(innerWidth-w-8,x))+'px';t.style.top=Math.max(8,Math.min(innerHeight-h-8,y))+'px'}
+addEventListener('pointerover',fichaRaton);
+document.documentElement.addEventListener('pointerleave',()=>fichaRaton());
+/* FICHA:fin */
 /* PARTIDA:inicio */
 /* partida guardada en este dispositivo: una sola, y cada guardado sustituye al anterior. Va todo lo de s, así que un dato nuevo se guarda solo;
    lo que tiene modelo 3D (enemigos, premios, recursos) se guarda en números y se vuelve a montar. Los disparos en el aire no se guardan */

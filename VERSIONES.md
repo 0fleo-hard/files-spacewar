@@ -55,6 +55,7 @@ de esta lista y se anota en su versión.
   optimizarla en el taller la abarata un 25 %. Algunos enemigos sueltan uranio.
 - «Guardar partida» en la pausa y «Continuar exterminio» en el menú de inicio: se recupera
   todo, también los daños, los materiales y los enemigos que quedaban en pie.
+- Al pasar el ratón por un material, un recuadro dice qué es y para qué sirve.
 - Rocas de asteroide a la deriva y un inventario de materiales en la pausa, con 13 ranuras;
   la última se abre pagando y trae otras 13. Cada roca se examina, se le extraen la
   uraninita y la pechblenda, y las dos se procesan para obtener uranio. Con fichas de

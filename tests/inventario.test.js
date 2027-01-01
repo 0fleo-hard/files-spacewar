@@ -38,3 +38,8 @@ test('los minerales se apilan, gastarlos libera la ranura y extraer nunca desbor
 test('cada partida empieza con el inventario vacío y cada mineral tiene ficha e icono', () => {
   assert.match(html, /inv:\[\],amp:false,rocaT:/); for (const n of ['Uraninita', 'Pechblenda', 'Roca de asteroide']) assert.ok(html.includes("n:'" + n + "'")); assert.match(html, /\[\.\.\.Object\.keys\(RECURSOS\),'roca'\]\.map\(mkRecurso\)/);
 });
+test('cada material tiene su recuadro de ayuda, breve, y solo con ratón', () => {
+  const b = html.split('/* FICHA:inicio */')[1].split('/* FICHA:fin */')[0], q = new Function(b.match(/const QUE_ES=\{[\s\S]*?\};/)[0] + 'return QUE_ES')();
+  assert.deepEqual(Object.keys(q).sort(), ['al', 'ch', 'pec', 'roca', 'ur', 'ura']); for (const k in q) assert.ok(q[k].length > 30 && q[k].length < 100, k);
+  assert.match(b, /pointerType==='mouse'/); assert.ok(html.match(/data-mt="/g).length >= 9); assert.match(html, /#mtip\{[^}]*pointer-events:none/);
+});
