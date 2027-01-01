@@ -20,7 +20,7 @@ de esta lista y se anota en su versión.
 
 ## Historial
 
-### En preparación
+### 1.8.0 — 1 de enero de 2027
 
 - Cada raza se defiende con su propio cielo: de día, tormenta en la costa, anochecer
   y noche cerrada. Con lluvia, el casco se moja y salpica; de noche, la nave
