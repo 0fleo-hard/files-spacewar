@@ -30,7 +30,7 @@ de esta lista y se anota en su versión.
 - El final ya no es un planeta: «Universo conquistado», y la nave cruza un portal
   al siguiente universo.
 - Al pausar, la tormenta acelera hasta la hipervelocidad, todo se oscurece y de ahí
-  sale un transbordador donde la nave se posa despacio. Un toque, Espacio o Intro
+  sale un transbordador, en órbita sobre ciudades encendidas, donde la nave se posa. Un toque, Espacio o Intro
   salta la entrada.
 - Taller de mantenimiento: la nave en el centro y una línea a cada parte. Cada parte se
   repara y se mejora hasta 3 niveles.

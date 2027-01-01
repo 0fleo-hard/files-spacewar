@@ -47,7 +47,7 @@ test('la foto de la plataforma se suelta al moverse, al despegar y al cerrar el 
   foto(9, 9); assert.equal(fotos, 0); foto(9, 9); foto(9, 9); assert.equal(fotos, 1);
   cam.matrixWorld.elements[0] = 5; foto(9, 9); assert.deepEqual([FOTO.puesta, FOTO.m.visible, capa.n], [false, false, 0]); foto(9, 9); assert.equal(fotos, 2);
   TAL.dir = -1; foto(9, 9); foto(9, 9); assert.deepEqual([FOTO.puesta, capa.n, fotos], [false, 0, 2]);
-  assert.match(html, /function cierraTaller\(\)\{if\(!TAL\.on\)return;HIPER\.visible=false;sueltaFoto\(\)/);
+  assert.match(html, /function cierraTaller\(\)\{if\(!TAL\.on\)return;HIPER\.visible=false;ponOrbita\(false\);sueltaFoto\(\)/);
 });
 
 test('ya no hay ondas de gota de agua en la pantalla ni en el casco', () => {
@@ -63,4 +63,19 @@ test('la entrada en hipervelocidad empieza y termina apagada, y el taller se ve 
   const linea = html.match(/^const hiperK=.*$/m)[0], cl = (v, a, b) => Math.max(a, Math.min(b, v)), suave = v => { v = cl(v, 0, 1); return v * v * (3 - 2 * v); };
   const k = new Function('suave', linea + 'return hiperK')(suave);
   assert.equal(k(0), 0); assert.ok(k(.35) > .99); assert.equal(k(.63), 0); assert.equal(k(1), 0);
+});
+
+test('la foto de la órbita se pone y se quita sin perder el fondo del juego', () => {
+  const linea = html.match(/^function ponOrbita.*$/m)[0], ORBITA = { tex: null, puesta: false, mapa: null, asp: 1 }, bgP = { visible: true, material: { map: 'juego' } };
+  const t = new Function('ORBITA', 'bgP', 'let bgAsp=1.33;' + linea + 'return{ponOrbita,asp:()=>bgAsp}')(ORBITA, bgP);
+  t.ponOrbita(true); assert.equal(bgP.material.map, 'juego');
+  ORBITA.tex = { image: { width: 3, height: 2 } }; t.ponOrbita(true); assert.equal(bgP.material.map, ORBITA.tex); assert.equal(t.asp(), 1.5);
+  t.ponOrbita(true); t.ponOrbita(false); assert.equal(bgP.material.map, 'juego'); assert.equal(t.asp(), 1.33);
+});
+test('las imágenes de las partes no se ocultan en pantallas bajas', () => assert.doesNotMatch(html, /\.cu\{display:none/));
+
+test('la entrada y la salida del taller son cortas, y la nave posada se queda quieta', () => {
+  const avance = new Function(html.match(/^const avance=.*$/m)[0] + 'return avance')();
+  const dura = (dir, k) => { let t = 0; while (k >= 0 && k <= 1 && t < 20) { k += avance(dir, k, .01); t += .01; } return t; };
+  assert.equal(avance(0, 1, .05), 0); assert.ok(dura(1, 0) < 2.8); assert.ok(dura(-1, 1) < 1.1);
 });

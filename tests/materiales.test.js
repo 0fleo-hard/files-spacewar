@@ -8,7 +8,7 @@ const api = new Function('THREE', 'Q', bloque + ';return {mkFoe,mkShip,M,acabado
 const mallas = g => { const r = []; g.traverse(o => o.isMesh && r.push(o)); return r; };
 
 test('el tiempo nunca va hacia atrás, aunque el juego tarde en abrir', () => {
-  const [, e] = html.match(/const dt=(.*?);last=n;/), dt = (n, last) => new Function('n', 'last', 'cl', 'return ' + e)(n, last, (v, a, b) => Math.min(b, Math.max(a, v)));
+  const [, e] = html.match(/const (real=.*?);last=n;/), dt = (n, last) => new Function('n', 'last', 'cl', 'const ' + e + ';return dt')(n, last, (v, a, b) => Math.min(b, Math.max(a, v)));
   assert.equal(dt(1000, 5000), 0); assert.ok(Math.abs(dt(1016, 1000) - .016) < 1e-9); assert.equal(dt(9000, 1000), .05);
 });
 test('cada material PBR se comporta distinto: pintura, metal, cristal y luces', () => {
