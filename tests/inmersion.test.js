@@ -19,9 +19,9 @@ test('al acabar se puede volver al menú de inicio, y el final habla del univers
   assert.match(html, /Universo conquistado/); assert.doesNotMatch(html, /Planeta conquistado/i);
 });
 
-test('el taller tiene tres plantillas y seis partes; las que no existen aún dicen «Por definir»', () => {
-  for (const c of ['tA', 'tB', 'tC']) assert.ok(html.includes('#pa.' + c + '{'));
-  const b = html.slice(html.indexOf('const PIEZAS=['), html.indexOf('const PLANTILLAS'));
+test('el taller usa solo el plano y tiene seis partes; las que no existen aún dicen «Por definir»', () => {
+  assert.ok(html.includes('#pa.tB{')); assert.doesNotMatch(html, /#pa\.t[AC]\{|id="paS"|ponPlantilla/);
+  const b = html.slice(html.indexOf('const PIEZAS=['), html.indexOf('const TAL={'));
   assert.equal(b.match(/id:'/g).length, 6); assert.equal(b.match(/v:\(\)/g).length, 3); assert.match(html, /'Por definir'/);
 });
 
@@ -36,4 +36,16 @@ test('el modelo detallado no bloquea ni rompe la pausa si falta o falla', () => 
   t.ponDetalle(); t.cambiaNave(true); assert.deepEqual([vieja.visible, casco.visible, t.DETALLE.base.visible, t.DETALLE.nave.visible], [false, false, true, true]);
   t.cambiaNave(false); assert.deepEqual([casco.visible, t.DETALLE.nave.visible], [true, false]);
   assert.match(b, /montaTaller\(\)\.catch/);
+});
+
+test('la foto de la plataforma se suelta al moverse, al despegar y al cerrar el taller', () => {
+  const b = html.slice(html.indexOf('function sueltaFoto'), html.indexOf('function haceFoto'));
+  const FOTO = { clave: '', puesta: false, objs: [], m: { visible: false } }, TAL = { k: 1, dir: 0, vis: [0, 0] }, cam = { matrixWorld: { elements: [1, 2] } }; let fotos = 0;
+  const capa = { n: 3, set(n) { this.n = n; } };
+  const foto = new Function('FOTO', 'TAL', 'cam', 'R', 'THREE', 'calidad', 'haceFoto', b + 'return fotoTaller')(FOTO, TAL, cam, { getDrawingBufferSize: () => ({ x: 9, y: 9 }) }, { Vector2: class {} }, 'alta',
+    () => { fotos++; FOTO.puesta = FOTO.m.visible = true; capa.n = 3; FOTO.objs = [{ layers: capa }]; });
+  foto(9, 9); assert.equal(fotos, 0); foto(9, 9); foto(9, 9); assert.equal(fotos, 1);
+  cam.matrixWorld.elements[0] = 5; foto(9, 9); assert.deepEqual([FOTO.puesta, FOTO.m.visible, capa.n], [false, false, 0]); foto(9, 9); assert.equal(fotos, 2);
+  TAL.dir = -1; foto(9, 9); foto(9, 9); assert.deepEqual([FOTO.puesta, capa.n, fotos], [false, 0, 2]);
+  assert.match(html, /function cierraTaller\(\)\{if\(!TAL\.on\)return;sueltaFoto\(\)/);
 });

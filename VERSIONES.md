@@ -30,11 +30,13 @@ de esta lista y se anota en su versión.
 - El final ya no es un planeta: «Universo conquistado», y la nave cruza un portal
   al siguiente universo.
 - Al pausar, la nave aterriza en un transbordador y se abre el taller de
-  mantenimiento. Hay tres plantillas a prueba (A, B y C); reparar y mejorar
+  mantenimiento: la nave en el centro y una línea a cada parte. Reparar y mejorar
   todavía no hace nada.
 - La plataforma y la nave posada tienen modelo detallado: torre con radar, focos de
   celosía, turbinas, tren de aterrizaje, mangueras, cajas y señales en la pista. Se
   prepara en el menú; si no da tiempo, sale la plataforma sencilla.
+- La pausa va más fluida: con la cámara quieta, la plataforma y la nave se dibujan
+  una sola vez.
 - Botón «Menú de inicio» al ganar o perder.
 
 ### 1.7.0 — 31 de diciembre de 2026
