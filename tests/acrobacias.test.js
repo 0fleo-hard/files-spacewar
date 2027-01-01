@@ -93,3 +93,12 @@ test('el hiperimpulso solo se dispara tras un impacto crítico, y solo en las pa
   assert.equal(html.match(/\bhiperimpulso\(/g).length, 2); // la función y su única llamada
   assert.match(html, /critico = o\.f\.picado && /); assert.match(html, /else if \(critico && hiperimpulso\(o\.f, p\)\)/);
 });
+
+test('ninguna nave atraviesa el transbordador: lo rodea sin moverse a lo largo', () => {
+  const { rodea, hondura } = new Function('rnd', bloque + ';return{rodea,hondura}')((a, b) => a + Math.random() * (b - a));
+  for (let i = 0; i < 5000; i++) {
+    const r = m => (Math.random() * 2 - 1) * m, p = { x: i ? r(12) : 0, y: i ? -2.25 + r(6) : -2.25, z: -.7 + r(15) }, a = { ...p }; rodea(p);
+    assert.ok(hondura(p) >= 1 - 1e-9); assert.equal(p.z, a.z); if (hondura(a) >= 1) assert.deepEqual(p, a);
+    assert.ok(Math.abs(p.x) > 7.9 || Math.abs(p.y + 2.25) > 3.8 || Math.abs(p.z + .7) > 10.3, 'toca la plataforma');
+  }
+});

@@ -32,6 +32,8 @@ de esta lista y se anota en su versión.
 - Al pausar, la tormenta acelera hasta la hipervelocidad, todo se oscurece y de ahí
   sale un transbordador, en órbita sobre ciudades encendidas, donde la nave se posa. Un toque, Espacio o Intro
   salta la entrada.
+- Con el taller a la vista, las naves de fondo entran por los lados o por encima y
+  rodean la plataforma.
 - Taller de mantenimiento: la nave en el centro y una línea a cada parte. Cada parte se
   repara y se mejora hasta 3 niveles.
 - Chatarra: la sueltan los enemigos y paga el taller. Los puntos no se gastan.
