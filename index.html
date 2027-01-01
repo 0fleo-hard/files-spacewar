@@ -38,12 +38,21 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;back
 .chip.rota{color:#fca5a5}
 .chip.ch{color:#fcd34d}.chip.al{color:#dbeafe}.chip.ur{color:#8dff6b}
 #osc{position:fixed;inset:0;pointer-events:none;opacity:0;visibility:hidden;background:radial-gradient(ellipse at 50% 55%,rgba(6,0,16,.25) 15%,rgba(5,0,14,.93) 88%)}
-#hab{right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);display:flex;flex-direction:column;gap:10px}
-#hab button{position:relative;overflow:hidden;width:64px;height:64px;padding:0;display:grid;align-content:center;justify-items:center;pointer-events:auto;cursor:pointer;touch-action:manipulation;border-radius:14px;font:inherit;color:#c3cfe2;background:rgba(8,15,32,.8);border:1px solid rgba(148,163,184,.5)}
-#hab button[hidden]{display:none}
-#hab button.ya{color:#f8fbff;border-color:#a78bfa;box-shadow:0 0 16px -3px #a78bfa}#hab button.on{color:#f8fbff;border-color:#f8fafc}
-#hab b,#hab span{position:relative}#hab b{font-size:22px;line-height:1.1}#hab span{font-size:11px;font-weight:600}
-#hab i{position:absolute;inset:0;transform-origin:bottom;background:rgba(109,40,217,.42);transform:scaleY(0)}
+/* en fila, abajo a la izquierda; cada ranura mide lo mismo que el botón de pausa y lleva su coste debajo */
+#hab{left:15px;bottom:calc(env(safe-area-inset-bottom,0px) + 34px);display:flex;gap:15px}
+#hab button{position:relative;box-sizing:border-box;width:46px;height:46px;padding:0;pointer-events:auto;cursor:pointer;touch-action:manipulation;border-radius:14px;font:inherit;color:#c3cfe2;background:rgba(8,15,32,.8);border:2px solid rgba(148,163,184,.45)}
+#hab svg{position:absolute;right:4px;bottom:4px;width:28px;height:28px;opacity:.5}
+#hab b{position:absolute;left:4px;top:1px;font-size:13px;line-height:1.2;text-shadow:0 0 3px #000}
+#hab strong{position:absolute;inset:0;font-size:21px;line-height:42px;color:#fff;text-shadow:0 0 6px #000,0 0 2px #000}
+#hab span{position:absolute;left:50%;top:100%;margin-top:5px;translate:-50%;display:flex;gap:4px;font-size:11px;font-weight:700;line-height:1.2;text-shadow:0 0 3px #000,0 1px 2px #000}
+#hab em{font-style:normal;color:#c3cfe2}#hab .si{color:#f8fbff}#hab .si.ch{color:#fcd34d}#hab .si.al{color:#dbeafe}#hab .si.ur{color:#7dff5a}
+#hab i{position:absolute;inset:0;border-radius:11px;transform-origin:bottom;background:rgba(109,40,217,.38);transform:scaleY(0);transition:transform .25s}
+#hab .ya,#hab .on{color:#f8fbff;border-color:#c4b5fd}#hab .ya svg,#hab .on svg{opacity:1}#hab .re svg{opacity:.25}#hab .on{border-color:#fff;box-shadow:0 0 22px #a78bfa}
+/* lista: parpadea una vez por segundo, sin llegar a molestar */
+@keyframes lista{50%{border-color:#fff;background:rgba(124,58,237,.75);box-shadow:0 0 24px 3px #a78bfa}}
+@keyframes falta{25%{translate:-4px}75%{translate:4px}}
+#hab .ya{box-shadow:0 0 12px -2px #a78bfa;animation:lista 1s ease-in-out infinite}#hab .no{animation:falta .12s 3;border-color:#fb7185}
+@media (prefers-reduced-motion:reduce){#hab .ya,#hab .no{animation:none}#hab .ya{box-shadow:0 0 18px 1px #a78bfa}}
 #bn{top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:38px;width:max-content;padding:9px 13px;max-width:calc(100vw - 400px);line-height:1.45;text-wrap:balance;border-radius:14px;text-align:center;font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#7dd3fc;background:linear-gradient(180deg,rgba(16,32,64,.8),rgba(6,11,26,.62));border:1px solid rgba(56,189,248,.3);box-shadow:0 6px 20px rgba(0,0,0,.4)}
 #bn:empty{display:none}
 #hp{bottom:calc(env(safe-area-inset-bottom,0px) + 10px);left:50%;transform:translateX(-50%);width:max-content;max-width:94vw;text-align:center;font-size:11.5px;font-weight:500;letter-spacing:.02em;opacity:.55}
@@ -152,8 +161,8 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;back
 @media (max-height:430px){#pa{padding:8px 20px}#paM{padding:12px 20px 14px}#paM b,#paH b{font-size:23px;margin-bottom:4px}#paL{margin-bottom:4px;font-size:13px}#paM button,#paH button{min-height:44px;margin-top:6px;padding:6px 14px}#paH{padding:12px 20px}#ov .card>p:last-child{display:none}#ov p.marcha{margin:0;font-size:15px}#ov{padding:8px;line-height:1.35}#ov .card{padding:12px 22px 10px}#ov .card small{margin-bottom:2px}#ov b{font-size:26px;margin-bottom:0}.stats{margin:8px 0 2px}.stats div{padding:5px 6px}#ov .rec,#ov .ant{margin-top:4px}#ov button{margin-top:8px;min-height:44px;padding:8px 30px}#ov p{margin-top:6px}}
 @media (max-width:340px){#sh small{display:none}}
 @media (max-width:899px){#paCh{font-size:12px}.tB #paDe{max-width:50%;font-size:12px}.hb{grid-template-columns:auto;gap:2px;padding:4px}.hb button{min-height:30px;font-size:12px;padding:2px 6px}}
-@media (orientation:portrait),(max-width:699px){#pa.tB #paHa{margin:8px 0 0}.hb{flex:1 1 0;min-width:0}.hb button{white-space:normal;line-height:1.15}.hb .he{min-width:0}#paCh{display:block;margin:2px 0 6px}#hab{bottom:calc(env(safe-area-inset-bottom,0px) + 118px)}}
-@media (max-height:440px){#hab{bottom:calc(env(safe-area-inset-bottom,0px) + 50px);gap:7px}#hab button{width:54px;height:54px}}
+@media (orientation:portrait),(max-width:699px){#pa.tB #paHa{margin:8px 0 0}.hb{flex:1 1 0;min-width:0}.hb button{white-space:normal;line-height:1.15}.hb .he{min-width:0}#paCh{display:block;margin:2px 0 6px}#hab{bottom:calc(env(safe-area-inset-bottom,0px) + 112px)}}
+@media (max-width:899px) and (orientation:landscape){#hab{bottom:calc(env(safe-area-inset-bottom,0px) + 52px)}}
 @media (pointer:coarse){#hp{font-size:0}#hp::after{content:"Arrastra el dedo para mover · Disparo automático";font-size:11px}}
 @media (pointer:coarse) and (orientation:portrait){#hp::after{content:"Arrastra el dedo para mover · Mejor en horizontal"}}
 @media (prefers-reduced-motion:reduce){#hull.low #hullf{animation:none}#ov button{transition:none}}
@@ -1147,8 +1156,9 @@ function pupSpawn(x,y,z){const r=Math.random();let tipo='shots';if(r<.25)tipo='l
 /* taller: la chatarra de los enemigos paga reparar y mejorar. Chocar sin escudo avería una parte al azar */
 const ROMPIBLES=['alas','motores','canones','cabina'],REPARAR={casco:20,escudo:20,alas:15,motores:15,canones:15,cabina:15},MEJORAR=[{ch:50},{ch:100,al:10},{ch:150,al:10,ur:5}];
 /* los costes mezclan chatarra (ch), aluminio (al) y uranio (ur) */
-const alcanza=c=>s.chat>=c.ch&&s.mat.al>=(c.al||0)&&s.mat.ur>=(c.ur||0);
-function paga(c){if(!alcanza(c))return false;s.chat-=c.ch;s.mat.al-=c.al||0;s.mat.ur-=c.ur||0;return true}
+/* sirven para cualquier recurso: los de otras razas solo tienen que añadirse a RECURSOS y a los costes */
+const tengo=k=>k==='ch'?s.chat:s.mat[k]||0,alcanza=c=>Object.keys(c).every(k=>tengo(k)>=c[k]);
+function paga(c){if(!alcanza(c))return false;for(const k in c)if(k==='ch')s.chat-=c[k];else s.mat[k]-=c[k];return true}
 const blindaje=n=>n*(1-.1*s.mej.casco),danoChoque=()=>blindaje((s.av.alas?30:20)-4*s.mej.alas),
   velocidad=()=>17*(s.av.motores?.85:1)*(1+.08*s.mej.motores),cadencia=()=>.2*(s.av.canones?1.25:1)/(1+.1*s.mej.canones),
   duracion=n=>(n+2*s.mej.cabina)*(s.av.cabina?.5:1),golpesEscudo=()=>1+s.mej.escudo;
@@ -1156,14 +1166,20 @@ function averia(){const q=ROMPIBLES.filter(p=>!s.av[p]);if(!q.length)return null
 const hayQueReparar=p=>p==='casco'?s.hp<100:p==='escudo'?s.shield<golpesEscudo():!!s.av[p];
 function repara(p){if(!hayQueReparar(p)||s.chat<REPARAR[p])return false;s.chat-=REPARAR[p];if(p==='casco')s.hp=Math.min(100,s.hp+25);else if(p==='escudo')s.shield=golpesEscudo();else s.av[p]=false;return true}
 function mejora(p){const c=MEJORAR[s.mej[p]];if(!c||!paga(c))return false;s.mej[p]++;if(p==='escudo'&&s.shield)s.shield++;return true}
-/* habilidades: se ensamblan en el taller y luego se recargan solas. Solo una a la vez */
-const HABS=[
-  {id:'rayos',k:'Z',code:'KeyZ',n:'Relámpagos',coste:{ch:120,al:25,ur:8},espera:30,d:'tres descargas hacia delante, con 2 segundos entre ellas. No queda nadie con vida, ni en el fondo. Recarga: 30 segundos.'},
-  {id:'oscura',k:'X',code:'KeyX',n:'Rayo negro',coste:{ch:180,al:20,ur:15},espera:40,d:'un torrente espeso de materia oscura, cargado de rayos negros y con el doble de radio que el Rayo azul. Deshace lo que toca. Recarga: 40 segundos.'},
-  {id:'agujeros',k:'C',code:'KeyC',n:'Agujeros negros',coste:{ch:100,al:15,ur:10},espera:25,d:'pequeños agujeros negros, fijos junto a los enemigos. Los retienen y les hacen un daño leve y continuo durante 4,5 segundos. Recarga: 25 segundos.'}];
-function ensambla(h){if(s.hab[h.id]||!paga(h.coste))return false;s.hab[h.id]=true;s.rec[h.id]=0;return true}
-const listaHab=h=>!!s.hab[h.id]&&!s.act&&!(s.rec[h.id]>0)&&!s.over&&s.landing==null;
-function usaHab(h){if(!listaHab(h))return false;s.act={id:h.id,t:0,n:0};return true}
+/* habilidades: cada lanzamiento gasta recursos. Solo una a la vez, y con una espera corta entre usos.
+   Una habilidad nueva (otra nave, otra raza) es una entrada más: la ranura, la tecla y el taller salen de esta lista. Su efecto va en DURA_HAB y en habilidades().
+   coste: por lanzamiento; taller: pago único que la abarata */
+const SOBRECARGA=.25,AHORRO=.25,HABS=[
+  {id:'rayos',k:'Z',code:'KeyZ',n:'Relámpagos',coste:{ch:100,al:15},taller:{ch:120,al:25,ur:8},espera:8,ic:'<path d="M13.5 2 5 13.5h5.5L9 22l9.5-12.5h-6z" fill="#9fdcff"/>',d:'tres descargas hacia delante, con 2 segundos entre ellas. No queda nadie con vida, ni en el fondo.'},
+  {id:'oscura',k:'X',code:'KeyX',n:'Rayo negro',coste:{ch:180,al:10,ur:6},taller:{ch:180,al:20,ur:15},espera:4,ic:'<path d="M9 22 7 15l2-4-2-4 3-5h4l3 5-2 4 2 4-2 7z" fill="#0b0616" stroke="#b794ff" stroke-width="1.6"/><path d="m3 7 3 3-2 3 3 3M21 6l-3 3 2 3-3 4" fill="none" stroke="#b794ff" stroke-width="1.4"/>',d:'un torrente espeso de materia oscura, cargado de rayos negros y con el doble de radio que el Rayo azul. Deshace lo que toca.'},
+  {id:'agujeros',k:'C',code:'KeyC',n:'Agujeros negros',coste:{ch:70,ur:3},taller:{ch:100,al:15,ur:10},espera:12,ic:'<ellipse cx="12" cy="12" rx="10.5" ry="4" transform="rotate(-20 12 12)" fill="none" stroke="#ffb46b" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="#05030a" stroke="#ffe3c2" stroke-width="1.2"/>',d:'pequeños agujeros negros, fijos junto a los enemigos. Los retienen y les hacen un daño leve y continuo durante 4,5 segundos.'}];
+/* repetir la misma en un nivel la encarece un 25 % cada vez; al cambiar de nivel vuelve a su precio */
+const costeHab=h=>Object.fromEntries(Object.entries(h.coste).map(([k,v])=>[k,Math.ceil(v*(1+SOBRECARGA*(s.usos[h.id]||0))*(s.hab[h.id]?1-AHORRO:1)-1e-9)]));
+/* 0 a 1: cuánto falta del recurso que va más atrasado */
+const cargaHab=c=>Math.min(1,...Object.keys(c).map(k=>tengo(k)/c[k]));
+function optimiza(h){if(s.hab[h.id]||!paga(h.taller))return false;return s.hab[h.id]=true}
+const libreHab=h=>!s.act&&!(s.rec[h.id]>0)&&!s.over&&s.landing==null,listaHab=h=>libreHab(h)&&alcanza(costeHab(h));
+function usaHab(h){if(!libreHab(h)||!paga(costeHab(h)))return false;s.usos[h.id]=(s.usos[h.id]||0)+1;s.act={id:h.id,t:0,n:0};return true}
 const PAUSA_RAYO=2,DURA_OSCURA=4.5,DURA_HAB={rayos:2*PAUSA_RAYO+.7,oscura:DURA_OSCURA,agujeros:4.5};
 /* agujeros negros: junto a los enemigos más cercanos, separados entre sí. Sin enemigos a la vista se abren delante, a la espera */
 const HOYO={n:6,radio:4.5,dano:.15,jefe:.03,freno:.85};
@@ -1185,8 +1201,9 @@ function avanzaHab(dt){
   return n}
 /* REGLAS:fin */
 /* recursos a la deriva: cruzan el camino de la nave, que los atrae cuando pasan cerca */
-const RECURSOS={ch:{n:'chatarra',da:10,c:0xfcd34d},al:{n:'aluminio',da:5,c:0xdbeafe},ur:{n:'uranio',da:3,c:0x7dff5a}};
+const RECURSOS={ch:{n:'chatarra',s:'Ch',da:10,c:0xfcd34d},al:{n:'aluminio',s:'Al',da:5,c:0xdbeafe},ur:{n:'uranio',s:'U',da:3,c:0x7dff5a}};
 let recu=[];
+const enPalabras=c=>Object.keys(c).map(k=>c[k]+' de '+RECURSOS[k].n).join(', ').replace(/, ([^,]*)$/,' y $1');
 const mkRecurso=id=>{const g=copia('recurso|'+id,g=>{
     if(id==='ch'){add(g,TOR(.3,.13,6,6),M(0x8a7350));add(g,BX(.62,.09,.26),M(0x9aa8b7),.28,.16,.1,.4,.3,.6);add(g,CY(.07,.07,.8,8),M(0xc0562a),-.22,-.12,.05,.5,0,.9)}
     else if(id==='al'){for(const[x,y,z]of[[-.2,-.14,0],[.2,-.14,0],[0,.14,0]])add(g,BX(.34,.24,.95),M(0xdfe8f2),x,y,z)}
@@ -1201,7 +1218,7 @@ function recursosTic(dt){
     r.z+=27*dt;const dx=s.x-r.x,dy=s.y-r.y,d=Math.hypot(dx,dy);
     if(r.z>-34&&d<6.5){const k=Math.min(1,dt*3.2);r.x+=dx*k;r.y+=dy*k}
     r.m.position.set(r.x,r.y,r.z);r.m.children[0].rotation.set(s.t*.9+r.g,s.t*1.3+r.g,0);
-    if(r.z>-2&&r.z<2.5&&d<2.3){const q=RECURSOS[r.id];if(r.id==='ch')s.chat+=q.da;else s.mat[r.id]+=q.da;s.aviso={tx:'+'+q.da+' '+q.n,id:r.id,hasta:s.t+1.6};suena('recurso');r.z=99}
+    if(r.z>-2&&r.z<2.5&&d<2.3){const q=RECURSOS[r.id];if(r.id==='ch')s.chat+=q.da;else s.mat[r.id]=(s.mat[r.id]||0)+q.da;s.aviso={tx:'+'+q.da+' '+q.n,id:r.id,hasta:s.t+1.6};suena('recurso');r.z=99}
     if(r.z<7)return true;dsp(r.m);sc.remove(r.m);return false})}
 function pupUpdate(dt){for(let i=pups.length-1;i>=0;i--){const p=pups[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.m.position.set(p.x,p.y,p.z);p.t-=dt;if(Math.hypot(p.x-s.x,p.y-s.y)<1.2){pups.splice(i,1);suena('mejora');dsp(p.m);sc.remove(p.m);if(p.tipo==='shots'){if(s.shots<7)s.shots++;}else if(p.tipo==='laser'){s.laser=true;s.laserT=duracion(8);}else if(p.tipo==='shield'){s.shield=golpesEscudo();}else if(p.tipo==='heal'){s.hp=Math.min(100,s.hp+25);}DMG_emit(p.x,p.y,p.z,.5);continue;}if(p.t<=0){dsp(p.m);sc.remove(p.m);pups.splice(i,1);}}}
 /* SONIDO:inicio */
@@ -1329,7 +1346,7 @@ function reset(){
   if(s)[s.foes,s.bul,s.eb,s.bm].forEach(a=>a.forEach(o=>{dsp(o.m);sc.remove(o.m)}));
   pups.forEach(p=>{dsp(p.m);sc.remove(p.m)});pups=[];vaciaRecursos();
   ptr=null;
-  s={x:0,y:0,vx:0,vy:0,hp:100,cool:0,foes:[],bul:[],eb:[],bm:[],score:0,kills:0,shots:1,beam:0,buff:0,laser:false,laserT:0,shield:0,chat:0,av:{},mej:{casco:0,alas:0,canones:0,motores:0,escudo:0,cabina:0},mat:{al:0,ur:0},hab:{},rec:{},act:null,aviso:null,recT:2,spawn:0,lv:1,level:0,wl:0,left:0,rest:.5,banner:0,gap:1,vz:15,pat:'stream',lane:0,wph:0,wy:0,t:0,hurt:0,shake:0,over:false,won:false,landing:null};empiezaRecord();
+  s={x:0,y:0,vx:0,vy:0,hp:100,cool:0,foes:[],bul:[],eb:[],bm:[],score:0,kills:0,shots:1,beam:0,buff:0,laser:false,laserT:0,shield:0,chat:0,av:{},mej:{casco:0,alas:0,canones:0,motores:0,escudo:0,cabina:0},mat:{al:0,ur:0},hab:{},usos:{},rec:{},act:null,aviso:null,recT:2,spawn:0,lv:1,level:0,wl:0,left:0,rest:.5,banner:0,gap:1,vz:15,pat:'stream',lane:0,wph:0,wy:0,t:0,hurt:0,shake:0,over:false,won:false,landing:null};empiezaRecord();
   ov.style.display='none';ov.innerHTML=''}
 reset();
 function end(w){suena(w?'victoria':'derrota');s.over=true;s.fin=performance.now();s.won=w;s.hurt=0;s.shake=0;const extra=w?Math.round(Math.max(0,s.hp)*10):0;s.score+=extra;const nuevo=superado();guardaRecord();ov.className=w?'won':'lost';ov.style.display='flex';ov.innerHTML='<div class="card">'+final(w,s.lv)+(nuevo?'<p class="rec">★ ¡Nuevo récord! ★</p>':'')+'<div class="stats"><div><span>Puntos</span><strong>'+miles(s.score)+'</strong></div><div><span>Bajas</span><strong>'+s.kills+'</strong></div><div><span>Nivel</span><strong>'+s.lv+'</strong></div></div>'+(extra?'<p class="ant">Nave intacta: +'+miles(extra)+' puntos</p>':'')+(mejor?'<p class="ant">'+(nuevo?'Récord anterior: '+miles(anterior):'Récord: '+miles(mejor))+'</p>':'')+'<button type="button" id="restartBtn">Volver a jugar</button> <button type="button" id="menuBtn">Menú de inicio</button><p>Pulsa Enter, espacio o toca para reiniciar</p></div>';$('restartBtn').focus()}
@@ -1354,10 +1371,15 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput(
 ov.addEventListener('click',e=>{if(!['restartBtn','menuBtn'].includes(e.target.id)||teclaTardia(false,performance.now()-s.fin))return;const m=e.target.id==='menuBtn';reset();if(m)abrePortada()});
 
 function kill(f){const v=VALE[f.t]||10;s.score+=v;s.chat+=v/10;const k=++s.kills;if(k%5==0&&s.shots<7)s.shots++;if(k%30==0)s.beam=4.5;if(k%20==0)s.buff=duracion(10);if(k%50==0)s.laser=true}
-/* habilidades: teclas Z y X, o sus botones en pantalla */
-const lanzaHab=h=>{if(pausado||portada||!usaHab(h))return;if(h.id==='agujeros')s.act.hoyos=colocaHoyos(s.foes);if(h.id!=='rayos')suena(h.id)};
+/* ranuras de habilidades: con su tecla o tocándolas */
+const lanzaHab=h=>{if(pausado||portada)return;
+  if(!usaHab(h)){
+    /* si no alcanza, la ranura tiembla y dice qué falta */
+    const c=costeHab(h),k=libreHab(h)&&Object.keys(c).find(k=>tengo(k)<c[k]);if(k)s.aviso={tx:h.n+(c[k]-tengo(k)>1?': faltan ':': falta ')+(c[k]-tengo(k))+' de '+RECURSOS[k].n,id:k,hasta:s.t+1.6};
+    const b=$('hab'+HABS.indexOf(h));b.classList.remove('no');void b.offsetWidth;b.classList.add('no');return}
+  if(h.id==='agujeros')s.act.hoyos=colocaHoyos(s.foes);if(h.id!=='rayos')suena(h.id)};
 addEventListener('keydown',e=>{const h=!e.repeat&&!e.ctrlKey&&!e.metaKey&&HABS.find(h=>h.code===e.code);if(h)lanzaHab(h)});
-$('hab').innerHTML=HABS.map((h,i)=>'<button type="button" id="hab'+i+'" tabindex="-1" hidden><i></i><b>'+h.k+'</b><span></span></button>').join('');
+$('hab').innerHTML=HABS.map((h,i)=>'<button type="button" id="hab'+i+'" tabindex="-1"><i></i><svg viewBox="0 0 24 24" aria-hidden="true">'+h.ic+'</svg><b>'+h.k+'</b><strong></strong><span></span></button>').join('');
 HABS.forEach((h,i)=>{const b=$('hab'+i);b.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();lanzaHab(h)});b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('click',e=>{if(!e.detail)lanzaHab(h)})});
 function spawn(t,r,hp,x,y,z,vz){const m=new THREE.Group(),tilt=new THREE.Group(),mod=mkFoe(t),[bg,bf]=mkBar(r);tilt.add(mod);m.add(tilt,bg);m.position.set(x,y,z);const bs=BOSS_NAMES.has(t);sc.add(m);s.foes.push({m,mod,tilt,px:x,gz:{p:0,v:0},gy:{p:0,v:0},bf,x,y,z,y0:y,r,amp:1.6+r*.5,cd:2.2+Math.random()*2,bn:0,hp,max:hp,vz,ph:Math.random()*6,pop:0,s0:bs?1:.93+Math.random()*.14,t,boss:bs})}
 function mk(x,y,z,v){const q=Math.random(),L=s.level+(s.lv-1)*3,i=L>=6&&q<Math.min(.3,.05*(L-4))?3:q<Math.min(.45,.04*L)?2:q<Math.min(.75,.12+.05*L)?1:0,[t,r,hp]=T[i];spawn(t,r,hp,cl(x,-XR+r*.5,XR-r*.5),y,z,v)}
@@ -1372,7 +1394,7 @@ function waves(dt){
   if(s.left<=0){
     if(s.wl<=0&&s.foes.length)return;
     s.rest-=dt;if(s.rest>0)return;
-    if(s.level>=10){if(s.lv>=BOSS.length){s.landing=0;return}s.lv++;s.level=0;s.wl=0;s.banner=3;s.rest=1.5;return}
+    if(s.level>=10){if(s.lv>=BOSS.length){s.landing=0;return}s.lv++;s.usos={};s.level=0;s.wl=0;s.banner=3;s.rest=1.5;return}
     if(s.wl<=0){s.level++;s.wl=1;s.banner=2.4}
     startWave();return}
   s.spawn-=dt;if(s.spawn>0)return;
@@ -1462,7 +1484,7 @@ s.cool-=dt;
   for(const f of s.foes)if(f.hp>0&&f.m.position.distanceTo(sp)<f.r+1.1){suena(s.shield?'escudo':'golpe');if(s.shield)ondaEscudo();else golpeNave(f.x-s.x,f.y-s.y);if(s.shield){s.shield--;if(!f.boss)f.hp=0;s.hurt=Math.min(1,s.hurt+.2);s.shake=Math.max(s.shake,.3);continue;}s.laser=false;if(f.boss){s.hp-=blindaje(40)*dt;s.hurt=Math.min(1,Math.max(s.hurt,.5));s.shake=Math.max(s.shake,.6)}else{f.hp=0;s.hp-=danoChoque();if(s.hp>0&&averia())suena('alarma');s.hurt=Math.min(1,s.hurt+.55);s.shake=Math.max(s.shake,.9)}}
   for(const b of s.eb){P0.x=b.m.position.x;P0.y=b.m.position.y;P0.z=b.m.position.z;b.m.position.x+=b.vx*dt;b.m.position.y+=b.vy*dt;b.m.position.z+=b.vz*dt;if(seg(P0,b.m.position,sp,1.5)){b.dead=1;suena(s.shield?'escudo':'golpe');if(s.shield)ondaEscudo();else golpeNave(-b.vx,-b.vy);if(s.shield){s.shield--;s.hurt=Math.min(1,s.hurt+.2);s.shake=Math.max(s.shake,.3)}else{s.hp-=blindaje(5);s.laser=false;s.hurt=Math.min(1,s.hurt+.3);s.shake=Math.max(s.shake,.45)}}}
   s.eb=s.eb.filter(b=>{if(!b.dead&&b.m.position.z<20&&Math.abs(b.m.position.x)<45)return true;dsp(b.m);sc.remove(b.m);return false});
-  s.foes=s.foes.filter(f=>{if(f.hp>0&&f.z<16)return true;if(f.hp<=0&&f.z<16){suena(f.boss?'jefe':'explosion');estallar(f);if(f.boss)for(let i=0;i<6;i++)sueltaRecurso(i%2?'ur':'al',cl(f.x+azar(-7,7),-XR,XR),cl(f.y+azar(-4,4),-YR,YR),f.z-i*9);else if(Math.random()<.2)pupSpawn(f.x,f.y,f.z);else if(Math.random()<.06)sueltaRecurso('al',f.x,f.y,f.z);}dsp(f.m);sc.remove(f.m);return false});
+  s.foes=s.foes.filter(f=>{if(f.hp>0&&f.z<16)return true;if(f.hp<=0&&f.z<16){suena(f.boss?'jefe':'explosion');estallar(f);if(f.boss)for(let i=0;i<6;i++)sueltaRecurso(i%2?'ur':'al',cl(f.x+azar(-7,7),-XR,XR),cl(f.y+azar(-4,4),-YR,YR),f.z-i*9);else if(Math.random()<.2)pupSpawn(f.x,f.y,f.z);else if(Math.random()<.08)sueltaRecurso(Math.random()<.7?'al':'ur',f.x,f.y,f.z);}dsp(f.m);sc.remove(f.m);return false});
   avanzaExplosiones(dt);
   if(s.hp<=0){s.hp=0;burst(s.x,s.y,0,1.8);explosion(s.x,s.y,0,1.8,coloresDe(ship));temblar(.3);end(false)}
 }
@@ -1473,8 +1495,12 @@ function hud(){
   if(ui.sc!==s.score){ui.sc=s.score;elSc.textContent=miles(s.score)}
   const rec=rotuloRecord();if(ui.rec!==rec){ui.rec=rec;elRec.textContent=rec;elRec.classList.toggle('nuevo',superado());if(superado()&&!s.over)suena('mejora')}
   if(ui.cha!==s.chat){ui.cha=s.chat;elCha.textContent='Chatarra '+miles(s.chat)}
-  const ma='Aluminio '+s.mat.al+' · Uranio '+s.mat.ur;if(ui.ma!==ma){ui.ma=ma;elMat.textContent=ma}
-  HABS.forEach((h,i)=>{const on=s.act&&s.act.id===h.id,r=Math.ceil(s.rec[h.id]||0),c=!s.hab[h.id]?'':on?'on':r?''+r:'ya';if(ui['h'+i]===c)return;ui['h'+i]=c;const b=$('hab'+i);b.hidden=!c;b.className=on?'on':r?'':'ya';b.querySelector('span').textContent=on?'Activa':r?r+' s':'Lista';b.querySelector('i').style.transform='scaleY('+(on?1:r/h.espera)+')';b.setAttribute('aria-label',h.n+' (tecla '+h.k+'): '+(on?'activa':r?'recargando':'lista'))});
+  const ma=Object.keys(s.mat).map(k=>RECURSOS[k].n.replace(/^./,x=>x.toUpperCase())+' '+s.mat[k]).join(' · ');if(ui.ma!==ma){ui.ma=ma;elMat.textContent=ma}
+  HABS.forEach((h,i)=>{const on=s.act&&s.act.id===h.id,r=Math.ceil(s.rec[h.id]||0),c=costeHab(h),ya=listaHab(h),ks=Object.keys(c),n=on?1:cargaHab(c),
+    v=(on?'on':ya?'ya':r)+ks.map(k=>k+c[k]+(tengo(k)>=c[k]?'s':'n')).join('')+Math.round(n*20);if(ui['h'+i]===v)return;ui['h'+i]=v;
+    const b=$('hab'+i);b.className=on?'on':ya?'ya':r?'re':'';b.querySelector('i').style.transform='scaleY('+Math.round(n*20)/20+')';b.querySelector('strong').textContent=!on&&r?r:'';
+    b.querySelector('span').innerHTML=ks.map(k=>'<em class="'+k+(tengo(k)>=c[k]?' si':'')+'">'+c[k]+'</em>').join('');
+    b.setAttribute('aria-label',h.n+' (tecla '+h.k+'), cuesta '+enPalabras(c)+': '+(on?'activa':r?'espera '+r+' segundos':ya?'lista':alcanza(c)?'en espera':'faltan recursos'))});
   if(ui.sh!==s.shots){ui.sh=s.shots;elShP.textContent='●'.repeat(s.shots)+'○'.repeat(7-s.shots);elSh.setAttribute('aria-label','Proyectiles '+s.shots+' de 7')}
   let bf=s.aviso&&s.t<s.aviso.hasta?'<span class="chip '+s.aviso.id+'">'+s.aviso.tx+'</span>':'';if(s.buff>0)bf+='<span class="chip buff">Explosivo '+Math.ceil(s.buff)+'s</span>';if(s.shield)bf+='<span class="chip shield">Escudo'+(s.shield>1?' ×'+s.shield:'')+'</span>';if(s.laser)bf+='<span class="chip laser">Láser'+(s.laserT>0?' '+Math.ceil(s.laserT)+'s':' activo')+'</span>';if(s.beam>0)bf+='<span class="chip beam">Rayo</span>';for(const p of PIEZAS)if(s.av[p.id])bf+='<span class="chip rota">'+p.n+': avería</span>';bf+='<span class="chip">Conquista '+Math.round(viaje*100)+'%</span>';
   if(ui.bf!==bf){ui.bf=bf;elBf.innerHTML=bf}
@@ -1809,17 +1835,17 @@ const TAL={hab:-1,k:0,dir:0,fin:null,on:false,sel:-1,t:0,polvo:false,o:null,cam:
 const SELLO=new THREE.Mesh(RING,new THREE.MeshBasicMaterial({map:ONDA_T,color:0x7dd3fc,transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending,fog:false}));SELLO.visible=false;SELLO.renderOrder=20;sc.add(SELLO);
 $('paP').innerHTML='<h2>Mantenimiento <span id="paCh"></span></h2><div id="paPz">'+PIEZAS.map((p,i)=>'<div class="pz" id="pz'+i+'"><button type="button" class="ve" id="ve'+i+'" data-i="'+i+'" aria-pressed="false"><span class="cu" aria-hidden="true" style="background-image:url('+RETRATOS[p.id]+')"></span><span class="nm">'+p.n+' <span class="nv" role="img"></span></span><span class="es"></span><i class="ba"><i></i></i></button><div class="ac"><button type="button" id="rep'+i+'" data-i="'+i+'" data-a="rep"></button><button type="button" id="mej'+i+'" data-i="'+i+'" data-a="mej"></button></div></div>').join('')+'</div><div id="paHa">'+HABS.map((h,i)=>'<div class="hb" id="hb'+i+'"><button type="button" class="hv" id="hv'+i+'" data-h="'+i+'" aria-pressed="false"><b>'+h.k+'</b>'+h.n+'</button><button type="button" class="he" id="he'+i+'" data-h="'+i+'" data-a="en"></button></div>').join('')+'</div><p id="paDe" aria-live="polite"></p>';
 $('paLi').innerHTML=PIEZAS.map(()=>'<path/><circle r="4"/>').join('');
-const cuesta=c=>(c.al?' · Al '+c.al:'')+(c.ur?' · U '+c.ur:''),enPalabras=c=>c.ch+' de chatarra'+(c.al?', '+c.al+' de aluminio':'')+(c.ur?' y '+c.ur+' de uranio':'');
+const cuesta=c=>Object.keys(c).filter(k=>k!=='ch').map(k=>' · '+RECURSOS[k].s+' '+c[k]).join('');
 function pintaTaller(){
   $('paCh').textContent='Chatarra '+miles(s.chat)+' · Aluminio '+s.mat.al+' · Uranio '+s.mat.ur;
-  HABS.forEach((h,i)=>{const b=$('he'+i),t=s.hab[h.id];$('hv'+i).setAttribute('aria-pressed',TAL.hab===i);$('hb'+i).classList.toggle('on',TAL.hab===i);b.innerHTML=t?'Ensamblada':'Ensamblar<small>'+h.coste.ch+cuesta(h.coste)+'</small>';b.setAttribute('aria-label',t?h.n+' ensamblada':'Ensamblar '+h.n+' por '+enPalabras(h.coste));b.disabled=t||!alcanza(h.coste)});
+  HABS.forEach((h,i)=>{const b=$('he'+i),t=s.hab[h.id];$('hv'+i).setAttribute('aria-pressed',TAL.hab===i);$('hb'+i).classList.toggle('on',TAL.hab===i);b.innerHTML=t?'Optimizada':'Optimizar<small>'+h.taller.ch+cuesta(h.taller)+'</small>';b.setAttribute('aria-label',t?h.n+' optimizada':'Optimizar '+h.n+' por '+enPalabras(h.taller));b.disabled=t||!alcanza(h.taller)});
   PIEZAS.forEach((p,i)=>{const b=$('pz'+i),on=i===TAL.sel,n=s.mej[p.id],c=MEJORAR[n],x=b.querySelector('.nv'),r=$('rep'+i),m=$('mej'+i),verbo=p.id==='escudo'?'Recargar':'Reparar';b.classList.toggle('on',on);$('ve'+i).setAttribute('aria-pressed',on);b.classList.toggle('rota',!!s.av[p.id]||p.id==='casco'&&s.hp<=35);
     b.querySelector('.es').textContent=p.v();b.querySelector('.ba i').style.transform='scaleX('+cl(p.k(),0,1)+')';x.textContent='●'.repeat(n)+'○'.repeat(3-n);x.setAttribute('aria-label','Nivel '+n+' de 3');
     r.textContent=verbo+' '+REPARAR[p.id];r.setAttribute('aria-label',verbo+' '+p.n+' por '+REPARAR[p.id]+' de chatarra');r.disabled=!hayQueReparar(p.id)||s.chat<REPARAR[p.id];
     m.innerHTML=c?'Mejorar '+c.ch+(c.al?'<small>'+cuesta(c).slice(3)+'</small>':''):'Al máximo';m.setAttribute('aria-label',c?'Mejorar '+p.n+' por '+enPalabras(c):p.n+' al máximo');m.disabled=!c||!alcanza(c)});
-  $('paDe').textContent=TAL.hab>=0?HABS[TAL.hab].n+' (tecla '+HABS[TAL.hab].k+'): '+HABS[TAL.hab].d:TAL.sel<0?'Toca una parte o una habilidad para ver qué hace.':PIEZAS[TAL.sel].n+': '+PIEZAS[TAL.sel].d}
+  $('paDe').textContent=TAL.hab>=0?HABS[TAL.hab].n+' (tecla '+HABS[TAL.hab].k+'): '+HABS[TAL.hab].d+' Cada uso gasta '+enPalabras(costeHab(HABS[TAL.hab]))+(s.hab[HABS[TAL.hab].id]?'.':'; optimizada, un 25 % menos.'):TAL.sel<0?'Toca una parte o una habilidad para ver qué hace.':PIEZAS[TAL.sel].n+': '+PIEZAS[TAL.sel].d}
 $('paP').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.h){const i=+b.dataset.h;if(b.dataset.a){if(!ensambla(HABS[i]))return;suena('mejora');TAL.hab=i}else TAL.hab=TAL.hab===i?-1:i;TAL.sel=-1;pintaTaller();if(b.disabled)$('hv'+i).focus();return}
+  if(b.dataset.h){const i=+b.dataset.h;if(b.dataset.a){if(!optimiza(HABS[i]))return;suena('mejora');TAL.hab=i}else TAL.hab=TAL.hab===i?-1:i;TAL.sel=-1;pintaTaller();if(b.disabled)$('hv'+i).focus();return}
   TAL.hab=-1;const i=+b.dataset.i,id=PIEZAS[i].id,a=b.dataset.a;
   if(a){if(!(a==='rep'?repara:mejora)(id))return;suena('mejora');TAL.sel=i}else TAL.sel=TAL.sel===i?-1:i;
   pintaTaller();if(b.disabled)$('ve'+i).focus()});

@@ -41,9 +41,12 @@ de esta lista y se anota en su versión.
   Los propulsores echan fuego: azul en la tobera y naranja en la punta.
 - Materiales: chatarra, aluminio y uranio a la deriva. La nave los atrae al pasar cerca
   y los jefes sueltan más. Pagan las mejoras y las habilidades.
-- Habilidades que se ensamblan en el taller: Z, tres relámpagos que no dejan a nadie
-  con vida por delante; X, un torrente negro cargado de electricidad, con el doble de
-  radio que el rayo azul; C, pequeños agujeros negros que retienen y desgastan.
+- Tres ranuras de habilidades en la partida, con su coste a la vista. Parpadean cuando
+  hay recursos para lanzarlas: Z, tres relámpagos que no dejan a nadie con vida por
+  delante; X, un torrente negro cargado de electricidad, con el doble de radio que el
+  rayo azul; C, pequeños agujeros negros que retienen y desgastan.
+- Cada lanzamiento gasta recursos. Repetir la misma en un nivel la encarece un 25 %, y
+  optimizarla en el taller la abarata un 25 %. Algunos enemigos sueltan uranio.
 - Cementerio orbital: satélites rotos, paneles, turbinas, antenas, cápsulas, tanques,
   contenedores, fuselajes con franjas rojas y brasas aún encendidas, una nave
   gigantesca partida en dos y una estación en ruinas, con metal oxidado, luces rojas y
