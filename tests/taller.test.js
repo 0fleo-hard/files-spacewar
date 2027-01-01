@@ -91,3 +91,7 @@ test('las instrucciones solo están en el menú de inicio', () => {
   assert.doesNotMatch(html, /#hp\b|id="hp"/); assert.match(html, /#pa:not\(\.inicio\) #paI\{display:none\}/); assert.match(html, /id="paMus">[^<]*<\/button><\/div><\/div>\s*<div id="paI">/);
   assert.equal(html.includes('<kbd>Espacio</kbd> disparar'), !html.includes('const fire=true;'), 'dice cómo se dispara en esta versión');
 });
+
+test('en el móvil los recursos se ven en la pausa, con iconos, y no en la partida', () => {
+  assert.match(html, /@media \(pointer:coarse\)\{#rcs\{display:none\}/); assert.match(html, /\$\('paCh'\)\.innerHTML=Object\.entries\(RECURSOS\)/); assert.doesNotMatch(html, /'Chatarra '\+miles/);
+});

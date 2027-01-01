@@ -46,7 +46,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;back
 #hab strong{position:absolute;inset:0;font-size:21px;line-height:42px;color:#fff;text-shadow:0 0 6px #000,0 0 2px #000}
 #hab span{position:absolute;left:50%;top:100%;margin-top:5px;translate:-50%;display:flex;gap:4px;font-size:11px;font-weight:700;line-height:1.2;text-shadow:0 0 3px #000,0 1px 2px #000}
 #hab em{font-style:normal;color:#c3cfe2}#hab .si{color:#f8fbff}#hab .si.ch{color:#fcd34d}#hab .si.al{color:#dbeafe}#hab .si.ur{color:#7dff5a}
-#rcs{left:15px;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);display:flex;gap:15px}
+#rcs{right:15px;bottom:calc(env(safe-area-inset-bottom,0px) + 34px);display:flex;flex-direction:column;gap:15px}
 #rcs div{position:relative;box-sizing:border-box;width:46px;height:46px;border-radius:14px;color:#dbeafe;background:rgba(8,15,32,.8);border:1px solid color-mix(in srgb,currentColor 45%,transparent)}
 #rcs .ch{color:#fcd34d}#rcs .ur{color:#7dff5a}
 #rcs svg{position:absolute;left:10px;top:3px;width:24px;height:24px}
@@ -132,7 +132,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;back
 .ac button{min-width:0;min-height:32px;padding:4px 2px;font:inherit;font-size:12.5px;font-weight:600;white-space:nowrap;color:#f8fbff;cursor:pointer;touch-action:manipulation;border-radius:3px;border:1px solid rgba(125,211,252,.65);background:rgba(3,105,161,.9)}
 .ac button:hover{border-color:#f8fafc}
 .ac button:disabled{cursor:default;color:#aebbd0;border-color:rgba(203,213,225,.22);background:rgba(71,80,97,.5)}
-#paCh{margin-left:12px;font-size:15px;font-weight:700;color:#fcd34d;white-space:nowrap}
+#paCh{display:inline-flex;gap:14px;margin-left:12px;vertical-align:middle;font-size:16px;font-weight:700;white-space:nowrap}#paCh i{display:flex;align-items:center;gap:5px;font-style:normal;color:#dbeafe}#paCh svg{width:24px;height:24px}#paCh .ch{color:#fcd34d}#paCh .ur{color:#7dff5a}
 #pa.taller{display:grid!important;gap:12px;padding:16px;background:none;overflow:auto;align-items:stretch;justify-content:stretch}
 #pa.taller #paP{display:block}
 #pa.taller #paM{width:auto;padding:14px}
@@ -167,11 +167,12 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;back
 @media (max-width:899px){#pa.tB #paLi{display:none}#pa.tB{grid-template-columns:150px 1fr 150px}}
 @media (orientation:portrait),(max-width:699px){#pa.tB{grid-template:"." minmax(20vh,1fr) "p" auto "m" auto/1fr}#pa.taller.tB #paP{display:block}#pa.taller #paP{grid-area:p}#pa.taller #paM{grid-area:m;width:auto!important;justify-self:stretch}#pa.taller.tB #paPz{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.tB .pz,.tB .pz:nth-child(even){grid-column:auto;grid-row:auto;height:auto;align-self:stretch!important}#pa.taller.tB #paM #paB{grid-template-columns:repeat(3,1fr)}#pa.taller.tB #paM #paB>div{grid-column:1/-1}#pa.taller.tB #paDe{max-width:none;margin:8px 0 0;text-align:left}.tB .pz{max-height:none;padding:6px}.tB .cu{height:40px}.nm{font-size:13px}.nv{letter-spacing:0}.es{font-size:12px}.ac{grid-template-columns:1fr}#pa.taller #paM button{font-size:14px;padding:6px 4px}}
 @media (orientation:portrait){#pa.inicio{justify-content:center;align-items:flex-end;padding:20px 20px calc(env(safe-area-inset-bottom,0px) + 28px)}}
-@media (max-height:430px){#paM #paI{margin-top:8px;gap:2px 9px;font-size:12px}#pa{padding:8px 20px}#paM{padding:12px 20px 14px}#paM b,#paH b{font-size:23px;margin-bottom:4px}#paL{margin-bottom:4px;font-size:13px}#paM button,#paH button{min-height:44px;margin-top:6px;padding:6px 14px}#paH{padding:12px 20px}#ov .card>p:last-child{display:none}#ov p.marcha{margin:0;font-size:15px}#ov{padding:8px;line-height:1.35}#ov .card{padding:12px 22px 10px}#ov .card small{margin-bottom:2px}#ov b{font-size:26px;margin-bottom:0}.stats{margin:8px 0 2px}.stats div{padding:5px 6px}#ov .rec,#ov .ant{margin-top:4px}#ov button{margin-top:8px;min-height:44px;padding:8px 30px}#ov p{margin-top:6px}}
+@media (max-height:430px){#rcs{gap:9px}#paM #paI{margin-top:8px;gap:2px 9px;font-size:12px}#pa{padding:8px 20px}#paM{padding:12px 20px 14px}#paM b,#paH b{font-size:23px;margin-bottom:4px}#paL{margin-bottom:4px;font-size:13px}#paM button,#paH button{min-height:44px;margin-top:6px;padding:6px 14px}#paH{padding:12px 20px}#ov .card>p:last-child{display:none}#ov p.marcha{margin:0;font-size:15px}#ov{padding:8px;line-height:1.35}#ov .card{padding:12px 22px 10px}#ov .card small{margin-bottom:2px}#ov b{font-size:26px;margin-bottom:0}.stats{margin:8px 0 2px}.stats div{padding:5px 6px}#ov .rec,#ov .ant{margin-top:4px}#ov button{margin-top:8px;min-height:44px;padding:8px 30px}#ov p{margin-top:6px}}
 @media (max-width:340px){#sh small{display:none}}
-@media (max-width:899px){#paCh{font-size:12px}.tB #paDe{max-width:50%;font-size:12px}.hb{grid-template-columns:auto;gap:2px;padding:4px}.hb button{min-height:30px;font-size:12px;padding:2px 6px}}
-@media (orientation:portrait),(max-width:699px){#pa.tB #paHa{margin:8px 0 0}.hb{flex:1 1 0;min-width:0}.hb button{white-space:normal;line-height:1.15}.hb .he{min-width:0}#paCh{display:block;margin:2px 0 6px}#hab{bottom:calc(env(safe-area-inset-bottom,0px) + 112px)}#rcs{bottom:calc(env(safe-area-inset-bottom,0px) + 168px)}}
-@media (pointer:coarse){#paI .tc{display:none}#paI .td{display:inline}}
+@media (max-width:899px){#paCh{font-size:14px}#paCh svg{width:20px;height:20px}.tB #paDe{max-width:50%;font-size:12px}.hb{grid-template-columns:auto;gap:2px;padding:4px}.hb button{min-height:30px;font-size:12px;padding:2px 6px}}
+@media (orientation:portrait),(max-width:699px){#pa.tB #paHa{margin:8px 0 0}.hb{flex:1 1 0;min-width:0}.hb button{white-space:normal;line-height:1.15}.hb .he{min-width:0}#paCh{display:flex;width:max-content;margin:6px 0 8px;padding:4px 12px 4px 8px;border-radius:10px;background:rgba(8,15,32,.85);text-shadow:none}#hab{bottom:calc(env(safe-area-inset-bottom,0px) + 112px)}#rcs{bottom:calc(env(safe-area-inset-bottom,0px) + 112px)}}
+/* en el móvil, los recursos se ven en la pausa y no durante la partida */
+@media (pointer:coarse){#rcs{display:none}#paI .tc{display:none}#paI .td{display:inline}}
 @media (prefers-reduced-motion:reduce){#hull.low #hullf{animation:none}#ov button{transition:none}}
 </style>
 </head>
@@ -1388,7 +1389,7 @@ const lanzaHab=h=>{if(pausado||portada)return;
     const b=$('hab'+HABS.indexOf(h));b.classList.remove('no');void b.offsetWidth;b.classList.add('no');return}
   if(h.id==='agujeros')s.act.hoyos=colocaHoyos(s.foes);if(h.id!=='rayos')suena(h.id)};
 addEventListener('keydown',e=>{const h=!e.repeat&&!e.ctrlKey&&!e.metaKey&&HABS.find(h=>h.code===e.code);if(h)lanzaHab(h)});
-/* recursos reunidos: una ranura por cada uno de RECURSOS, encima de las habilidades */
+/* recursos reunidos: una ranura por cada uno de RECURSOS, en columna a la derecha */
 $('rcs').innerHTML=Object.entries(RECURSOS).map(([k,r])=>'<div id="r_'+k+'" class="'+k+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+r.ic+'</svg><b></b></div>').join('');
 $('hab').innerHTML=HABS.map((h,i)=>'<button type="button" id="hab'+i+'" tabindex="-1"><i></i><svg viewBox="0 0 24 24" aria-hidden="true">'+h.ic+'</svg><b>'+h.k+'</b><strong></strong><span></span></button>').join('');
 HABS.forEach((h,i)=>{const b=$('hab'+i);b.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();lanzaHab(h)});b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('click',e=>{if(!e.detail)lanzaHab(h)})});
@@ -1844,11 +1845,11 @@ const PIEZAS=[
   {id:'cabina',n:'Cabina',p:[0,.5,-1.1],c:[-.8,1.2,-3],...rota('cabina'),d:'cada nivel alarga 2 segundos el láser y el Explosivo. Averiada, duran la mitad.'}];
 const TAL={hab:-1,k:0,dir:0,fin:null,on:false,sel:-1,t:0,polvo:false,o:null,cam:new THREE.Vector3(),vis:[0,0]};
 const SELLO=new THREE.Mesh(RING,new THREE.MeshBasicMaterial({map:ONDA_T,color:0x7dd3fc,transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending,fog:false}));SELLO.visible=false;SELLO.renderOrder=20;sc.add(SELLO);
-$('paP').innerHTML='<h2>Mantenimiento <span id="paCh"></span></h2><div id="paPz">'+PIEZAS.map((p,i)=>'<div class="pz" id="pz'+i+'"><button type="button" class="ve" id="ve'+i+'" data-i="'+i+'" aria-pressed="false"><span class="cu" aria-hidden="true" style="background-image:url('+RETRATOS[p.id]+')"></span><span class="nm">'+p.n+' <span class="nv" role="img"></span></span><span class="es"></span><i class="ba"><i></i></i></button><div class="ac"><button type="button" id="rep'+i+'" data-i="'+i+'" data-a="rep"></button><button type="button" id="mej'+i+'" data-i="'+i+'" data-a="mej"></button></div></div>').join('')+'</div><div id="paHa">'+HABS.map((h,i)=>'<div class="hb" id="hb'+i+'"><button type="button" class="hv" id="hv'+i+'" data-h="'+i+'" aria-pressed="false"><b>'+h.k+'</b>'+h.n+'</button><button type="button" class="he" id="he'+i+'" data-h="'+i+'" data-a="en"></button></div>').join('')+'</div><p id="paDe" aria-live="polite"></p>';
+$('paP').innerHTML='<h2>Mantenimiento <span id="paCh" role="img"></span></h2><div id="paPz">'+PIEZAS.map((p,i)=>'<div class="pz" id="pz'+i+'"><button type="button" class="ve" id="ve'+i+'" data-i="'+i+'" aria-pressed="false"><span class="cu" aria-hidden="true" style="background-image:url('+RETRATOS[p.id]+')"></span><span class="nm">'+p.n+' <span class="nv" role="img"></span></span><span class="es"></span><i class="ba"><i></i></i></button><div class="ac"><button type="button" id="rep'+i+'" data-i="'+i+'" data-a="rep"></button><button type="button" id="mej'+i+'" data-i="'+i+'" data-a="mej"></button></div></div>').join('')+'</div><div id="paHa">'+HABS.map((h,i)=>'<div class="hb" id="hb'+i+'"><button type="button" class="hv" id="hv'+i+'" data-h="'+i+'" aria-pressed="false"><b>'+h.k+'</b>'+h.n+'</button><button type="button" class="he" id="he'+i+'" data-h="'+i+'" data-a="en"></button></div>').join('')+'</div><p id="paDe" aria-live="polite"></p>';
 $('paLi').innerHTML=PIEZAS.map(()=>'<path/><circle r="4"/>').join('');
 const cuesta=c=>Object.keys(c).filter(k=>k!=='ch').map(k=>' · '+RECURSOS[k].s+' '+c[k]).join('');
 function pintaTaller(){
-  $('paCh').textContent='Chatarra '+miles(s.chat)+' · Aluminio '+s.mat.al+' · Uranio '+s.mat.ur;
+  $('paCh').innerHTML=Object.entries(RECURSOS).map(([k,r])=>'<i class="'+k+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+r.ic+'</svg>'+miles(tengo(k))+'</i>').join('');$('paCh').setAttribute('aria-label',enPalabras(Object.fromEntries(Object.keys(RECURSOS).map(k=>[k,tengo(k)]))));
   HABS.forEach((h,i)=>{const b=$('he'+i),t=s.hab[h.id];$('hv'+i).setAttribute('aria-pressed',TAL.hab===i);$('hb'+i).classList.toggle('on',TAL.hab===i);b.innerHTML=t?'Optimizada':'Optimizar<small>'+h.taller.ch+cuesta(h.taller)+'</small>';b.setAttribute('aria-label',t?h.n+' optimizada':'Optimizar '+h.n+' por '+enPalabras(h.taller));b.disabled=t||!alcanza(h.taller)});
   PIEZAS.forEach((p,i)=>{const b=$('pz'+i),on=i===TAL.sel,n=s.mej[p.id],c=MEJORAR[n],x=b.querySelector('.nv'),r=$('rep'+i),m=$('mej'+i),verbo=p.id==='escudo'?'Recargar':'Reparar';b.classList.toggle('on',on);$('ve'+i).setAttribute('aria-pressed',on);b.classList.toggle('rota',!!s.av[p.id]||p.id==='casco'&&s.hp<=35);
     b.querySelector('.es').textContent=p.v();b.querySelector('.ba i').style.transform='scaleX('+cl(p.k(),0,1)+')';x.textContent='●'.repeat(n)+'○'.repeat(3-n);x.setAttribute('aria-label','Nivel '+n+' de 3');
