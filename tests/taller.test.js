@@ -95,3 +95,8 @@ test('las instrucciones solo están en el menú de inicio', () => {
 test('en el móvil los recursos se ven en la pausa, con iconos, y no en la partida', () => {
   assert.match(html, /@media \(pointer:coarse\)\{#rcs\{display:none\}/); assert.match(html, /\$\('paCh'\)\.innerHTML=Object\.entries\(RECURSOS\)/); assert.doesNotMatch(html, /'Chatarra '\+miles/);
 });
+
+test('los costes del taller van con iconos y marcan lo que falta', () => {
+  const s = { chat: 120, mat: { al: 5 } }, c = new Function('tengo', 'RECURSOS', html.match(/^const cuesta=.*$/m)[0] + 'return cuesta')(k => k === 'ch' ? s.chat : s.mat[k], { ch: { ic: 'A' }, al: { ic: 'B' } })({ ch: 100, al: 10 });
+  assert.equal((c.match(/<svg/g)).length, 2); assert.match(c, /class="ch"/); assert.match(c, /class="al falta"/); assert.doesNotMatch(c, /·/);
+});

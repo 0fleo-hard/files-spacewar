@@ -47,6 +47,7 @@ de esta lista y se anota en su versión.
   rayo azul; C, pequeños agujeros negros que retienen y desgastan.
 - Chatarra, aluminio y uranio tienen su icono y su ranura, en columna a la derecha.
   En el móvil se ven solo en la pausa, para dejar la pantalla libre al jugar.
+  Los botones del taller muestran su coste con esos iconos, y en rojo lo que falta.
 - Las instrucciones salen solo en el menú de inicio y dejan libre la pantalla de juego.
 - Cada lanzamiento gasta recursos. Repetir la misma en un nivel la encarece un 25 %, y
   optimizarla en el taller la abarata un 25 %. Algunos enemigos sueltan uranio.
