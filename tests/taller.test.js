@@ -81,3 +81,13 @@ test('C abre hasta 6 agujeros separados, cerca de los enemigos, y dura 4,5 segun
   t.usaHab(t.HABS[2]); let d = 0; while (t.s.act && d < 9) { t.avanzaHab(.01); d += .01; } assert.ok(Math.abs(d - 4.5) < .03); assert.equal(t.s.rec.agujeros, 12); assert.deepEqual(t.HABS.map(h => h.espera), [8, 4, 12]);
   assert.ok(t.HOYO.dano * 4.5 < 1, 'daño leve: un enemigo entero sobrevive a un agujero');
 });
+
+test('cada recurso tiene su icono y su ranura, del tamaño de las de habilidades', () => {
+  const r = html.match(/const RECURSOS=\{.*\};/)[0]; assert.equal(r.match(/ic:'</g).length, r.match(/da:/g).length);
+  const t = s => html.match(new RegExp(s + '\\{position:relative;box-sizing:border-box;(width:\\d+px;height:\\d+px)'))[1]; assert.equal(t('#rcs div'), t('#hab button')); assert.match(html, /Object\.entries\(RECURSOS\)\.map\(\(\[k,r\]\)=>'<div id="r_/);
+});
+
+test('las instrucciones solo están en el menú de inicio', () => {
+  assert.doesNotMatch(html, /#hp\b|id="hp"/); assert.match(html, /#pa:not\(\.inicio\) #paI\{display:none\}/); assert.match(html, /id="paMus">[^<]*<\/button><\/div><\/div>\s*<div id="paI">/);
+  assert.equal(html.includes('<kbd>Espacio</kbd> disparar'), !html.includes('const fire=true;'), 'dice cómo se dispara en esta versión');
+});

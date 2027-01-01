@@ -8,7 +8,7 @@ test('escritorio es la versión web con disparo manual, y nada más', () => {
   assert.equal(esc.length, web.length, 'distinto número de líneas');
   const dif = esc.filter((l, i) => l !== web[i]).map(l => l.trim().slice(0, 200));
   assert.equal(dif.length, 2, 'líneas distintas: ' + dif.length);
-  assert.match(dif[0], /Disparar: espacio/);
+  assert.match(dif[0], /<kbd>Espacio<\/kbd> disparar/);
   assert.match(dif[1], /^const fire=keys\.Space\|\|ptr;/);
 });
 
