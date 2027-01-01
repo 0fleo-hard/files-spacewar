@@ -32,6 +32,9 @@ de esta lista y se anota en su versión.
 - Al pausar, la nave aterriza en un transbordador y se abre el taller de
   mantenimiento. Hay tres plantillas a prueba (A, B y C); reparar y mejorar
   todavía no hace nada.
+- La plataforma y la nave posada tienen modelo detallado: torre con radar, focos de
+  celosía, turbinas, tren de aterrizaje, mangueras, cajas y señales en la pista. Se
+  prepara en el menú; si no da tiempo, sale la plataforma sencilla.
 - Botón «Menú de inicio» al ganar o perder.
 
 ### 1.7.0 — 31 de diciembre de 2026
