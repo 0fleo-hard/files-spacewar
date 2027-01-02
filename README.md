@@ -8,7 +8,7 @@ conquista. Cuatro razas defienden este universo. Acaba con todas y cruza el port
 | Windows | Android |
 |:---:|:---:|
 | [**⬇ Descargar .exe**](https://github.com/0fleo-hard/files-spacewar/releases/latest/download/Guerra-Espacial-3D-Windows.exe) | **Próximamente (.apk)** |
-| Windows 10 o posterior | Android 8 o posterior |
+| Windows 10 o posterior, de 64 bits | Android 8 o posterior |
 
 Descarga, instala y juega. Funciona sin conexión.
 

@@ -57,4 +57,4 @@ jobs:
         run: |
           sha256sum Guerra-Espacial-3D-Windows.exe
           gh release create "$GITHUB_REF_NAME" Guerra-Espacial-3D-Windows.exe --verify-tag --title "Guerra Espacial 3D ${GITHUB_REF_NAME#v}" \
-            --notes "Descarga **Guerra-Espacial-3D-Windows.exe**, instala y juega. Windows 10 o posterior, sin conexión. Las novedades están en [VERSIONES.md](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/VERSIONES.md)."
+            --notes "Descarga **Guerra-Espacial-3D-Windows.exe**, instala y juega. Windows 10 o posterior, de 64 bits, sin conexión. Las novedades están en [VERSIONES.md](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/VERSIONES.md)."

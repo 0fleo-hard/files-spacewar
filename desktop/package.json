@@ -12,8 +12,8 @@
   "author": "0fleo-hard",
   "license": "UNLICENSED",
   "devDependencies": {
-    "electron": "^28.0.0",
-    "electron-builder": "^24.0.0"
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0"
   },
   "build": {
     "appId": "com.0fleohard.guerraespacial3d",
@@ -38,7 +38,7 @@
       "target": [
         {
           "target": "nsis",
-          "arch": ["x64", "ia32"]
+          "arch": ["x64"]
         }
       ]
     },
