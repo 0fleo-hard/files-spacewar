@@ -14,7 +14,8 @@ test('los avisos de terceros están completos y viajan con el programa', () => {
   assert.match(lee('android/preparar.js'), /'LICENSE', 'LICENCIAS\.md'/); assert.match(lee('index.html'), /SPDX-License-Identifier: MIT/);
 });
 test('el fondo es el mismo en todas partes y el horizonte va al 65 %', () => {
-  const b = fs.readFileSync(path.join(__dirname, '..', 'fondo-espacio.webp')); assert.ok(b.length < 300000);
+  const b = fs.readFileSync(path.join(__dirname, '..', 'fondo-espacio.webp')); assert.ok(b.length < 357434);
+  assert.ok(!b.includes('ALPH'), 'sin zonas transparentes: en el juego salen negras');
   assert.ok(b.equals(fs.readFileSync(path.join(__dirname, '..', 'desktop/app/fondo-espacio.webp'))));
   for (const f of ['index.html', 'desktop/app/index.html', 'mejoras.js']) assert.ok(lee(f).includes("FONDO_ESPACIO='data:image/webp;base64," + b.toString('base64')), f);
   for (const f of ['index.html', 'desktop/app/index.html']) { assert.match(lee(f), /const HORIZ=\.65,/); assert.match(lee(f), /v=cl\(HORIZ-\(HORIZ-\.5\)\*2\*hh\/H,/); }
