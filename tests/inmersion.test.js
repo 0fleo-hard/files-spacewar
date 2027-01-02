@@ -15,7 +15,7 @@ test('al acabar se puede volver al menú de inicio, y el final habla del univers
 
 test('el taller usa solo el plano y tiene seis partes', () => {
   assert.ok(html.includes('#pa.tB{')); assert.doesNotMatch(html, /#pa\.t[AC]\{|id="paS"|ponPlantilla/);
-  const b = html.slice(html.indexOf('const RETRATOS='), html.indexOf('const TAL={'));
+  const b = html.slice(html.indexOf('const RETRATOS='), html.indexOf('const RETRATOS_V='));
   assert.equal(b.match(/id:'/g).length, 6); assert.equal(b.match(/[,{]d:'/g).length, 6); assert.equal(b.match(/data:image\/webp/g).length, 6);
 });
 

@@ -8,7 +8,7 @@ assert.ok(trozo('IMPACTOS'), 'index.html no tiene el bloque IMPACTOS');
 
 function mundo(reducido) {
   const sc = new THREE.Scene(), giro = { z: { p: 0, v: 0 }, y: { p: 0, v: 0 }, x: { p: 0, v: 0 } };
-  const s = { x: 0, y: 0, hp: 100, foes: [] };
+  const s = { x: 0, y: 0, hp: 100, foes: [], mej: { escudo: 0 } };
   const api = new Function('THREE', 'Q', 'sc', 's', 'giro', 'GLOW', 'DMG_SMOKE_T', 'FUEGO_T', 'burst', 'menosMov', 'calidad',
     trozo('MODELOS') + trozo('IMPACTOS') + ';return {LA,FR,CH,brG,laG,mkFoe,golpe,golpeNave,ondaEscudo,estallar,impactos,IMP,FU,FUEGO,FUEGOS,fuegoDe}')(
     THREE, Math.PI / 2, sc, s, giro, new THREE.Texture(), new THREE.Texture(), new THREE.Texture(), () => {}, { matches: !!reducido }, 'alta');
