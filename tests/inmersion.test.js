@@ -21,9 +21,9 @@ test('el taller usa solo el plano y tiene seis partes', () => {
 
 test('el modelo detallado no bloquea ni rompe la pausa si falta o falla', () => {
   const b = html.slice(html.indexOf('/* se monta a trozos'), html.indexOf('/* MODELO3D:fin */'));
-  const crea = new Function('NODRIZA', 'BALIZAS', 'FAROLAS', 'NAVE_S', 'setTimeout', 'console', b + 'return{DETALLE,ponDetalle,ponTren}');
+  const crea = new Function('LOTES', 'NODRIZA', 'BALIZAS', 'FAROLAS', 'NAVE_S', 'setTimeout', 'console', b + 'return{DETALLE,ponDetalle,ponTren}');
   const vieja = { visible: true }, casco = { visible: true }; let arranca;
-  const t = crea({ children: [vieja] }, {}, [], [casco], f => { arranca = f; }, console);
+  const t = crea([], { children: [vieja] }, {}, [], [casco], f => { arranca = f; }, console);
   assert.equal(typeof arranca, 'function');
   t.ponDetalle(); t.ponTren(1); assert.equal(vieja.visible, true); assert.equal(casco.visible, true);
   t.DETALLE.base = { visible: false }; t.DETALLE.tren = { scale: {}, position: {} };
