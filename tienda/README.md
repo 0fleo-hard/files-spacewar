@@ -11,8 +11,8 @@
       son fotos de la NASA (ver [LICENCIAS.md](../LICENCIAS.md)).
 - [ ] Confirmar el identificador `com.fleohard.guerraespacial3d`: después no se
       puede cambiar.
-- [ ] Rellenar lo marcado como PENDIENTE en `ficha.md` y `privacidad.html`, y
-      publicar la política en una dirección web abierta a todo el mundo.
+- [x] Poner responsable, correo y fecha en `ficha.md` y `privacidad.html`.
+- [ ] Publicar la política en una dirección web abierta a todo el mundo.
 - [x] Poner la ficha, las respuestas y la privacidad al día con la versión 1.8.1.
 
 ## Crear la clave de firma (una sola vez)

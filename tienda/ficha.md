@@ -53,7 +53,7 @@ JUEGA A TU MANERA
 
 - Tipo: juego. Categoría: Arcade.
 - Precio: gratis. Un juego gratuito no puede pasar a ser de pago después.
-- Correo de contacto: **[PENDIENTE: lo ve todo el mundo; mejor uno creado para el juego]**
+- Correo de contacto: leohard.copr@gmail.com
 
 ## Imágenes
 
