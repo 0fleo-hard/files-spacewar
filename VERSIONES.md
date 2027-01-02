@@ -20,6 +20,12 @@ de esta lista y se anota en su versión.
 
 ## Historial
 
+### 1.8.2 — 1 de enero de 2027
+
+- El programa de Windows estrena motor (Electron 45), con soporte y arreglos de seguridad.
+- Ahora necesita Windows de 64 bits; el instalador pesa menos.
+- Licencia y controles al día.
+
 ### 1.8.1 — 1 de enero de 2027
 
 - Fondo nuevo, hecho con fotos de la NASA: el espacio ocupa el 65 % de la pantalla y el planeta, el 35 %.
