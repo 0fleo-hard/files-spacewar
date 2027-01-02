@@ -8,7 +8,14 @@ test('todos los paquetes dicen lo mismo que LICENSE', () => {
 });
 test('los avisos de terceros están completos y viajan con el programa', () => {
   const t = lee('LICENCIAS.md'); assert.match(t, /Copyright © 2010-2021 three\.js authors/); assert.match(t, /The above copyright notice and this permission notice shall be included/);
+  assert.doesNotMatch(t, /sin confirmar|no se sabe/i);
   for (const n of ['ambientCG', 'NASA', 'Electron', 'Capacitor', 'fondo-espacio.webp']) assert.ok(t.includes(n), n);
   const van = JSON.parse(lee('desktop/package.json')).build.extraFiles.map(x => x.from); assert.deepEqual(van, ['../LICENSE', '../LICENCIAS.md']);
   assert.match(lee('android/preparar.js'), /'LICENSE', 'LICENCIAS\.md'/); assert.match(lee('index.html'), /SPDX-License-Identifier: MIT/);
+});
+test('el fondo es el mismo en todas partes y el horizonte va al 65 %', () => {
+  const b = fs.readFileSync(path.join(__dirname, '..', 'fondo-espacio.webp')); assert.ok(b.length < 300000);
+  assert.ok(b.equals(fs.readFileSync(path.join(__dirname, '..', 'desktop/app/fondo-espacio.webp'))));
+  for (const f of ['index.html', 'desktop/app/index.html', 'mejoras.js']) assert.ok(lee(f).includes("FONDO_ESPACIO='data:image/webp;base64," + b.toString('base64')), f);
+  for (const f of ['index.html', 'desktop/app/index.html']) { assert.match(lee(f), /const HORIZ=\.65,/); assert.match(lee(f), /v=cl\(HORIZ-\(HORIZ-\.5\)\*2\*hh\/H,/); }
 });

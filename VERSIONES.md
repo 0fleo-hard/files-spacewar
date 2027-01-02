@@ -20,6 +20,12 @@ de esta lista y se anota en su versión.
 
 ## Historial
 
+### En preparación
+
+- Fondo nuevo, hecho con fotos de la NASA: el espacio ocupa el 65 % de la pantalla y el planeta, el 35 %.
+  El horizonte se ve durante toda la partida.
+- Licencia del juego y avisos de terceros, incluidos en cada instalador.
+
 ### 1.8.0 — 1 de enero de 2027
 
 - Cada raza se defiende con su propio cielo: de día, tormenta en la costa, anochecer

@@ -10,10 +10,7 @@ generan por código) es propio y se rige por [LICENSE](LICENSE).
 | Foto nocturna de la Tierra, de la NASA | Licencia de Unsplash | Sí, sin vender la foto sola |
 | Electron y Chromium, en el programa de Windows | MIT y otras | Sí; sus avisos van junto al programa |
 | Capacitor y AndroidX, en Android | MIT y Apache 2.0 | Sí, conservando sus avisos |
-| **Fondo de la Tierra con el sol** (`fondo-espacio.webp`) | **Sin confirmar** | **No se sabe** |
-
-**Pendiente:** el fondo de la Tierra con el sol entró el 27 de diciembre de 2026 sin anotar su origen. Hay que
-localizar su licencia o cambiarlo por otro libre antes de vender el juego.
+| Fondo del juego (`fondo-espacio.webp`), de dos fotos de la NASA | Sin derechos de autor en EE. UU.; normas de la NASA | Sí, sin su logotipo ni dar a entender que lo respalda |
 
 ## Three.js
 
@@ -59,6 +56,12 @@ La foto que se ve detrás del taller, la Tierra de noche desde la Estación Espa
 [foto en Unsplash](https://unsplash.com/photos/Q1p7bh3SHj8), con la [licencia de Unsplash](https://unsplash.com/license).
 Permite usarla y modificarla gratis, también en un juego de pago. Citar al autor no es obligatorio, pero se agradece.
 No se puede vender la foto sola. Comprobado el 1 de enero de 2027. En el juego va recortada, reducida y algo más clara.
+
+El fondo del juego combina dos fotos de la NASA hechas desde la Estación Espacial Internacional:
+[la Tierra, con Ciudad de México y alrededores](https://images.nasa.gov/details/iss073e0088816) (iss073e0088816) y
+[la Vía Láctea](https://images.nasa.gov/details/iss073e0982679) (iss073e0982679). El sol y la línea de la atmósfera están dibujados por código. Van
+giradas, recortadas y retocadas de color. Crédito: NASA. [Normas de uso](https://www.nasa.gov/nasa-brand-center/images-and-media/),
+comprobadas el 1 de enero de 2027. Sustituye a una imagen cuyo origen no constaba, presente hasta la versión 1.8.0.
 
 ## Datos de los minerales
 
