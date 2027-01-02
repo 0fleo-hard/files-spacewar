@@ -32,5 +32,7 @@ Los cambios de cada versión están en [VERSIONES.md](VERSIONES.md).
 
 ## Licencia
 
-Puedes descargarlo y jugar gratis. El juego tiene todos los derechos reservados: no se puede copiar,
+Los derechos del juego son de 0fleo-hard. Ingeniera: Vane-MCC.
+
+Puedes descargarlo y jugar gratis. Todos los derechos están reservados: no se puede copiar,
 modificar ni vender sin permiso ([LICENSE](LICENSE)). El material de terceros está en [LICENCIAS.md](LICENCIAS.md).

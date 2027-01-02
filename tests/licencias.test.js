@@ -3,7 +3,7 @@ const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');
 const lee = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 test('todos los paquetes dicen lo mismo que LICENSE', () => {
-  assert.match(lee('LICENSE'), /Todos los derechos reservados/); assert.match(lee('README.md'), /\(LICENSE\)/);
+  assert.match(lee('LICENSE'), /2026-2027 0fleo-hard\. Todos los derechos reservados\.\r?\nIngeniera: Vane-MCC\./); assert.match(lee('README.md'), /\(LICENSE\)/);
   for (const f of ['desktop/package.json', 'android/package.json']) assert.equal(JSON.parse(lee(f)).license, 'UNLICENSED', f);
 });
 test('los avisos de terceros están completos y viajan con el programa', () => {
