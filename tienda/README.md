@@ -7,7 +7,8 @@
 ## Antes de empezar
 
 - [ ] Decidir quién es titular de la cuenta y crearla en Play Console.
-- [ ] Confirmar que la imagen del planeta se puede usar en un juego publicado.
+- [x] Confirmar que la imagen del planeta se puede usar en un juego publicado:
+      son fotos de la NASA (ver [LICENCIAS.md](../LICENCIAS.md)).
 - [ ] Confirmar el identificador `com.fleohard.guerraespacial3d`: después no se
       puede cambiar.
 - [ ] Rellenar lo marcado como PENDIENTE en `ficha.md` y `privacidad.html`, y
