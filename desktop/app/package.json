@@ -1,6 +1,6 @@
 {
   "name": "guerra-espacial-3d-app",
-  "version": "1.8.3",
+  "version": "1.9.0",
   "description": "Juego arcade espacial 3D (aplicación de escritorio)",
   "main": "main.js"
 }

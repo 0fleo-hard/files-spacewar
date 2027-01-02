@@ -20,6 +20,16 @@ de esta lista y se anota en su versión.
 
 ## Historial
 
+### 1.9.0 — 2 de enero de 2027
+
+- La nave es de aluminio cepillado, con pintura gastada, arañazos y hollín. Pierde
+  pintura con el daño y la recupera al reparar el casco.
+- Cada mejora del taller cambia la pieza de la nave: reforzada, negra de fibra de
+  carbono y roja vino.
+- Botón de gráficos con tres niveles: Bajo, Medio y Ultra. Bajo lleva todos los
+  efectos a 30 imágenes por segundo; Medio y Ultra son para tarjetas dedicadas.
+- Rayos de sol, relieve en los cascos, más partículas y más restos flotando.
+
 ### 1.8.3 — 1 de enero de 2027
 
 - Más fluidez en equipos lentos: el juego ya no se congela al ajustar la calidad.
