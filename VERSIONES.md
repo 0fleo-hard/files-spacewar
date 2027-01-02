@@ -20,7 +20,7 @@ de esta lista y se anota en su versión.
 
 ## Historial
 
-### En preparación
+### 1.8.1 — 1 de enero de 2027
 
 - Fondo nuevo, hecho con fotos de la NASA: el espacio ocupa el 65 % de la pantalla y el planeta, el 35 %.
   El horizonte se ve durante toda la partida.
