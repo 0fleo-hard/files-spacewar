@@ -39,5 +39,5 @@ normas de Google para familias.
 - El juego no hace peticiones a internet. La aplicación pide el permiso
   `INTERNET`, que viene con Capacitor, la herramienta que la convierte en
   aplicación.
-- En el dispositivo se guardan tres cosas: el récord, los ajustes de sonido y si
-  el equipo necesita dibujar con menos detalle.
+- En el dispositivo se guardan cuatro cosas: el récord, la partida que guarda el
+  jugador, los ajustes de sonido y si el equipo necesita dibujar con menos detalle.

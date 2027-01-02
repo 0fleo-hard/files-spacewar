@@ -21,10 +21,32 @@ programa, pulsa **Más información** y **Ejecutar de todas formas**.
 |---|---|---|
 | **Mover** | Flechas o WASD | Arrastra el dedo |
 | **Disparar** | Barra espaciadora | Automático |
+| **Habilidades** | Z, X y C | Toca sus ranuras |
 | **Pausa** | P o Escape | Botón de arriba a la izquierda |
 | **Volver a jugar** | Enter o espacio | Toca la pantalla |
 
 En el menú de inicio y en la pausa puedes empezar con un nuevo piloto, leer la historia y quitar los efectos o la música.
+
+### Habilidades
+
+Cada lanzamiento gasta materiales. La ranura parpadea cuando puedes usarla.
+
+| Tecla | Habilidad | Qué hace | Espera |
+|:---:|---|---|---|
+| **Z** | Relámpagos | Tres descargas hacia delante | 8 s |
+| **X** | Rayo negro | Un torrente ancho cargado de electricidad | 4 s |
+| **C** | Agujeros negros | Retienen y desgastan a los enemigos | 12 s |
+
+### Materiales y taller
+
+Los enemigos sueltan chatarra, aluminio y uranio, y también los hay a la deriva: pasa cerca y la nave los atrae.
+Al pausar, la nave se posa en el taller. Ahí los gastas en repararla, mejorarla y abaratar las habilidades.
+En **Materiales** ves las rocas recogidas y les sacas uranio.
+
+### Guardar la partida
+
+En la pausa, pulsa **Guardar partida**. Para seguir otro día, elige **Continuar exterminio** en el menú de inicio.
+El juego no guarda solo, y solo conserva una partida: al guardar otra, sustituye a la anterior.
 
 ## Novedades
 

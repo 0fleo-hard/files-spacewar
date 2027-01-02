@@ -13,7 +13,7 @@
       puede cambiar.
 - [ ] Rellenar lo marcado como PENDIENTE en `ficha.md` y `privacidad.html`, y
       publicar la política en una dirección web abierta a todo el mundo.
-- [ ] Cerrar la versión 1.6.0, que es la que lleva el récord.
+- [x] Poner la ficha, las respuestas y la privacidad al día con la versión 1.8.1.
 
 ## Crear la clave de firma (una sola vez)
 
