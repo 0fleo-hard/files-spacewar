@@ -20,6 +20,12 @@ de esta lista y se anota en su versión.
 
 ## Historial
 
+### 1.8.3 — 1 de enero de 2027
+
+- Más fluidez en equipos lentos: el juego ya no se congela al ajustar la calidad.
+- Si hace falta, baja un poco la resolución y conserva reflejos, focos y destellos.
+- Un tirón suelto ya no baja la calidad en equipos buenos.
+
 ### 1.8.2 — 1 de enero de 2027
 
 - El programa de Windows estrena motor (Electron 45), con soporte y arreglos de seguridad.
