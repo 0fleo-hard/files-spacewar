@@ -13,7 +13,7 @@ test('se esconden con el taller abierto y las naves de fondo los rodean', () => 
   assert.match(html, /function escondeBatalla\(si\)\{RESTOS\.g\.visible=!si;/); assert.match(html, /else RESTOS\.esquiva\(p\);/); assert.match(html, /RESTOS\.tic\(dt\);/);
 });
 test('en los equipos lentos flotan menos, y las luces laten despacio', () => {
-  assert.match(m, /o\.m\.visible=!baja\|\|o\.grande\|\|i%2===0/); const w = +m.match(/sin\(t\*([\d.]+)\+dato\.w\),5/)[1]; assert.ok(w / (2 * Math.PI) < 1, 'menos de un pulso por segundo');
+  assert.match(m, /o\.m\.visible=o\.extra\?!baja&&o\.extra<=MAS\.restos:!baja\|\|o\.grande\|\|i%2===0/); const w = +m.match(/sin\(t\*([\d.]+)\+dato\.w\),5/)[1]; assert.ok(w / (2 * Math.PI) < 1, 'menos de un pulso por segundo');
 });
 test('flotan ocho a la vez aunque haya doce modelos, y todos salen', () => {
   const turno = JSON.parse(m.match(/TURNO=(\[[\d,]+\])/)[1]); assert.equal(new Set(turno).size, 12); assert.match(m, /TURNO\.slice\(0,8\)/); assert.match(m, /viste\(o\);coloca\(o\)/);

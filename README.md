@@ -29,9 +29,9 @@ En el menú de inicio y en la pausa puedes empezar con un nuevo piloto, leer la 
 
 | Gráficos | Para qué equipo |
 |---|---|
-| **Bajo** | Equipos modestos: conserva sombras, reflejos y destellos, y ajusta la nitidez para ir fluido |
-| **Medio** | La mayoría: todos los efectos; baja un poco la nitidez si hace falta |
-| **Ultra** | Equipos potentes: todo activo y al máximo, sin bajar nunca |
+| **Bajo** | Gráfica integrada: todos los efectos, a 30 imágenes por segundo fijas |
+| **Medio** | Tarjeta dedicada: sin tope de imágenes por segundo, bordes más suaves, más partículas y más restos |
+| **Ultra** | Tarjeta dedicada potente: todo al máximo, el triple de partículas y sombras más finas; no baja nunca |
 
 La primera vez elige solo entre Bajo y Medio. Los bordes suaves cambian al volver a abrir el juego.
 
