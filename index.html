@@ -274,8 +274,15 @@ const rim=new THREE.DirectionalLight(0x5db8ff,1.5);
 rim.position.set(-9,5,-10);
 sc.add(rim);
 /* reflejos de los cascos: un entorno pequeño creado por código, sin archivos */
-let calidad='alta';
-function bajarCalidad(){if(calidad==='baja')return;calidad='baja';if(sc.environment){sc.environment.dispose();sc.environment=null}R.setPixelRatio(1);for(const m of mCache.values()){m.metalness=Math.min(m.metalness,.6);m.roughness=Math.max(m.roughness,.42)}SIM.value=1}
+/* ningún ajuste de calidad cambia las luces, las sombras ni el entorno de los materiales: eso obliga a la gráfica
+   a preparar todos los programas otra vez y congela la partida varios segundos */
+let calidad='alta',escala=1; /* escala: parte de la resolución que se dibuja de verdad */
+const densidad=()=>(calidad==='baja'?1:Math.min(2,devicePixelRatio||1))*escala;
+function bajarCalidad(){if(calidad==='baja')return;calidad='baja';R.setPixelRatio(densidad());
+  if(!sc.environment){for(const m of mCache.values()){m.metalness=Math.min(m.metalness,.6);m.roughness=Math.max(m.roughness,.42)}SIM.value=1}}
+/* deja el mapa de sombras en blanco y no lo vuelve a dibujar */
+function apagaSombras(){const m=dl.shadow.map;if(!m||!R.shadowMap.autoUpdate)return;const c=R.getClearColor(new THREE.Color()),a=R.getClearAlpha();
+  R.setRenderTarget(m);R.setClearColor(0xffffff,1);R.clear();R.setRenderTarget(null);R.setClearColor(c,a);R.shadowMap.autoUpdate=false}
 function crearEntorno(){try{
   const e=new THREE.Scene(),c=document.createElement('canvas');c.width=8;c.height=128;
   const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,128);[[0,'#9db9e6'],[.42,'#4a628f'],[.52,'#cfc4bd'],[.62,'#48465a'],[1,'#141a2c']].forEach(([o,k])=>g.addColorStop(o,k));x.fillStyle=g;x.fillRect(0,0,8,128);
@@ -1171,7 +1178,7 @@ function aterrizar(dt){
 }
 /* en vertical la vista se abre para que la nave tenga sitio a los lados */
 const fovDe=a=>Math.max(60,Math.min(98,60+(1-a)*65.5));
-function rs(){const w=innerWidth,h=innerHeight;R.setPixelRatio(calidad==='baja'?1:Math.min(2,devicePixelRatio||1));R.setSize(w,h);cam.aspect=w/h;cam.fov=fovDe(cam.aspect);cam.updateProjectionMatrix();XR=Math.min(15,10.4*cam.aspect*Math.tan(cam.fov*Math.PI/360)/Math.tan(Math.PI/6)-2);fitBg()}
+function rs(){const w=innerWidth,h=innerHeight;R.setPixelRatio(densidad());R.setSize(w,h);cam.aspect=w/h;cam.fov=fovDe(cam.aspect);cam.updateProjectionMatrix();XR=Math.min(15,10.4*cam.aspect*Math.tan(cam.fov*Math.PI/360)/Math.tan(Math.PI/6)-2);fitBg()}
 addEventListener('resize',rs);
 
 /* liberar geometrías/materiales propios (los compartidos se excluyen) */
@@ -1675,7 +1682,7 @@ const borr={f:0,listo:false,tex:null,cero:new THREE.Vector2(),tam:new THREE.Vect
     fragmentShader:'uniform sampler2D map;uniform float f,zoom;varying vec2 u;void main(){vec2 d=u-.5;gl_FragColor=vec4(texture2D(map,.5+d*zoom).rgb,f*smoothstep(.04,.4,length(d)));}'}));
 borrM.frustumCulled=false;borrM.renderOrder=999;borrM.visible=false;sc.add(borrM);
 function efectos(dt){
-  dl.castShadow=extras&&calidad!=='baja';
+  if(!extras||calidad==='baja')apagaSombras();
   for(const f of s.foes)articular(f,dt);
   const v=Math.hypot(s.gx||0,s.gy||0)/17,meta=(!extras||calidad==='baja'||menosMov.matches)?0:Math.max(cl((v-.45)/.55,0,1)*.5,s.won?0:.35*cruce(s.landing).v,cl(IMP.temblor*1.6,0,.45));
   borr.f+=(meta-borr.f)*Math.min(1,dt*9);const ya=borr.f>.03;
@@ -1830,7 +1837,7 @@ function inmersion(dt){
   uCL.noche.value=CL.noche;uCL.lluvia.value=CL.lluvia;
   const n=CL.noche;dl.color.copy(SOL_D).lerp(SOL_N,n);dl.intensity=1.6-.75*n;rim.intensity=1.5+.5*n;sc.fog.color.copy(BRUMA_D).lerp(BRUMA_N,n);
   LLUVIA.visible=CL.lluvia>.02;LLUVIA.material.uniforms.o.value=CL.lluvia;LLUVIA.material.uniforms.l.value=1;LLUVIA.material.uniforms.c.value.set(cam.position.x,cam.position.y);
-  const luzF=s.over?0:cl((n-.25)/.5,0,1);foco.visible=calidad!=='baja';foco.intensity=luzF*2.4;foco.position.set(s.x,s.y+.3,-2);foco.target.position.set(s.x+giro.y.p*-30,s.y+giro.x.p*18,-60);
+  const luzF=s.over?0:cl((n-.25)/.5,0,1);foco.intensity=luzF*2.4;foco.position.set(s.x,s.y+.3,-2);foco.target.position.set(s.x+giro.y.p*-30,s.y+giro.x.p*18,-60);
   for(const f of FAROS){f.visible=luzF>.01;f.material.uniforms.o.value=luzF*.55}
   /* salpicaduras: el agua sale despedida del casco al moverse */
   const th=Math.min(1,Math.hypot(s.vx,s.vy)/17);if(MOJ.value>.25&&!s.over&&s.landing==null)for(let i=Math.random()<dt*(10+70*th)*MOJ.value?(calidad==='baja'?1:3):0;i>0;i--){const d=Math.random()<.5?-1:1;brasa(s.x+d*azar(.5,3.2),s.y+azar(-.2,.2),azar(-1.2,1.4),d*azar(.5,3)-s.vx*.3,azar(.5,2.5)-s.vy*.3,azar(7,15),azar(.25,.5),azar(.05,.1),0xa9d4f2)}
@@ -1842,7 +1849,7 @@ function inmersion(dt){
 /* POSPROCESO:inicio */
 /* bloom anamórfico: destellos alargados en horizontal.
    Si el equipo no llega, se apaga solo */
-const POS={on:true,tex:null,tam:new THREE.Vector2(),t:0,n:0};
+const POS={on:true,tex:null,tam:new THREE.Vector2()};
 const posE=new THREE.Scene(),posC=new THREE.Camera(),rtA=new THREE.WebGLRenderTarget(240,68,{depthBuffer:false}),rtB=new THREE.WebGLRenderTarget(240,68,{depthBuffer:false}),
   posV='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
   posM=(uniforms,fragmentShader,x)=>new THREE.ShaderMaterial(Object.assign({uniforms,vertexShader:posV,fragmentShader,depthTest:false,depthWrite:false},x)),
@@ -1860,8 +1867,6 @@ function posproceso(){
   R.copyFramebufferToTexture(borr.cero,POS.tex);
   posQ.material=mUmbral;R.setRenderTarget(rtA);crudo(posE,posC);posQ.material=mEstira;R.setRenderTarget(rtB);crudo(posE,posC);R.setRenderTarget(null);
   posQ.material=mSuma;const a=R.autoClear;R.autoClear=false;crudo(posE,posC);R.autoClear=a}
-/* con la calidad ya baja y por debajo de unas 30 imágenes por segundo, se quita este paso */
-function midePos(ms){if(!POS.on||calidad!=='baja'||ms>250)return;POS.t+=ms;if(++POS.n>=90){if(POS.t/POS.n>34)POS.on=false;POS.t=POS.n=0}}
 /* POSPROCESO:fin */
 /* TALLER:inicio */
 /* al pausar, un transbordador sube bajo la nave, ella se posa y se abre el taller. La partida no avanza mientras tanto */
@@ -2129,7 +2134,7 @@ function cuadroTaller(dt,real=dt){
   {const cola=IMP.cola;IMP.cola=[];impactos(dt);IMP.cola=cola}
   const c=new THREE.Color();for(let i=0;i<BALIZAS.count;i++){const f=Math.floor(i/2)/13,q=.25+.75*Math.pow(.5+.5*Math.sin(TAL.t*5-f*9),4);BALIZAS.setColorAt(i,c.setRGB(.2*q,.78*q,q))}BALIZAS.instanceColor.needsUpdate=true;
   for(const f of FAROLAS)f.material.uniforms.o.value=.2*suave((k-.58)/.25);
-  foco.visible=calidad!=='baja';foco.intensity=.55*suave((k-.55)/.3);foco.position.set(3,5.5,6);foco.target.position.set(0,-2.4,0);
+  foco.intensity=.55*suave((k-.55)/.3);foco.position.set(3,5.5,6);foco.target.position.set(0,-2.4,0);
   /* cámara: de la vista de juego a un tres cuartos; se acerca a la parte elegida */
   camaraJuego();const q=suave((k-.34)/.6),p=PIEZAS[TAL.sel],lej=alto?15.5:10.8;TD.set(p?p.c[0]:0,p?p.c[1]:0,p?p.c[2]:0);TAL.cam.lerp(TD,Math.min(1,dt*4));if(TAL.cam.distanceTo(TD)<.02)TAL.cam.copy(TD);
   const ax=3.4+Math.sin(TAL.t*.25)*.5*(1-q);cam.position.lerp(TQ.set(ax+TAL.cam.x,1.5+TAL.cam.y,lej+TAL.cam.z),q);
@@ -2389,15 +2394,21 @@ function ponTren(k){const t=DETALLE.tren;if(!t)return;t.visible=k>.01;t.scale.y=
 function ponDetalle(){if(DETALLE.puesto||!DETALLE.base)return;DETALLE.puesto=true;DETALLE.base.visible=true;for(const o of SENCILLA)o.visible=false}
 setTimeout(()=>montaTaller().catch(e=>{DETALLE.fallo=true;console.warn('taller',e);naveLista()}),500);
 /* MODELO3D:fin */
-let medT=0,medN=0;
+/* cada 3 s mira cuánto tarda el cuadro del medio: un tirón suelto no cuenta, pero ir siempre a 3 imágenes por segundo sí */
+let medT=0,medV=[];
 function medir(ms){
-  if(calidad==='baja'&&(!suaves||lentas>2))return;
-  if(ms>250){medT=medN=0;return} /* pausa o cambio de pestaña, no lentitud */
-  medT+=ms;medN++;
-  if(medT>=3000){if(calidad==='baja')vigilaBordes(medT/medN);else if(medT/medN>25){if(extras)extras=false;else bajarCalidad()}medT=medN=0}}
+  if(ms>1500){medT=0;medV=[];return} /* pausa o cambio de pestaña, no lentitud */
+  medT+=ms;medV.push(ms);
+  if(medT<3000)return;
+  const m=medV.sort((a,b)=>a-b)[medV.length>>1];medT=0;medV=[];
+  if(m>25&&extras)extras=false;
+  else if(m>25&&calidad!=='baja')bajarCalidad();
+  else if(m>25&&escala>.7){escala=escala>.85?.85:.7;R.setPixelRatio(densidad())}
+  else if(m>50&&POS.on)POS.on=false; /* con poca resolución apenas cuesta: es lo último que se quita */
+  else if(calidad==='baja'&&suaves&&lentas<3)vigilaBordes(m)}
 const camaraJuego=()=>{cam.position.set(s.x*.25,2.5+s.y*.15,18);cam.lookAt(s.x*.25,.3+s.y*.1,-20);if(!menosMov.matches)cam.rotateZ(cl(giro.z.p*.04,-.035,.035))};
 function frame(n){
-  if(!document.hidden&&!pausado){medir(n-last);midePos(n-last)}
+  if(!document.hidden&&!pausado){medir(n-last)}
   const real=cl((n-last)/1000,0,.15),dt=Math.min(real,.05);last=n;
   if(!document.hidden&&!pausado){
     upd(dt);sonidoTic();

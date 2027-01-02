@@ -8,12 +8,6 @@ test('el rayo sale y llega justo a sus dos extremos, y se quiebra en medio', () 
   assert.equal(q.length, 12); assert.equal(q[0], 0); assert.equal(q[11], 0); assert.ok(q.some(v => Math.abs(v) > .05));
 });
 
-test('la imagen final se abandona solo con la calidad ya baja y de forma sostenida', () => {
-  const crea = new Function('calidad', 'POS', linea('function midePos(') + 'return midePos');
-  const mide = (calidad, ms, n) => { const P = { on: true, t: 0, n: 0 }, f = crea(calidad, P); for (let i = 0; i < n; i++) f(ms); return P.on; };
-  assert.equal(mide('baja', 60, 90), false); assert.equal(mide('baja', 60, 50), true); assert.equal(mide('baja', 17, 300), true); assert.equal(mide('alta', 60, 300), true);
-});
-
 test('al acabar se puede volver al menú de inicio, y el final habla del universo', () => {
   assert.match(html, /id="menuBtn">Menú de inicio</); assert.match(html, /reset\(\);if\(m\)\{abrePortada\(\);pintaSeguir\(\)\}/);
   assert.match(html, /Universo conquistado/); assert.doesNotMatch(html, /Planeta conquistado/i);

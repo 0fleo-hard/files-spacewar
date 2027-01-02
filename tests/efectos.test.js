@@ -47,11 +47,30 @@ test('cuerpos rígidos: chocan, conservan el impulso y no ganan energía', () =>
   assert.equal(rebote(a, b, .2, .25, 1, .25), false, 'ya se separan'); assert.ok(a.gx || a.gy);
   const c = { x: 0, y: 0, z: 0, vx: 1, vy: 0, vz: 0, gx: 0, gy: 0 }, muro = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0 }; rebote(c, muro, 1, 1, 1, 0); assert.ok(Number.isFinite(c.vx), 'mismo punto');
 });
-test('los efectos caros se apagan antes de bajar la calidad general', () => {
-  const m = html.slice(html.indexOf('let medT=0'), html.indexOf('function frame(n)'));
-  const r = new Function('let extras=true,calidad="alta",bajadas=0,suaves=true,lentas=0;const vigilaBordes=()=>{},bajarCalidad=()=>{calidad="baja";bajadas++};' + m + ';return {medir,ver:()=>[extras,bajadas]}')();
-  const tramo = ms => { for (let t = 0; t < 3000; t += ms) r.medir(ms); };
-  tramo(16); assert.deepEqual(r.ver(), [true, 0]); tramo(40); assert.deepEqual(r.ver(), [false, 0]); tramo(40); assert.deepEqual(r.ver(), [false, 1]);
+const ajuste = () => {
+  const m = html.slice(html.indexOf('let medT=0'), html.indexOf('const camaraJuego='));
+  return new Function('let extras=true,calidad="alta",escala=1,suaves=true,lentas=0,avisos=0;const POS={on:true},R={setPixelRatio(){}},densidad=()=>escala,vigilaBordes=()=>{avisos++},bajarCalidad=()=>{calidad="baja"};' + m + ';return {medir,ver:()=>[extras,calidad,escala,POS.on],avisos:()=>avisos}')();
+};
+const tramo = (r, ms) => { for (let t = 0; t < 3000; t += ms) r.medir(ms); };
+test('si va lento baja por pasos: efectos, calidad, resolución y al final el destello', () => {
+  const r = ajuste(); tramo(r, 16); assert.deepEqual(r.ver(), [true, 'alta', 1, true]);
+  tramo(r, 40); assert.deepEqual(r.ver(), [false, 'alta', 1, true]); tramo(r, 40); assert.deepEqual(r.ver(), [false, 'baja', 1, true]);
+  tramo(r, 40); assert.equal(r.ver()[2], .85); tramo(r, 40); assert.equal(r.ver()[2], .7); assert.equal(r.avisos(), 0);
+  tramo(r, 40); assert.deepEqual(r.ver(), [false, 'baja', .7, true], 'el destello aguanta'); assert.equal(r.avisos(), 1);
+  tramo(r, 60); assert.equal(r.ver()[3], false);
+});
+test('un equipo a 3 imágenes por segundo también baja la calidad, y un tirón suelto no', () => {
+  const r = ajuste(); tramo(r, 330); assert.equal(r.ver()[0], false);
+  const b = ajuste(); for (let i = 0; i < 900; i++) b.medir(i % 90 ? 17 : 900); assert.deepEqual(b.ver(), [true, 'alta', 1, true]);
+  const p = ajuste(); for (let i = 0; i < 20; i++) p.medir(60000); assert.deepEqual(p.ver(), [true, 'alta', 1, true], 'volver de otra ventana no es lentitud');
+});
+test('bajar la calidad no obliga a la gráfica a preparar los materiales otra vez', () => {
+  assert.equal(html.split('dl.castShadow=').length, 2, 'solo al crear la luz'); assert.doesNotMatch(html, /foco\.visible=/); assert.doesNotMatch(html, /sc\.environment=null/);
+  const f = html.slice(html.indexOf('function apagaSombras('), html.indexOf('function crearEntorno('));
+  const pasos = [], sombra = { autoUpdate: true }, R = { shadowMap: sombra, getClearColor: c => c, getClearAlpha: () => 1, setRenderTarget: m => pasos.push(m ? 'mapa' : 'pantalla'), setClearColor: c => pasos.push(c), clear: () => pasos.push('limpia') };
+  const luz = { shadow: { map: null } }, apaga = new Function('dl', 'R', 'THREE', f + ';return apagaSombras')(luz, R, { Color: class {} });
+  apaga(); assert.equal(sombra.autoUpdate, true, 'espera a que exista el mapa');
+  luz.shadow.map = {}; apaga(); apaga(); assert.equal(sombra.autoUpdate, false); assert.deepEqual(pasos.slice(0, 4), ['mapa', 0xffffff, 'limpia', 'pantalla']); assert.equal(pasos.length, 5, 'una sola vez');
 });
 test('el fondo tiene un único efecto, con color de cine y rayos', () => {
   assert.equal(html.split('bgP.material.onBeforeCompile=').length, 2); assert.doesNotMatch(html, /templa\(/);
