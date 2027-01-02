@@ -25,7 +25,15 @@ programa, pulsa **Más información** y **Ejecutar de todas formas**.
 | **Pausa** | P o Escape | Botón de arriba a la izquierda |
 | **Volver a jugar** | Enter o espacio | Toca la pantalla |
 
-En el menú de inicio y en la pausa puedes empezar con un nuevo piloto, leer la historia y quitar los efectos o la música.
+En el menú de inicio y en la pausa puedes empezar con un nuevo piloto, leer la historia, quitar los efectos o la música y elegir los gráficos.
+
+| Gráficos | Para qué equipo |
+|---|---|
+| **Bajo** | Equipos modestos: conserva sombras, reflejos y destellos, y ajusta la nitidez para ir fluido |
+| **Medio** | La mayoría: todos los efectos; baja un poco la nitidez si hace falta |
+| **Ultra** | Equipos potentes: todo activo y al máximo, sin bajar nunca |
+
+La primera vez elige solo entre Bajo y Medio. Los bordes suaves cambian al volver a abrir el juego.
 
 ### Habilidades
 

@@ -36,7 +36,7 @@ test('la foto de la plataforma se suelta al moverse, al despegar y al cerrar el 
   const b = html.slice(html.indexOf('function sueltaFoto'), html.indexOf('function haceFoto'));
   const FOTO = { clave: '', puesta: false, objs: [], m: { visible: false } }, TAL = { k: 1, dir: 0, vis: [0, 0] }, cam = { matrixWorld: { elements: [1, 2] } }; let fotos = 0;
   const capa = { n: 3, set(n) { this.n = n; } };
-  const foto = new Function('FOTO', 'TAL', 'cam', 'R', 'THREE', 'calidad', 'haceFoto', b + 'return fotoTaller')(FOTO, TAL, cam, { getDrawingBufferSize: () => ({ x: 9, y: 9 }) }, { Vector2: class {} }, 'alta',
+  const foto = new Function('FOTO', 'TAL', 'cam', 'R', 'THREE', 'graf', 'haceFoto', b + 'return fotoTaller')(FOTO, TAL, cam, { getDrawingBufferSize: () => ({ x: 9, y: 9 }) }, { Vector2: class {} }, 'alta',
     () => { fotos++; FOTO.puesta = FOTO.m.visible = true; capa.n = 3; FOTO.objs = [{ layers: capa }]; });
   foto(9, 9); assert.equal(fotos, 0); foto(9, 9); foto(9, 9); assert.equal(fotos, 1);
   cam.matrixWorld.elements[0] = 5; foto(9, 9); assert.deepEqual([FOTO.puesta, FOTO.m.visible, capa.n], [false, false, 0]); foto(9, 9); assert.equal(fotos, 2);

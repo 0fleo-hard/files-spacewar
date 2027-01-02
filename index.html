@@ -111,7 +111,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;back
 #paM #paCont{border-color:#7dd3fc;background:rgba(3,105,161,.88)}
 #paM #paCont:hover{background:#0284c7}
 #paM div{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-#paM [aria-pressed]{font-size:14px;font-weight:600}
+#paM [aria-pressed],#paM #paGr{font-size:14px;font-weight:600}#paM #paGr{grid-column:1/-1}
 #paM [aria-pressed=false]{color:#b6c2d4}
 @media (max-width:520px){#sc{min-width:0;padding:7px 10px 9px;border-radius:12px}#scv{font-size:21px}#sc small,#sh small{font-size:9px;letter-spacing:.14em}#sh{padding:8px 9px;gap:3px;border-radius:12px;flex-direction:column}#bn{font-size:9px;letter-spacing:.08em;padding:8px 9px;border-radius:12px;max-width:calc(100vw - 236px);line-height:1.45;text-wrap:balance}#shp{font-size:11px;letter-spacing:1px}}
 #paM #paB{display:block}
@@ -140,7 +140,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;back
 #pa.taller #paM b{display:none}
 #pa.taller #paM #paB{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 #pa.taller #paM button{margin:0;min-height:44px;padding:6px 12px;text-align:center;white-space:nowrap;font-size:15px}
-#pa.taller #paM #paB>div{grid-column:1/-1;gap:8px}
+#pa.taller #paM #paB>div{grid-column:1/-1;gap:8px;grid-template-columns:repeat(3,1fr)}#pa.taller #paM #paGr{grid-column:auto}
 #pa.taller #paH{place-self:center;grid-column:1/-1;grid-row:1/-1;z-index:2}
 .ac small,.he small{display:flex;justify-content:center;gap:6px;margin-top:2px;font-size:12px;line-height:1.1;font-weight:700}.ac em,.he em{display:flex;align-items:center;gap:2px;font-style:normal}.ac em svg,.he em svg{width:14px;height:14px}button:not(:disabled)>small .ch{color:#fde58a}button:not(:disabled)>small .ur{color:#9dff80}.pz em.falta,.hb em.falta{color:#fda4af}.ac button,.he{line-height:1.15}
 #paHa{display:flex;gap:8px;justify-content:center}
@@ -213,7 +213,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;back
 </div>
 <div id="osc" aria-hidden="true"></div>
 <div id="dmg" aria-hidden="true"></div>
-<div id="pa"><svg id="paLi" aria-hidden="true"></svg><section id="paP" aria-label="Mantenimiento de la nave"></section><div id="paM" role="dialog" aria-modal="true" aria-labelledby="paT"><b id="paT">Guerra Espacial 3D</b><p id="paL">Año 3126. Esta vez los invasores somos nosotros.</p><div id="paB"><button type="button" id="paCont">Despegar</button><button type="button" id="paRe">Nuevo piloto</button><button type="button" id="paGu">Guardar partida</button><button type="button" id="paMat">Materiales</button><button type="button" id="paHi">Historia</button><div><button type="button" id="paFx">Efectos: sí</button><button type="button" id="paMus">Música: sí</button></div></div>
+<div id="pa"><svg id="paLi" aria-hidden="true"></svg><section id="paP" aria-label="Mantenimiento de la nave"></section><div id="paM" role="dialog" aria-modal="true" aria-labelledby="paT"><b id="paT">Guerra Espacial 3D</b><p id="paL">Año 3126. Esta vez los invasores somos nosotros.</p><div id="paB"><button type="button" id="paCont">Despegar</button><button type="button" id="paRe">Nuevo piloto</button><button type="button" id="paGu">Guardar partida</button><button type="button" id="paMat">Materiales</button><button type="button" id="paHi">Historia</button><div><button type="button" id="paGr">Gráficos: Medio</button><button type="button" id="paFx">Efectos: sí</button><button type="button" id="paMus">Música: sí</button></div></div>
   <div id="paI"><span class="tc"><kbd>Flechas o WASD</kbd> mover</span>
   <span class="tc"><kbd>Disparo</kbd> automático</span><span class="tc"><kbd>Z, X, C</kbd> habilidades</span><span class="tc"><kbd>P</kbd> pausa</span><span class="td"><kbd>Arrastra</kbd> para mover</span><span class="td"><kbd>Disparo</kbd> automático</span><span class="td"><kbd>Toca</kbd> las ranuras</span><span class="td"><kbd>Mejor</kbd> en horizontal</span></div></div><div id="paH" role="dialog" aria-modal="true" aria-labelledby="paHT"><b id="paHT">Historia</b><div id="paHt" tabindex="0" role="region" aria-labelledby="paHT"></div><button type="button" id="paV">Volver</button></div></div>
 <div id="ov" role="alert" aria-live="assertive" tabindex="-1"></div>
@@ -241,14 +241,15 @@ THREE.Object3D.prototype.updateMatrixWorld=function(f){if(this.visible)calcular.
 
 /* renderizador y escena */
 /* BORDES:inicio */
-/* el suavizado de bordes solo se puede elegir al abrir el juego. Si el equipo sigue lento
-   incluso en calidad baja, se apunta y la próxima vez se abre sin él; a los 30 días se vuelve a probar. */
-let suaves=true,lentas=0;
-try{suaves=!(Date.now()-localStorage.getItem('bordes-lento')<30*864e5)}catch(_){}
-/* recibe la media de cada tramo de 3 s ya en calidad baja; hacen falta tres lentos seguidos */
-function vigilaBordes(ms){
-  lentas=ms>25?lentas+1:0;
-  if(suaves&&lentas===3)try{localStorage.setItem('bordes-lento',Date.now())}catch(_){}}
+/* gráficos: Bajo, Medio o Ultra. Sin elegir, mira la tarjeta: con una integrada modesta empieza en Bajo y con las demás en Medio;
+   si Medio va lento, pasa solo a Bajo y lo recuerda */
+const modesta=n=>/HD Graphics|SwiftShader|Basic Render|llvmpipe|Mali-[4T]|Adreno \(TM\) [345]/i.test(n);
+function tarjeta(){try{const g=document.createElement('canvas').getContext('webgl'),e=g.getExtension('WEBGL_debug_renderer_info'),n=e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'';g.getExtension('WEBGL_lose_context')?.loseContext();return String(n)}catch(_){return''}}
+let graf=null,elegido=false;
+try{const g=localStorage.getItem('graficos');if(g==='bajo'||g==='medio'||g==='ultra'){graf=g;elegido=localStorage.getItem('graficos-auto')!=='1'}}catch(_){}
+if(!graf)graf=modesta(tarjeta())?'bajo':'medio';
+/* los bordes suaves de la gráfica solo se eligen al abrir, y en una integrada casi duplican el trabajo: Bajo usa un suavizado propio, mucho más ligero */
+const suaves=graf!=='bajo';
 /* BORDES:fin */
 const R=new THREE.WebGLRenderer({antialias:suaves});
 R.domElement.setAttribute('role','img');
@@ -276,9 +277,26 @@ sc.add(rim);
 /* reflejos de los cascos: un entorno pequeño creado por código, sin archivos */
 /* ningún ajuste de calidad cambia las luces, las sombras ni el entorno de los materiales: eso obliga a la gráfica
    a preparar todos los programas otra vez y congela la partida varios segundos */
-let calidad='alta',escala=1; /* escala: parte de la resolución que se dibuja de verdad */
-const densidad=()=>(calidad==='baja'?1:Math.min(2,devicePixelRatio||1))*escala;
-function bajarCalidad(){if(calidad==='baja')return;calidad='baja';R.setPixelRatio(densidad());
+/* GRAFICOS:inicio */
+/* escala: parte de la resolución que se dibuja, de mejor a peor; si va lento baja un paso. Ultra no baja nunca.
+   Medido en una Intel UHD 600: sombras, rayos y destellos apenas cuestan y se quedan en Bajo; pesan la resolución y los bordes suaves */
+const GRAF={
+  bajo:{n:'Bajo',pasos:[1,.9,.8,.7],nitidez:()=>1,efectos:true,lleno:false,mapa:1024,filtro:4},
+  medio:{n:'Medio',pasos:[1,.85],nitidez:d=>Math.min(1.5,d),efectos:true,lleno:true,mapa:1024,filtro:4},
+  ultra:{n:'Ultra',pasos:[1],nitidez:d=>Math.max(1.5,Math.min(2,d)),efectos:true,lleno:true,mapa:2048,filtro:16}};
+let calidad='alta',escala=1;
+const densidad=()=>GRAF[graf].nitidez(devicePixelRatio||1)*escala;
+function ponGrafico(id){
+  const g=GRAF[graf=id];calidad=g.lleno?'alta':'baja';extras=g.efectos;escala=g.pasos[0];POS.on=true;medT=0;medV=[];fluidos=0;tope=0;
+  if(dl.shadow.mapSize.x!==g.mapa){dl.shadow.mapSize.set(g.mapa,g.mapa);if(dl.shadow.map){dl.shadow.map.dispose();dl.shadow.map=null}}
+  R.shadowMap.autoUpdate=true; /* vuelve a dibujar sombras si estaban paradas */
+  const f=Math.min(g.filtro,R.capabilities.getMaxAnisotropy());for(const p of PIELES)if(p.value&&p.value.image&&p.value.anisotropy!==f){p.value.anisotropy=f;p.value.needsUpdate=true}
+  R.setPixelRatio(densidad());const b=$('paGr');b.textContent='Gráficos: '+g.n;
+  b.title=suaves===(id!=='bajo')?'':'Los bordes suaves cambian al volver a abrir el juego'}
+function eligeGrafico(){const k=Object.keys(GRAF);ponGrafico(k[(k.indexOf(graf)+1)%k.length]);elegido=true;try{localStorage.setItem('graficos',graf);localStorage.removeItem('graficos-auto')}catch(_){}}
+/* GRAFICOS:fin */
+/* si falla el entorno de reflejos, los metales se simulan */
+function sinEntorno(){
   if(!sc.environment){for(const m of mCache.values()){m.metalness=Math.min(m.metalness,.6);m.roughness=Math.max(m.roughness,.42)}SIM.value=1}}
 /* deja el mapa de sombras en blanco y no lo vuelve a dibujar */
 function apagaSombras(){const m=dl.shadow.map;if(!m||!R.shadowMap.autoUpdate)return;const c=R.getClearColor(new THREE.Color()),a=R.getClearAlpha();
@@ -290,7 +308,7 @@ function crearEntorno(){try{
   const sol=new THREE.Mesh(new THREE.SphereGeometry(4,16,12),new THREE.MeshBasicMaterial({color:0xfff4e6}));sol.position.set(12,9,8);e.add(cielo,sol);
   const p=new THREE.PMREMGenerator(R);sc.environment=p.fromScene(e,.03).texture;p.dispose();
   for(const m of[cielo,sol]){m.geometry.dispose();m.material.dispose()}t.dispose();
-}catch(_){bajarCalidad()}}
+}catch(_){sinEntorno()}}
 let XR=14,YR=7;
 
 /* ---------- dibujo por lotes: muchas piezas iguales en una sola orden ---------- */
@@ -567,7 +585,7 @@ const GIRATORIOS=new Set(['vortice','corona']);
 /* la proa baja un poco para que se vea la silueta desde la cámara */
 function mkFoe(t){const g=copia(t,FOE[t]);if(!GIRATORIOS.has(t))g.rotation.x=t==='catedral'?.18:.55;return g}
 /* MODELOS:fin */
-(window.PIELES||[]).forEach((u,i)=>{const im=new Image();im.onload=()=>{const t=new THREE.Texture(im);t.wrapS=t.wrapT=i===1?THREE.RepeatWrapping:THREE.MirroredRepeatWrapping;t.anisotropy=Math.min(4,R.capabilities.getMaxAnisotropy());t.needsUpdate=true;PIELES[i].value=t};im.src=u});
+(window.PIELES||[]).forEach((u,i)=>{const im=new Image();im.onload=()=>{const t=new THREE.Texture(im);t.wrapS=t.wrapT=i===1?THREE.RepeatWrapping:THREE.MirroredRepeatWrapping;t.anisotropy=Math.min(GRAF[graf].filtro,R.capabilities.getMaxAnisotropy());t.needsUpdate=true;PIELES[i].value=t};im.src=u});
 const BG=G('bar',()=>new THREE.PlaneGeometry(1,.14).translate(.5,0,0)),
   mRed=basic(0xff6b5e),mBg=basic(0x333a4d),mfGreen=basic(0x5ee08a);
 function mkBar(r){const g=new THREE.Group(),b=new THREE.Mesh(BG,mBg),f=new THREE.Mesh(BG,mRed);b.scale.x=r*2;g.add(b,f);f.position.z=.02;b.position.x=f.position.x=-r;g.position.set(0,r+.8,r*.6);return[g,f]}
@@ -1153,7 +1171,7 @@ function fondoSol(dt){
   bgP.position.y=cy+(v-.5)*H;
   bgP.material.color.setScalar(.66+.12*eb);
   /* sombras de las naves en los haces: la del jugador y las cuatro más grandes */
-  uLuz.value=calidad==='baja'?0:1;uAsp.value=W/H;
+  uLuz.value=1;uAsp.value=W/H;
   {const g=s.foes.length>4?s.foes.slice().sort((p,q)=>q.r-p.r):s.foes;for(let i=0;i<5;i++){const o=i?g[i-1]:s,u=uNav.value[i];if(!o||(!i&&s.over)){u.z=0;continue}
     const e=(cam.position.z-bgP.position.z)/(cam.position.z-(i?o.z:ship.position.z));u.set((cam.position.x+(o.x-cam.position.x)*e-bgP.position.x)/W+.5,(cam.position.y+(o.y-cam.position.y)*e-bgP.position.y)/H+.5,(i?o.r:1.9)*e/H)}}
   solGlow.visible=true;
@@ -1627,7 +1645,7 @@ addEventListener('keydown',e=>{
   if(portada||pausado&&!saliendo){ /* con teclado: flechas para elegir o para leer */
     const leyendo=PAH.style.display==='flex',d=e.code==='ArrowDown'?1:e.code==='ArrowUp'?-1:0;
     if(leyendo){if(d)PAHT.scrollTop+=d*70;if(e.code==='Escape')historia(false);return}
-    if(d&&!e.repeat){const b=(portada?[]:PIEZAS.flatMap((p,i)=>['ve'+i,'rep'+i,'mej'+i]).concat(HABS.flatMap((h,i)=>['hv'+i,'he'+i]))).concat(portada?$('paSeg').hidden===false?['paCont','paSeg','paRe','paHi']:['paCont','paRe','paHi']:['paCont','paRe','paGu','paMat','paHi'],['paFx','paMus']).filter(x=>!$(x).disabled),i=b.indexOf(document.activeElement?.id);$(b[i<0?0:(i+d+b.length)%b.length]).focus();return}
+    if(d&&!e.repeat){const b=(portada?[]:PIEZAS.flatMap((p,i)=>['ve'+i,'rep'+i,'mej'+i]).concat(HABS.flatMap((h,i)=>['hv'+i,'he'+i]))).concat(portada?$('paSeg').hidden===false?['paCont','paSeg','paRe','paHi']:['paCont','paRe','paHi']:['paCont','paRe','paGu','paMat','paHi'],['paGr','paFx','paMus']).filter(x=>!$(x).disabled),i=b.indexOf(document.activeElement?.id);$(b[i<0?0:(i+d+b.length)%b.length]).focus();return}
     if(portada){if(e.code==='Enter'&&!isBtn(e))despegar();return}}
   if(e.repeat)return;
   if(e.code==='KeyP'||e.code==='Escape'){if(pausado&&!saliendo)reanudar();else pausar()}});
@@ -1685,7 +1703,7 @@ const borr={f:0,listo:false,tex:null,cero:new THREE.Vector2(),tam:new THREE.Vect
     fragmentShader:'uniform sampler2D map;uniform float f,zoom;varying vec2 u;void main(){vec2 d=u-.5;gl_FragColor=vec4(texture2D(map,.5+d*zoom).rgb,f*smoothstep(.04,.4,length(d)));}'}));
 borrM.frustumCulled=false;borrM.renderOrder=999;borrM.visible=false;sc.add(borrM);
 function efectos(dt){
-  if(!extras||calidad==='baja')apagaSombras();
+  if(!extras)apagaSombras();
   for(const f of s.foes)articular(f,dt);
   const v=Math.hypot(s.gx||0,s.gy||0)/17,meta=(!extras||calidad==='baja'||menosMov.matches)?0:Math.max(cl((v-.45)/.55,0,1)*.5,s.won?0:.35*cruce(s.landing).v,cl(IMP.temblor*1.6,0,.45));
   borr.f+=(meta-borr.f)*Math.min(1,dt*9);const ya=borr.f>.03;
@@ -1862,6 +1880,14 @@ const posE=new THREE.Scene(),posC=new THREE.Camera(),rtA=new THREE.WebGLRenderTa
   mEstira=posM({tex:{value:rtA.texture}},'uniform sampler2D tex;varying vec2 u;void main(){vec3 s=vec3(0.);float w=0.;for(int i=-12;i<13;i++){float x=float(i),k=exp(-abs(x)*.3)*(1.-abs(x)/13.);s+=texture2D(tex,u+vec2(x*.0125,0.)).rgb*k;w+=k;}gl_FragColor=vec4(s/w*2.6,1.);}'),
   TINTE='vec3(.62,.84,1.25)',
   mSuma=posM({brillo:posU.brillo,fuerza:posU.fuerza},'uniform sampler2D brillo;uniform float fuerza;varying vec2 u;void main(){gl_FragColor=vec4(texture2D(brillo,u).rgb*'+TINTE+'*fuerza,1.);}',{transparent:true,blending:THREE.AdditiveBlending}),
+  /* bordes suaves de Bajo: busca los saltos de luz y mezcla a lo largo del borde; el destello se suma en la misma pasada */
+  mBordes=posM({tex:posU.tex,brillo:posU.brillo,fuerza:posU.fuerza,px:{value:new THREE.Vector2()}},'uniform sampler2D tex,brillo;uniform vec2 px;uniform float fuerza;varying vec2 u;float L(vec3 c){return dot(c,vec3(.3,.59,.11));}'+
+    'void main(){vec3 c=texture2D(tex,u).rgb;vec3 A=texture2D(tex,u+vec2(-px.x,px.y)).rgb,B=texture2D(tex,u+px).rgb,D=texture2D(tex,u-px).rgb,E=texture2D(tex,u+vec2(px.x,-px.y)).rgb;float m=L(c),a=L(A),b=L(B),d=L(D),e=L(E);'+
+    'float mn=min(m,min(min(a,b),min(d,e))),mx=max(m,max(max(a,b),max(d,e)));if(mx-mn>max(.045,mx*.12)){vec2 v=vec2((a+b)-(d+e),(a+d)-(b+e));v=clamp(v/(min(abs(v.x),abs(v.y))+max((a+b+d+e)*.03,.008)),-6.,6.)*px;'+
+    'vec3 p=.5*(texture2D(tex,u-v*.1667).rgb+texture2D(tex,u+v*.1667).rgb),q=p*.5+.25*(texture2D(tex,u-v*.5).rgb+texture2D(tex,u+v*.5).rgb);float l=L(q);c=l<mn||l>mx?p:q;'+
+    /* un punto oscuro suelto (remaches, juntas finas) se funde con lo que lo rodea; las estrellas, que son claras, no se tocan */
+    'float h=(a+b+d+e)*.25-m;c=mix(c,(A+B+D+E)*.25,.8*smoothstep(.04,.2,h)*smoothstep(.45,.9,h/(mx-mn)));}'+
+    'gl_FragColor=vec4(c+texture2D(brillo,u).rgb*'+TINTE+'*fuerza,1.);}'),
   posQ=new THREE.Mesh(new THREE.PlaneGeometry(2,2),mUmbral);posQ.frustumCulled=false;posE.add(posQ);
 function posproceso(){
   if(!POS.on)return;
@@ -1869,7 +1895,7 @@ function posproceso(){
   if(!POS.tex||POS.tex.image.width!==t.x||POS.tex.image.height!==t.y){if(POS.tex)POS.tex.dispose();POS.tex=new THREE.DataTexture(null,t.x,t.y,THREE.RGBFormat);POS.tex.minFilter=POS.tex.magFilter=THREE.LinearFilter;POS.tex.needsUpdate=true;posU.tex.value=POS.tex}
   R.copyFramebufferToTexture(borr.cero,POS.tex);
   posQ.material=mUmbral;R.setRenderTarget(rtA);crudo(posE,posC);posQ.material=mEstira;R.setRenderTarget(rtB);crudo(posE,posC);R.setRenderTarget(null);
-  posQ.material=mSuma;const a=R.autoClear;R.autoClear=false;crudo(posE,posC);R.autoClear=a}
+  posQ.material=suaves?mSuma:mBordes;if(!suaves)mBordes.uniforms.px.value.set(1/t.x,1/t.y);const a=R.autoClear;R.autoClear=false;crudo(posE,posC);R.autoClear=a}
 /* POSPROCESO:fin */
 /* TALLER:inicio */
 /* al pausar, un transbordador sube bajo la nave, ella se posa y se abre el taller. La partida no avanza mientras tanto */
@@ -2105,7 +2131,7 @@ const FOTO={rt:null,clave:'',puesta:false,objs:[],m:new THREE.Mesh(new THREE.Pla
 FOTO.m.frustumCulled=false;FOTO.m.visible=false;FOTO.m.renderOrder=1;sc.add(FOTO.m);for(const f of FAROLAS)f.renderOrder=2;
 function sueltaFoto(){if(FOTO.puesta)for(const o of FOTO.objs)o.layers.set(0);FOTO.puesta=FOTO.m.visible=false;FOTO.objs=[];FOTO.clave=''}
 function fotoTaller(W,H){
-  const t=R.getDrawingBufferSize(new THREE.Vector2()),clave=TAL.k===1&&TAL.dir===0&&!TAL.cambio?[W,H,t.x,t.y,calidad,...cam.matrixWorld.elements.map(x=>x.toFixed(3)),TAL.vis].join():'';
+  const t=R.getDrawingBufferSize(new THREE.Vector2()),clave=TAL.k===1&&TAL.dir===0&&!TAL.cambio?[W,H,t.x,t.y,graf,...cam.matrixWorld.elements.map(x=>x.toFixed(3)),TAL.vis].join():'';
   if(clave!==FOTO.clave){sueltaFoto();FOTO.clave=clave}else if(clave&&!FOTO.puesta)haceFoto(); /* espera un cuadro a que todo esté quieto */
 }
 function haceFoto(){
@@ -2158,7 +2184,7 @@ function cuadroTaller(dt,real=dt){
   brP.renderOrder=FOTO.puesta?3:0;
   if(v>.01||HIPER.visible)hipervelocidad(v,dt);
   uCL.noche.value=ORBITA.puesta?0:CL.noche;if(ORBITA.puesta)uCL.lluvia.value=0;
-  fotoTaller(W,H);R.render(sc,cam);if(calidad!=='baja')posproceso();
+  fotoTaller(W,H);R.render(sc,cam);posU.fuerza.value=.6-.5*suave((k-.45)/.3);posproceso();posU.fuerza.value=.6; /* la pista clara no debe deslumbrar */
   if(k===1&&W>=900)lineasTaller(W,H);
   if(acabo){TAL.dir=0;const f=TAL.fin;TAL.fin=null;f&&f()}}
 /* al frenar del salto la nave se pasa de largo y se va colocando con un vaivén cada vez más suave; sigue un momento ya con el control devuelto. Solo se ve: no cambia dónde está */
@@ -2558,17 +2584,21 @@ function ponDetalle(){if(DETALLE.puesto||!DETALLE.base)return;DETALLE.puesto=tru
 setTimeout(()=>montaTaller().catch(e=>{DETALLE.fallo=true;console.warn('taller',e);naveLista()}),500);
 /* MODELO3D:fin */
 /* cada 3 s mira cuánto tarda el cuadro del medio: un tirón suelto no cuenta, pero ir siempre a 3 imágenes por segundo sí */
-let medT=0,medV=[];
+let medT=0,medV=[],fluidos=0,tope=0;
 function medir(ms){
   if(ms>1500){medT=0;medV=[];return} /* pausa o cambio de pestaña, no lentitud */
   medT+=ms;medV.push(ms);
-  if(medT<3000)return;
-  const m=medV.sort((a,b)=>a-b)[medV.length>>1];medT=0;medV=[];
-  if(m>25&&extras)extras=false;
-  else if(m>25&&calidad!=='baja')bajarCalidad();
-  else if(m>25&&escala>.7){escala=escala>.85?.85:.7;R.setPixelRatio(densidad())}
-  else if(m>50&&POS.on)POS.on=false; /* con poca resolución apenas cuesta: es lo último que se quita */
-  else if(calidad==='baja'&&suaves&&lentas<3)vigilaBordes(m)}
+  if(medT<3000||graf==='ultra')return;
+  const m=medV.sort((a,b)=>a-b)[medV.length>>1],p=GRAF[graf].pasos,i=p.indexOf(escala);medT=0;medV=[];
+  if(m>25){
+    fluidos=0;
+    if(i<p.length-1){tope=i+1;escala=p[i+1];R.setPixelRatio(densidad())}
+    else if(graf==='medio'){if(!elegido){ponGrafico('bajo');try{localStorage.setItem('graficos','bajo');localStorage.setItem('graficos-auto','1')}catch(_){}}}
+    else if(extras)extras=false;
+    else if(m>50&&POS.on)POS.on=false} /* apenas cuesta: es lo último que se quita */
+  /* 15 s seguidos con fluidez: recupera un paso de nitidez, pero no vuelve al que ya fue lento */
+  else if(m<19&&i>tope&&++fluidos>=5){fluidos=0;escala=p[i-1];R.setPixelRatio(densidad())}}
+ponGrafico(graf);$('paGr').addEventListener('click',eligeGrafico);
 const camaraJuego=()=>{cam.position.set(s.x*.25,2.5+s.y*.15,18);cam.lookAt(s.x*.25,.3+s.y*.1,-20);if(!menosMov.matches)cam.rotateZ(cl(giro.z.p*.04,-.035,.035))};
 function frame(n){
   if(!document.hidden&&!pausado){medir(n-last)}
